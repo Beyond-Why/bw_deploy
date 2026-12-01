@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ProfileProvider } from "@/contexts/ProfileContext";
 import { Navigation } from "@/components/Navigation";
+import { Footer } from "@/components/Footer";
 import { getCurrentUser } from "@/lib/auth/getUser";
 import { getProfileById } from "@/lib/profile";
 import { SITE_DESCRIPTION, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -124,6 +125,7 @@ export default async function RootLayout({
             <ProfileProvider initialAvatarUrl={profile?.avatarUrl ?? null}>
               <Navigation />
               <main>{children}</main>
+              <Footer />
             </ProfileProvider>
           </ToastProvider>
         </ThemeProvider>

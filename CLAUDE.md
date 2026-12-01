@@ -150,8 +150,7 @@ content may not link to a draft.
   (the card's trail-taste heading, e.g. physics "What I chased"). An
   exploration's optional `trailHeading` overrides it.
 - `src/content/curation/homepage.mdx`: `hero` (a published exploration
-  slug), `mostPopular` (Most Popular's fallback list of slugs; empty means
-  "the newest") and `robots` (the slugs of the robots row). Validated.
+  slug). Validated.
 
 ### Story MDX (an exploration's `index.mdx`)
 
@@ -203,37 +202,37 @@ it (dev only).
 - Dates: "today", "3 days ago", "New this week" and the countdown use
   Asia/Kolkata (`src/lib/today.ts`).
 
-## Homepage (decided 1 Dec)
+## Homepage (decided 1 Dec): fixed order, no randomness
 
 1. Hero, unchanged in look, pointed at the exploration in
    `curation/homepage.mdx` (`the-field-that-powers-the-world`).
-2. 24px under it, one block: the right-now strip (latest build log, next
-   milestone, newest exploration, open threads; hides under 3 columns), then
-   24px below, "Most popular": ONE row of 3 cards by likes plus readers with
-   progress; without engagement data, the curated `mostPopular` list, else
-   the newest. Hides only when fewer than 3 explorations are available.
-3. 40px under the block, one feed (`id="feed"`, items 40px apart, 28px on
-   phones): rows of 3 cards with no headings, and special items slotted
-   between rows: the newest build right after the first row (`id="builds"`;
-   older builds later), "Quick questions" + "New this week", the Clips
-   carousel ("Clips"; 10 clips in production, 1 in dev and on previews),
-   and "Robots, and the ideas behind them" (one row of 3 from the curated
-   `robots:` list; hidden under 3 published).
-   Placement: each special after a random gap of 2 or 3 rows, never two in
-   a row, never last (one that doesn't fit is left out), seeded by the date
-   in Asia/Kolkata (`src/lib/seededRandom.ts`), so the order is stable for a
-   day and matches on server and client. In dev and on previews the server
-   logs the day's order ("Homepage feed (date): ...").
-4. Nothing repeats anywhere: the hero, the robots row, "New this week" and
-   Most Popular take their explorations first; leftover cards join the last
-   row. Rows appear as you scroll until everything has shown.
-5. BuildBanner: no forced height, padding 64px / 40px (phone), 64px fades.
-   Its timeline runs newest first, left to right (top to bottom on the build
-   page). Only its logs and "Follow the build" are links.
+2. "Quick questions" + "New this week" (skipped under 2 published
+   questions).
+3. "Most popular": one row of the 4/3/2-column grid (2 stacked on phones),
+   by likes plus readers with progress, else the newest; hidden under 4.
+4. The newest build banner (`id="builds"`).
+5. One row of cards.
+6. Clips carousel ("Clips"; 5 at a time with arrows on desktop, swipe on
+   phones; 10 clips in production, 1 in dev and on previews).
+7. Two rows. 8. The next build.
+9. Repeat: two rows, next build, two rows, next Clips carousel (the next 10
+   unused clips, newest first). Empty slots are skipped; then card rows only,
+   loading on scroll until every published exploration has appeared.
+   Builds left over when the rows run out go at the end.
 
-Off the homepage for now (components and loaders kept, unused): TopicPills
-and `?topic=`, "Sources worth your time", EdgeOfMap, rotating row headings.
-Dark theme only; no kit wording.
+Rules: nothing appears twice (the hero, New this week and Most popular are
+excluded from the rows); a skipped block leaves no gap; blocks 40px apart.
+In dev and on previews the server logs the order ("Homepage order (date):
+..."). BuildBanner: no forced height, padding 64px / 40px (phone), 64px
+fades; its timeline runs newest first; only its logs and "Follow the
+build" are links.
+
+Footer on every page: "© 2026 Beyond Why", Privacy, Terms, YouTube, X,
+Instagram (social URLs in `src/lib/social.ts`; "TODO" until given).
+
+Off the homepage for now (components and loaders kept, unused): the
+right-now strip (NowStrip), TopicPills and `?topic=`, "Sources worth your
+time", EdgeOfMap, rotating row headings. Dark theme only; no kit wording.
 
 ## Known state (from the 7 Nov audit)
 
@@ -257,7 +256,7 @@ Dark theme only; no kit wording.
 - Most Popular: ranked by likes plus readers with reading progress; if the
   database is unreachable or fewer than 4 explorations have any engagement,
   fall back to the hand-picked list in `src/content/curation/homepage.mdx`.
-  (Now one row of 3; see "Homepage".)
+  (Superseded 1 Dec: one row, falling back to the newest; see "Homepage".)
 - The Deep Dive "The Field That Powers the World" (4 episodes) becomes ONE
   exploration. It keeps the slug `the-field-that-powers-the-world`, so it
   lives at `/explore/the-field-that-powers-the-world`. The series page and
@@ -271,8 +270,9 @@ Dark theme only; no kit wording.
   question. Off-site questions wait for the community feature.
 - "Clips" (decided 1 Dec; was "Tried it myself" / "On the bench") is not a
   content type: it shows experiment steps from trails and short build-log
-  clips, often YouTube Shorts. The homepage row stays hidden until there are
-  10 or more items with a video (`CLIPS_MIN`).
+  clips, often YouTube Shorts. On the homepage, Clips carousels need 10 or
+  more items with a video in production (`CLIPS_MIN`), 1 in dev and on
+  previews.
 - Madhav is starting a personal YouTube channel (drone build series,
   Shorts from experiments). YouTube URLs can be used as experiment media
   and build-log `video`.

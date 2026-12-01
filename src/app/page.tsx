@@ -2,24 +2,22 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { HeroSection } from "@/components/HeroSection";
 import { BuildBanner } from "@/components/build/BuildBanner";
-import { ClipCard, ClipRow } from "@/components/explore/ClipCard";
+import { ClipCard } from "@/components/explore/ClipCard";
+import { ClipCarousel } from "@/components/explore/ClipCarousel";
 import { CardGrid, ExplorationCard } from "@/components/explore/ExplorationCard";
 import { QuickQuestions } from "@/components/explore/QuickQuestions";
-import { NowStrip, type NowTile } from "@/components/home/NowStrip";
 import { ProgressiveRows } from "@/components/home/ProgressiveRows";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getCurrentUser } from "@/lib/auth/getUser";
 import { getUserBookmarks } from "@/lib/bookmarks";
-import { nextMilestone } from "@/lib/build";
 import { daysBetween, relativeAge } from "@/lib/dates";
-import { CLIPS_MIN, trailStepHref } from "@/lib/explore";
+import { CLIPS_MIN } from "@/lib/explore";
 import {
   getBuilds,
   getClips,
   getCuration,
   getExplorations,
-  getOpenThreads,
   getQuestions,
   getTopics,
   hrefs,
@@ -28,10 +26,10 @@ import {
   toClipCard,
   toExplorationCard,
   toQuickQuestions,
+  type ClipItem,
   type ExplorationEntry,
 } from "@/lib/loaders";
 import { explorationEngagement } from "@/lib/popularity";
-import { seededRandom } from "@/lib/seededRandom";
 import { organizationJsonLd, pageMetadata, SITE_DESCRIPTION, SITE_NAME, websiteJsonLd } from "@/lib/seo";
 import { todayIso } from "@/lib/today";
 import styles from "./page.module.css";
@@ -43,24 +41,28 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+/** Cards per feed row (3 per row on desktop). */
 const ROW = 3;
+/** Most Popular is one row of the 4/3/2-column grid: up to 4 cards. */
+const POPULAR = 4;
 const NEW_DAYS = 7;
 const MIN_QUESTIONS = 2;
+/** Each Clips carousel takes the next this-many unused clips. */
+const CLIPS_PER_CAROUSEL = 10;
 
-/** The homepage: the hero; the right-now strip and Most Popular; then one
- *  feed of card rows with special items (builds, Quick questions + New this
- *  week, Clips, the curated robots row) slotted between them. Nothing
- *  repeats anywhere on the page. */
+/** The homepage, in a fixed order (CLAUDE.md, "Homepage"): hero; Quick
+ *  questions + New this week; Most popular; the newest build; a row; Clips;
+ *  two rows; the next build; then two rows / build / two rows / clips,
+ *  repeating. Nothing appears twice; a skipped block leaves no gap. */
 export default async function Home() {
   const today = todayIso();
-  const [curation, topics, explorations, builds, clips, questions, threads] = await Promise.all([
+  const [curation, topics, explorations, builds, clips, questions] = await Promise.all([
     getCuration(),
     getTopics(),
     getExplorations(),
     getBuilds(),
     getClips(),
     getQuestions(),
-    getOpenThreads(),
   ]);
 
   // Signed in, and which explorations the reader has saved (for the cards' save button).
@@ -87,46 +89,36 @@ export default async function Home() {
     />
   );
 
-  // ── Who goes where (each exploration appears once) ──
-  const bySlug = new Map(explorations.map((e) => [e.meta.slug, e]));
+  // ── Who goes where: each exploration appears once ──
   const used = new Set<string>();
-  const take = (list: ExplorationEntry[]) => {
-    for (const e of list) used.add(e.meta.slug);
-    return list;
-  };
+  const take = <T extends ExplorationEntry>(e: T) => (used.add(e.meta.slug), e);
   const free = () => explorations.filter((e) => !used.has(e.meta.slug));
 
-  const hero = curation.hero ? bySlug.get(curation.hero) : undefined;
-  if (hero) take([hero]);
+  const hero = curation.hero ? explorations.find((e) => e.meta.slug === curation.hero) : undefined;
+  if (hero) take(hero);
 
-  // The hand-picked robots row: exactly its slugs, only if 3 are published.
-  const robotPicks = curation.robots.map((s) => bySlug.get(s)).filter((e): e is ExplorationEntry => !!e && !used.has(e.meta.slug));
-  const robots = robotPicks.length >= ROW ? take(robotPicks.slice(0, ROW)) : [];
-
-  // New this week (beside Quick questions): the newest exploration, if it's
-  // that recent. It picks before Most Popular, whose fallback is "newest".
+  // 2. Quick questions + New this week (the newest exploration, if that recent).
   const quick = toQuickQuestions(questions, { explorations, builds });
   const showQuick = quick.length >= MIN_QUESTIONS;
   const newestFree = free()[0];
-  const newThisWeek = showQuick && newestFree && daysBetween(newestFree.meta.published, today) <= NEW_DAYS ? take([newestFree])[0] : null;
+  const newThisWeek =
+    showQuick && newestFree && daysBetween(newestFree.meta.published, today) <= NEW_DAYS ? take(newestFree) : null;
 
-  // Most Popular: one row of 3, by likes plus readers with progress; without
-  // that data, the curated fallback, else the newest. Hides under 3.
+  // 3. Most popular: likes plus readers with progress; without that data, the
+  //    newest. Shown only when there are enough to fill the row (4).
   const candidates = free();
   let popular: ExplorationEntry[] = [];
-  if (candidates.length >= ROW) {
+  if (candidates.length >= POPULAR) {
     const scores = await explorationEngagement(candidates.map((e) => e.meta.id));
     const engaged = scores ? candidates.filter((e) => (scores.get(e.meta.id) ?? 0) > 0) : [];
-    if (scores && engaged.length >= ROW) {
-      popular = engaged.sort((a, b) => (scores.get(b.meta.id) ?? 0) - (scores.get(a.meta.id) ?? 0)).slice(0, ROW);
-    } else {
-      const curated = curation.mostPopular.map((s) => bySlug.get(s)).filter((e): e is ExplorationEntry => !!e && !used.has(e.meta.slug));
-      popular = (curated.length >= ROW ? curated : candidates).slice(0, ROW);
-    }
+    popular =
+      scores && engaged.length >= POPULAR
+        ? engaged.sort((a, b) => (scores.get(b.meta.id) ?? 0) - (scores.get(a.meta.id) ?? 0)).slice(0, POPULAR)
+        : candidates.slice(0, POPULAR);
+    popular.forEach(take);
   }
-  take(popular);
 
-  // Card rows from what's left, newest first; leftovers join the last row.
+  // Feed rows from what's left, newest first; leftovers join the last row.
   const rest = free();
   const rows: ExplorationEntry[][] = [];
   for (let i = 0; i + ROW <= rest.length; i += ROW) rows.push(rest.slice(i, i + ROW));
@@ -136,116 +128,77 @@ export default async function Home() {
     else rows.push(leftover);
   }
 
-  // ── Special items ──
-  const buildEntries = [...builds].sort((a, b) => b.meta.number - a.meta.number);
-  const banner = (b: (typeof builds)[number], first: boolean) => (
-    // The newest is #builds (where /builds redirects).
-    <div key={`build-${b.meta.slug}`} id={first ? "builds" : `build-${b.meta.slug}`} className={styles.build}>
-      <BuildBanner build={toBuildData(b, { explorations, topics })} />
-    </div>
-  );
-
-  const quickNode = showQuick ? (
-    <section key="quick" className={`${styles.wrap} ${newThisWeek ? styles.duo : ""}`}>
-      <div>
-        <SectionHeading level="display" id="quick-questions" label="Quick questions" subtitle="Tap one. The answer is somewhere on the site." />
-        <QuickQuestions items={quick} />
-      </div>
-      {newThisWeek && (
-        <div>
-          <SectionHeading level="display" id="new-this-week" label="New this week" subtitle={`Published ${relativeAge(newThisWeek.meta.published, today).toLowerCase()}`} />
-          <ExplorationCard data={toExplorationCard(newThisWeek, topics, today)} variant="feature" signedIn={signedIn} saved={savedIds.has(newThisWeek.meta.id)} />
-        </div>
-      )}
-    </section>
-  ) : null;
-
-  // Clips: 10 in production; 1 where drafts show (dev, previews) so it can be reviewed.
+  // Builds newest first; clips newest first in groups of 10.
+  const buildQueue = [...builds].sort((a, b) => b.meta.number - a.meta.number);
   const clipsMin = showDrafts() ? 1 : CLIPS_MIN;
   const videoClips = clips.filter((c) => (c.source === "log" ? true : c.media?.kind === "youtube" || c.media?.kind === "video"));
-  const clipsNode =
-    videoClips.length >= clipsMin ? (
-      <section key="clips" className={styles.wrap} aria-labelledby="clips">
-        <SectionHeading level="display" id="clips" label="Clips" />
-        <ClipRow>
-          {videoClips.slice(0, 10).map((c) => (
-            <ClipCard key={c.key} data={toClipCard(c)} />
-          ))}
-        </ClipRow>
-      </section>
-    ) : null;
+  const clipGroups: ClipItem[][] = [];
+  if (videoClips.length >= clipsMin) {
+    for (let i = 0; i < videoClips.length; i += CLIPS_PER_CAROUSEL) clipGroups.push(videoClips.slice(i, i + CLIPS_PER_CAROUSEL));
+  }
 
-  const robotsNode = robots.length ? (
-    <section key="robots" className={styles.wrap} aria-labelledby="robots">
-      <SectionHeading level="display" id="robots" label="Robots, and the ideas behind them" subtitle="From sensors to swarms" />
-      <CardGrid>{robots.map(card)}</CardGrid>
-    </section>
-  ) : null;
-
-  // ── The feed ──
-  // The first row; the newest build right after it; then each other special
-  // item after a gap of 2 or 3 rows (seeded by today's date, Asia/Kolkata):
-  // never two specials in a row, never last.
-  const rowNode = (row: ExplorationEntry[], i: number) => (
-    <div key={`row-${i}`} className={styles.wrap}>
-      <CardGrid>{row.map(card)}</CardGrid>
-    </div>
-  );
-  const specials: { name: string; node: ReactNode }[] = [
-    ...(quickNode ? [{ name: "Quick questions + New this week", node: quickNode }] : []),
-    ...(clipsNode ? [{ name: "Clips", node: clipsNode }] : []),
-    ...(robotsNode ? [{ name: "Robots row", node: robotsNode }] : []),
-    ...buildEntries.slice(1).map((b) => ({ name: `Build ${b.meta.number}`, node: banner(b, false) })),
-  ];
-  const random = seededRandom(`home-${today}`);
-  const feed: ReactNode[] = [];
+  // ── The sequence ──
+  const items: ReactNode[] = [];
   const order: string[] = [];
   let r = 0;
-  const pushRow = () => {
-    feed.push(rowNode(rows[r], r));
-    order.push(`row ${r + 1}`);
-    r += 1;
+  let b = 0;
+  let c = 0;
+  const addRows = (n: number) => {
+    for (let k = 0; k < n && r < rows.length; k++, r++) {
+      items.push(
+        <div key={`row-${r}`} className={styles.wrap}>
+          <CardGrid>{rows[r].map(card)}</CardGrid>
+        </div>,
+      );
+      order.push(`row ${r + 1}`);
+    }
   };
-  if (rows.length) pushRow();
-  if (buildEntries[0]) {
-    feed.push(banner(buildEntries[0], true));
-    order.push(`Build ${buildEntries[0].meta.number}`);
-  }
-  for (const special of specials) {
-    const gap = random() < 0.5 ? 2 : 3;
-    // A special needs a row after it, so it's never last.
-    if (r + gap >= rows.length) break;
-    for (let g = 0; g < gap; g++) pushRow();
-    feed.push(special.node);
-    order.push(special.name);
-  }
-  while (r < rows.length) pushRow();
-  if (process.env.NODE_ENV !== "production" || showDrafts()) {
-    const skipped = specials.filter((s) => !order.includes(s.name)).map((s) => s.name);
-    console.info(`Homepage feed (${today}): ${order.join(" → ")}${skipped.length ? ` · not enough rows for: ${skipped.join(", ")}` : ""}`);
-  }
+  const addBuild = () => {
+    const entry = buildQueue[b];
+    if (!entry) return;
+    items.push(
+      // The newest is #builds (where /builds redirects).
+      <div key={`build-${entry.meta.slug}`} id={b === 0 ? "builds" : `build-${entry.meta.slug}`} className={styles.build}>
+        <BuildBanner build={toBuildData(entry, { explorations, topics })} />
+      </div>,
+    );
+    order.push(`Build ${String(entry.meta.number).padStart(2, "0")}`);
+    b++;
+  };
+  const addClips = () => {
+    const group = clipGroups[c];
+    if (!group) return;
+    const id = c === 0 ? "clips" : `clips-${c + 1}`;
+    items.push(
+      <section key={id} className={styles.wrap} aria-labelledby={id}>
+        <SectionHeading level="display" id={id} label="Clips" />
+        <ClipCarousel label={c === 0 ? "Clips" : `Clips, set ${c + 1}`}>
+          {group.map((clip) => (
+            <ClipCard key={clip.key} data={toClipCard(clip)} />
+          ))}
+        </ClipCarousel>
+      </section>,
+    );
+    order.push(`Clips ${c + 1} (${group.length})`);
+    c++;
+  };
 
-  // ── The right-now strip ──
-  const tiles: NowTile[] = [];
-  const newestBuild = buildEntries[0] ? toBuildData(buildEntries[0], { explorations, topics }) : null;
-  const latestLog = newestBuild?.logs[0];
-  if (newestBuild && latestLog) {
-    tiles.push({ kind: "build", build: newestBuild.number, title: latestLog.title, href: latestLog.href ?? hrefs.build(newestBuild.slug), date: latestLog.date });
+  addBuild(); // 4. the newest build
+  addRows(1); // 5.
+  addClips(); // 6.
+  addRows(2); // 7.
+  addBuild(); // 8.
+  // 9. two rows, the next build, two rows, the next clips; until everything is in.
+  while (r < rows.length) {
+    addRows(2);
+    addBuild();
+    addRows(2);
+    addClips();
   }
-  const next = newestBuild ? nextMilestone(newestBuild.milestones) : undefined;
-  if (newestBuild && next) tiles.push({ kind: "milestone", title: next.title, href: hrefs.build(newestBuild.slug), target: next.date });
-  if (explorations[0]) {
-    tiles.push({ kind: "exploration", title: explorations[0].meta.title, href: hrefs.exploration(explorations[0].meta.slug), date: explorations[0].meta.published });
-  }
-  const open = threads.filter((t) => !t.next);
-  if (open.length) {
-    tiles.push({
-      kind: "open",
-      questions: open.length,
-      explorations: new Set(open.map((t) => t.exploration.slug)).size,
-      href: trailStepHref(open[0].exploration.slug, open[0].n),
-    });
-  }
+  // Builds outlast the rows: they still appear, at the end. (Clips don't.)
+  while (b < buildQueue.length) addBuild();
+
+  if (showDrafts()) console.info(`Homepage order (${today}): ${order.join(" → ")}`);
 
   const heroContent = hero
     ? {
@@ -261,7 +214,32 @@ export default async function Home() {
       }
     : null;
 
-  const showBlock = tiles.length >= 3 || popular.length > 0;
+  // Every block, in order; skipped ones simply aren't here, so no gaps.
+  const blocks: ReactNode[] = [];
+  if (showQuick) {
+    blocks.push(
+      <section key="quick" className={`${styles.wrap} ${newThisWeek ? styles.duo : ""}`}>
+        <div>
+          <SectionHeading level="display" id="quick-questions" label="Quick questions" subtitle="Tap one. The answer is somewhere on the site." />
+          <QuickQuestions items={quick} />
+        </div>
+        {newThisWeek && (
+          <div>
+            <SectionHeading level="display" id="new-this-week" label="New this week" subtitle={`Published ${relativeAge(newThisWeek.meta.published, today).toLowerCase()}`} />
+            <ExplorationCard data={toExplorationCard(newThisWeek, topics, today)} variant="feature" signedIn={signedIn} saved={savedIds.has(newThisWeek.meta.id)} />
+          </div>
+        )}
+      </section>,
+    );
+  }
+  if (popular.length) {
+    blocks.push(
+      <section key="popular" className={styles.wrap} aria-labelledby="most-popular">
+        <SectionHeading level="display" id="most-popular" label="Most popular" subtitle="The explorations people read the most" />
+        <CardGrid popular>{popular.map(card)}</CardGrid>
+      </section>,
+    );
+  }
 
   return (
     <>
@@ -272,20 +250,12 @@ export default async function Home() {
             <HeroSection content={heroContent} ctaLabel="Read the story" />
           </div>
         )}
-        {showBlock && (
-          <div className={`${styles.wrap} ${styles.block}`}>
-            <NowStrip tiles={tiles} today={today} />
-            {popular.length > 0 && (
-              <section aria-labelledby="most-popular">
-                <SectionHeading level="display" id="most-popular" label="Most popular" subtitle="The explorations people read the most" />
-                <CardGrid>{popular.map(card)}</CardGrid>
-              </section>
-            )}
-          </div>
-        )}
-        {feed.length > 0 && (
-          <div id="feed" className={`${styles.feed} ${showBlock ? styles.afterBlock : ""}`}>
-            <ProgressiveRows>{feed}</ProgressiveRows>
+        {(blocks.length > 0 || items.length > 0) && (
+          <div id="feed" className={styles.feed}>
+            {blocks}
+            <ProgressiveRows initial={6} step={4}>
+              {items}
+            </ProgressiveRows>
           </div>
         )}
       </div>

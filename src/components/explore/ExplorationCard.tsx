@@ -155,8 +155,8 @@ export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3"
 }
 
 /** The card grid: 3 per row from 900px, 2 from 560px, 1 on phones.
- *  `four` (Most Popular): 4 across from 1200px and 2 × 2 below, so four
- *  cards never leave one alone on a line. */
-export function CardGrid({ four = false, children }: { four?: boolean; children: React.ReactNode }) {
-  return <div className={four ? `${styles.grid} ${styles.four}` : styles.grid}>{children}</div>;
+ *  `popular` (Most Popular): one row only, 4 from 1400px, 3 from 900px,
+ *  2 from 560px and 2 stacked on phones; extra cards are hidden. */
+export function CardGrid({ popular = false, children }: { popular?: boolean; children: React.ReactNode }) {
+  return <div className={popular ? `${styles.grid} ${styles.popular}` : styles.grid}>{children}</div>;
 }

@@ -10,25 +10,12 @@
   padding: 0 var(--page-gutter);
 }
 
-/* The strip and Most Popular: 24px under the hero, 24px between them. */
-.block {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding-top: 24px;
-}
-
-/* One feed: card rows and special items, 40px apart. */
+/* Everything under the hero: one column of blocks, 40px apart. */
 .feed {
   display: flex;
   flex-direction: column;
   gap: 40px;
   padding-top: 32px;
-}
-
-/* 40px after the strip + Most Popular block. */
-.afterBlock {
-  padding-top: 40px;
 }
 
 .duo {

@@ -8,9 +8,9 @@
   "summary": {
     "sources": 3,
     "deadEnds": 1,
-    "experiments": 0,
+    "experiments": 1,
     "openThreads": 1,
-    "text": "3 sources · 1 dead end · 1 open thread"
+    "text": "3 sources · 1 dead end · 1 experiment · 1 open thread"
   },
   "resources": [
     {
@@ -62,11 +62,22 @@
     },
     {
       "n": 5,
+      "kind": "experiment",
+      "title": "SAMPLE: Charging a capacitor slowly",
+      "media": [
+        "clip.mp4"
+      ],
+      "tried": "SAMPLE",
+      "saw": "SAMPLE",
+      "duration": 45
+    },
+    {
+      "n": 6,
       "kind": "now",
       "text": "SAMPLE: what I think now"
     },
     {
-      "n": 6,
+      "n": 7,
       "kind": "openThread",
       "text": "SAMPLE: a question this opened",
       "next": null
@@ -91,11 +102,16 @@
     {
       "from": 4,
       "to": 5,
-      "label": "so I think"
+      "label": "tested in"
     },
     {
       "from": 5,
       "to": 6,
+      "label": "so I think"
+    },
+    {
+      "from": 6,
+      "to": 7,
       "label": "opened"
     }
   ],

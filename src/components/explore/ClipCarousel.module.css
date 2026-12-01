@@ -1,0 +1,48 @@
+.carousel {
+  position: relative;
+}
+
+/* Arrows sit on the heading's line, at the right (desktop only). */
+.arrows {
+  position: absolute;
+  top: -72px;
+  right: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--bg-surface);
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.back {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 640px) {
+  .arrows { display: none; }
+}

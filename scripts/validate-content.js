@@ -550,14 +550,8 @@ function validateContent() {
       if (!e) errors.push(`${rel(curationPath)}: hero "${data.hero}" isn't an exploration`);
       else if (e.draft) errors.push(`${rel(curationPath)}: hero "${data.hero}" is a draft; the live homepage would have no hero`);
     }
-    for (const list of ["mostPopular", "robots"]) {
-      if (data[list] !== undefined && !Array.isArray(data[list])) errors.push(`${rel(curationPath)}: "${list}" must be a list of slugs`);
-      const seen = new Set();
-      for (const slug of Array.isArray(data[list]) ? data[list] : []) {
-        if (!explorations.has(slug)) errors.push(`${rel(curationPath)}: ${list} "${slug}" isn't an exploration`);
-        if (seen.has(slug)) errors.push(`${rel(curationPath)}: ${list} lists "${slug}" twice`);
-        seen.add(slug);
-      }
+    for (const key of Object.keys(data)) {
+      if (key !== "hero") errors.push(`${rel(curationPath)}: unknown key "${key}" (only "hero" is used)`);
     }
   }
 

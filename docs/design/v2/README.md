@@ -214,43 +214,47 @@ Below 768px only: a floating capsule 22px above the bottom edge, on
 (20px icons, 11.5px labels). The current tab sits on a darker inner pill.
 The top nav keeps only the logo, search and the topic picker on phones.
 
-## The homepage (decided 1 Dec)
+## The homepage (decided 1 Dec): a fixed order, no randomness
 
-Top to bottom:
-1. The hero (unchanged).
-2. 24px below it, one block: the right-now strip, then (24px gap) "Most
-   popular" (subtitle "The explorations people read the most") as ONE row
-   of 3 cards, ranked by likes plus readers with progress. Without
-   engagement data (database down, or fewer than 3 with any) it uses the
-   curated fallback, else the newest explorations. It hides only when fewer
-   than 3 explorations are available.
-3. 40px below the block, one feed (items 40px apart, 28px on phones): rows
-   of exploration cards (3 per row on desktop), no headings between rows,
-   with special items slotted between them:
-   - the newest build banner, right after the first row (`id="builds"`);
-     older builds later;
-   - "Quick questions" + "New this week" side by side;
-   - the Clips carousel under its "Clips" heading (10 or more clips in
-     production; 1 in dev and on previews so it can be reviewed);
-   - "Robots, and the ideas behind them" (subtitle "From sensors to
-     swarms"): one row of 3, hand-picked in `curation/homepage.mdx`
-     (`robots:`), hidden if fewer than 3 are published.
+1. Hero (unchanged; The Field).
+2. "Quick questions" + "New this week" side by side. Fewer than 2 published
+   questions: the whole block is skipped.
+3. "Most popular" (subtitle "The explorations people read the most"): ONE
+   row, as many cards as fit the grid: 4 from 1400px, 3 from 900px, 2 from
+   560px, and 2 stacked on phones. Ranked by likes plus readers with
+   progress; with no engagement data, the newest explorations. Hidden if
+   there aren't enough explorations to fill it (4).
+4. The newest build banner (`id="builds"`).
+5. One row of exploration cards (no heading).
+6. Clips: under the "Clips" heading, a carousel showing 5 at a time on
+   desktop with arrow buttons, swipe on phones. 10 clips needed in
+   production, 1 in dev and on previews; below that, skipped.
+7. Two rows of exploration cards.
+8. The next build banner, if there is one.
+9. Then repeat: two rows, the next build banner, two rows, the next Clips
+   carousel. Each carousel takes the next 10 unused clips, newest first, so
+   no clip appears twice. A slot whose builds or clips have run out is
+   skipped; when both have, only card rows continue, loading on scroll
+   until every published exploration has appeared. Builds left over when
+   the rows run out still appear, at the end.
 
-Placement: after the first build banner, each other special item goes after
-a random gap of 2 or 3 card rows; never two special items in a row, never
-as the last item (a special that doesn't fit is left out). The randomness
-is seeded by the date in Asia/Kolkata, so the order is stable for a day and
-the same on server and client. Nothing repeats anywhere on the page: the
-hero, the robots row, "New this week" and Most Popular each take their
-explorations before the rows are made, and leftovers join the last row.
-Rows appear as you scroll until everything has shown.
+Rules: nothing appears twice on the page (the hero, New this week and Most
+popular are excluded from the rows); a skipped block leaves no gap; blocks
+are 40px apart (28px on phones). Feed rows are 3 cards on desktop;
+leftovers join the last row.
+
+### Footer
+On every page: "© 2026 Beyond Why", then Privacy, Terms, YouTube, X,
+Instagram as links (social URLs from one config, `src/lib/social.ts`), on
+`--bg-primary` with a 1px `--border-subtle` line above, 13px muted text.
 
 ## Not now (designed, built later)
 
 Built, then taken off the homepage (1 Dec); the components and loaders stay
-in the codebase so they can come back: the sticky TopicPills bar (and
-`?topic=`), "Sources worth your time", EdgeOfMap, and the rotating row
-headings.
+in the codebase so they can come back: the right-now strip (NowStrip), the
+sticky TopicPills bar (and `?topic=`), "Sources worth your time",
+EdgeOfMap, and the rotating row headings. The curated robots row and
+random placement were tried and dropped.
 
 
 - The build prediction poll ("Will it hover by 20 December?").
