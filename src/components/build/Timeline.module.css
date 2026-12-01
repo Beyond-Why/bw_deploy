@@ -13,26 +13,11 @@
   color: var(--accent-strong);
 }
 
-.c_done {
+.dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--text-secondary);
-}
-
-.c_next {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--timeline-bg, var(--bg-primary));
-  border: 2px solid var(--accent-strong);
-}
-
-.c_planned {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1.5px solid var(--text-muted);
 }
 
 /* ── Across ── */
@@ -49,19 +34,10 @@
   content: "";
   position: absolute;
   left: 5px;
-  top: 10px;
-  width: var(--done);
-  height: 1.5px;
-  background: var(--text-secondary);
-}
-
-.track::after {
-  content: "";
-  position: absolute;
-  left: var(--done);
   right: 0;
   top: 10px;
-  border-top: 1.5px dashed var(--border-medium);
+  height: 1.5px;
+  background: var(--text-secondary);
 }
 
 .node {
@@ -106,16 +82,9 @@ a.rowLink:hover .rowTitle {
   font: 400 17px/1.25 var(--font-heading), "DM Serif Display", Georgia, serif;
 }
 
-.imp .date,
-.next .date,
-.imp .rowDate,
-.next .rowDate {
+.ms .date,
+.ms .rowDate {
   color: var(--accent-text);
-}
-
-.planned .title,
-.planned .rowTitle {
-  color: var(--text-secondary);
 }
 
 /* ── Down ── */
@@ -164,10 +133,6 @@ a.rowLink:hover .rowTitle {
   left: 50%;
   margin-left: -0.75px;
   border-left: 1.5px solid var(--text-secondary);
-}
-
-.fut .rail::after {
-  border-left: 1.5px dashed var(--border-medium);
 }
 
 .row:last-child .rail::after {

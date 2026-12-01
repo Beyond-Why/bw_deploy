@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
-import type { ExperimentCardData } from "@/lib/explore";
+import { formatDuration, type ExperimentCardData } from "@/lib/explore";
 import { MotifArt } from "./MotifArt";
 import styles from "./ExperimentCard.module.css";
 import tones from "./tones.module.css";
@@ -18,7 +18,7 @@ export function ExperimentCard({ data }: { data: ExperimentCardData }) {
       {data.video && (
         <span className={styles.duration}>
           <Icon name="src-video" size={12} />
-          {data.duration}
+          {data.duration ? formatDuration(data.duration) : null}
           <span className="visually-hidden"> video</span>
         </span>
       )}

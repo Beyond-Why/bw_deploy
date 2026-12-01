@@ -129,7 +129,7 @@ Full width, not a card. Background `--bg-band`, fading from and back to
   "Build · Robotics" + hairline status pill, serif title, a two-line
   description, the countdown ("13 days" large serif, then "To the next
   milestone" / name / target date), **Follow the build** and
-  **Kit · get notified**.
+  ~~Kit · get notified~~ (removed 1 Dec: no kit until the marketplace).
 - Right: the Timeline (across), the latest log as an Expected | Happened
   split, then "Explorations behind this build" as chips.
 - Phone: one column; the timeline goes down, newest first; the description
@@ -141,16 +141,14 @@ Full width, not a card. Background `--bg-band`, fading from and back to
   request date down.
 
 ### Timeline
-Used for build milestones and build logs.
-- Done: 10px filled circle, `--text-secondary`.
-- Important: 20px filled star (`mark-star`), `--accent-strong`. Only when
-  the log or milestone has `highlight: breakthrough` or `highlight: milestone`
-  in frontmatter.
-- Next: 12px ring, 2px `--accent-strong`, filled with the background.
-- Planned: 10px ring, 1.5px `--text-muted`.
-- The line is solid (1.5px `--text-secondary`) up to today and dashed
-  (`--border-medium`) after it.
-- Across: up to 4–5 points, each with a date label and a serif title.
+Used for builds. Decided 1 Dec 2026 (replaces the rings and dashed future):
+- Two marks only: a 20px filled star (`mark-star`, `--accent-strong`) for a
+  milestone and a 10px filled circle (`--text-secondary`) for a log.
+- One solid line (1.5px `--text-secondary`). No rings, no dashed future, no
+  "planned" points.
+- Only things that have happened appear (done milestones and published
+  logs). What's next is shown only by the countdown text.
+- Across: the latest 4–5 points, each with a date label and a serif title.
 - Down: date column, rail, then title and the Expected / Happened / Broke
   notes. Newest first on the build page.
 

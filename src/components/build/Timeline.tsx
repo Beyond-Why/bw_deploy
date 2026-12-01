@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
-import type { BuildLog, Highlight, Milestone, TimelineState } from "@/lib/build";
+import type { BuildLog, Milestone } from "@/lib/build";
 import { buildNumber } from "@/lib/build";
 import { formatDayMonth } from "@/lib/dates";
 import styles from "./Timeline.module.css";
@@ -10,114 +10,77 @@ export interface TimelineEntry {
   /** YYYY-MM-DD */
   date: string;
   title: string;
-  state: TimelineState;
-  highlight?: Highlight;
+  kind: "milestone" | "log";
   href?: string;
   notes?: { expected?: string; happened?: string; broke?: string };
 }
 
-export function milestonesToEntries(milestones: Milestone[]): TimelineEntry[] {
-  return milestones.map((m) => ({
-    key: `${m.date}-${m.title}`,
-    date: m.date,
-    title: m.title,
-    state: m.state,
-    highlight: m.highlight,
-    href: m.href,
-  }));
+/** Done milestones and logs, oldest first. Future milestones never appear. */
+export function buildTimeline(milestones: Milestone[], logs: BuildLog[], { notes = false } = {}): TimelineEntry[] {
+  const entries: TimelineEntry[] = [
+    ...milestones
+      .filter((m) => m.done)
+      .map((m): TimelineEntry => ({ key: `m-${m.date}-${m.title}`, date: m.date, title: m.title, kind: "milestone", href: m.href })),
+    ...logs.map(
+      (l): TimelineEntry => ({
+        key: `l-${l.slug}`,
+        date: l.date,
+        title: `Log ${buildNumber(l.n)} · ${l.title}`,
+        kind: "log",
+        href: l.href,
+        notes: notes ? { expected: l.expected, happened: l.happened, broke: l.broke } : undefined,
+      }),
+    ),
+  ];
+  // Same day: the milestone first, then the log.
+  return entries.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === b.kind ? 0 : a.kind === "milestone" ? -1 : 1));
 }
 
-export function logsToEntries(logs: BuildLog[]): TimelineEntry[] {
-  return logs.map((l) => ({
-    key: l.slug,
-    date: l.date,
-    title: `Log ${buildNumber(l.n)} · ${l.title}`,
-    state: l.state,
-    highlight: l.highlight,
-    href: l.href,
-    notes: {
-      expected: l.state === "done" ? undefined : l.expected,
-      happened: l.happened,
-      broke: l.broke,
-    },
-  }));
-}
-
-const HIGHLIGHT_WORD: Record<Highlight, string> = { breakthrough: "Breakthrough", milestone: "Milestone" };
-
-function dateLabel(e: TimelineEntry, withHighlight: boolean): string {
-  const day = formatDayMonth(e.date);
-  if (e.state === "next") return `Next · ${day}`;
-  if (e.state === "planned") return `Planned · ${day}`;
-  return withHighlight && e.highlight ? `${day} · ${HIGHLIGHT_WORD[e.highlight]}` : day;
-}
-
-const STATE_WORD: Record<TimelineState, string> = { done: "done", next: "next", planned: "planned" };
-
-function Mark({ entry }: { entry: TimelineEntry }) {
-  const important = entry.state === "done" && entry.highlight;
+function Mark({ kind }: { kind: TimelineEntry["kind"] }) {
   return (
-    <span className={`${styles.mark} ${important ? styles.star : ""}`} aria-hidden="true">
-      {important ? (
-        <Icon name="mark-star" size={20} />
-      ) : (
-        <span className={styles[`c_${entry.state}`]} />
-      )}
+    <span className={styles.mark} aria-hidden="true">
+      {kind === "milestone" ? <Icon name="mark-star" size={20} className={styles.star} /> : <span className={styles.dot} />}
     </span>
   );
 }
 
-function srStatus(e: TimelineEntry) {
-  const word = e.state === "done" && e.highlight ? HIGHLIGHT_WORD[e.highlight].toLowerCase() : STATE_WORD[e.state];
-  return <span className="visually-hidden">({word}) </span>;
-}
+const kindWord = (e: TimelineEntry) => <span className="visually-hidden">{e.kind === "milestone" ? "Milestone: " : ""}</span>;
 
 interface TimelineProps {
-  /** In date order, oldest first. */
+  /** Oldest first (as buildTimeline returns them). */
   entries: TimelineEntry[];
-  /** across: build banner and build page header (4–5 points).
-   *  down: build logs, with notes; newest first by default. */
+  /** across: the latest few points in a row. down: newest first, with notes. */
   direction?: "across" | "down";
-  order?: "newest-first" | "oldest-first";
+  /** across: how many of the latest points to show. */
+  max?: number;
   /** down only: titles without notes, for the phone build banner. */
   compact?: boolean;
   label?: string;
 }
 
-/** Build milestones and logs. Circle for each entry; a star only for
- *  `highlight`; a blue ring for the next one; a hollow ring for planned.
- *  The line is solid up to today and dashed after. The marks sit on
- *  var(--timeline-bg), which the parent sets to its own background. */
-export function Timeline({
-  entries,
-  direction = "across",
-  order = "newest-first",
-  compact = false,
-  label = "Milestones",
-}: TimelineProps) {
+/** Build timeline: a star for a milestone, a circle for a log, one solid
+ *  line. Only what has happened; the countdown says what's next. The marks
+ *  sit on var(--timeline-bg), which the parent sets to its background. */
+export function Timeline({ entries, direction = "across", max = 5, compact = false, label = "Build timeline" }: TimelineProps) {
+  if (entries.length === 0) return null;
+
   if (direction === "across") {
-    const shown = entries.slice(0, 5);
-    const firstFuture = shown.findIndex((e) => e.state !== "done");
-    const done = Math.round(((firstFuture === -1 ? shown.length : firstFuture) / shown.length) * 100);
+    const shown = entries.slice(-max);
     return (
-      <ol
-        className={styles.track}
-        style={{ "--done": `${done}%`, "--cols": shown.length } as React.CSSProperties}
-        aria-label={label}
-      >
+      <ol className={styles.track} style={{ "--cols": shown.length } as React.CSSProperties} aria-label={label}>
         {shown.map((e) => {
           const body = (
             <>
-              <Mark entry={e} />
-              <span className={styles.date}>{dateLabel(e, true)}</span>
+              <Mark kind={e.kind} />
+              <span className={styles.date}>{formatDayMonth(e.date)}</span>
               <span className={styles.title}>
-                {srStatus(e)}
+                {kindWord(e)}
                 {e.title}
               </span>
             </>
           );
           return (
-            <li key={e.key} className={`${styles.node} ${styles[e.state]} ${e.highlight && e.state === "done" ? styles.imp : ""}`}>
+            <li key={e.key} className={`${styles.node} ${e.kind === "milestone" ? styles.ms : ""}`}>
               {e.href ? (
                 <Link href={e.href} className={styles.nodeLink}>
                   {body}
@@ -132,30 +95,24 @@ export function Timeline({
     );
   }
 
-  const rows = order === "newest-first" ? [...entries].reverse() : entries;
+  const rows = [...entries].reverse().slice(0, compact ? max : undefined);
   return (
     <ol className={`${styles.down} ${compact ? styles.compact : ""}`} aria-label={label}>
-      {rows.map((e, i) => {
-        // The rail below a row joins it to the next row down; it is dashed
-        // when that stretch of time is still to come.
-        const below = rows[i + 1];
-        const future = below ? (order === "newest-first" ? e.state !== "done" : below.state !== "done") : false;
+      {rows.map((e) => {
         const title = (
           <span className={styles.rowTitle}>
-            {srStatus(e)}
+            {kindWord(e)}
             {e.title}
           </span>
         );
         return (
           <li
             key={e.key}
-            className={`${styles.row} ${styles[e.state]} ${future ? styles.fut : ""} ${e.highlight && e.state === "done" ? styles.imp : ""}`}
+            className={`${styles.row} ${e.kind === "milestone" ? styles.ms : ""}`}
           >
-            {/* Down shows the date alone (as in the mock-up); the mark and the
-                screen-reader word carry the state. */}
             <span className={styles.rowDate}>{formatDayMonth(e.date)}</span>
             <span className={styles.rail}>
-              <Mark entry={e} />
+              <Mark kind={e.kind} />
             </span>
             <div className={styles.body}>
               {e.href ? (

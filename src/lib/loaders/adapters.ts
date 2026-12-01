@@ -1,6 +1,6 @@
 // Loader output → the prop types the UI kit components take.
 
-import type { BuildData, BuildLog, Milestone } from "@/lib/build";
+import type { BuildData, BuildLog } from "@/lib/build";
 import type { SeriesStatus } from "@/components/library/StatusPill";
 import { trailPreview, typeLabel, type ExperimentCardData, type ExplorationCardData, type OpenThreadData, type QuickQuestionData, type SourceCardData } from "@/lib/explore";
 import type { Trail } from "@/lib/trail";
@@ -87,7 +87,7 @@ export function toExperimentCard(item: ExperimentItem): ExperimentCardData {
       motif: e.motif,
       poster: media?.kind === "youtube" ? youtubeThumb(media.id) : media?.kind === "image" ? media.src : null,
       video: media?.kind === "youtube" || media?.kind === "video",
-      duration: null,
+      duration: item.seconds,
     };
   }
   const { build: b, log, video } = item;
@@ -100,7 +100,7 @@ export function toExperimentCard(item: ExperimentItem): ExperimentCardData {
     motif: b.motif,
     poster: video.kind === "youtube" ? youtubeThumb(video.id) : null,
     video: true,
-    duration: null,
+    duration: video.seconds,
   };
 }
 
@@ -125,8 +125,6 @@ export function toBuildLog(log: BuildLogMeta): BuildLog {
     slug: log.slug,
     title: log.title,
     date: log.date,
-    state: "done",
-    highlight: log.highlight ?? undefined,
     expected: log.expected,
     happened: log.happened,
     broke: log.broke ?? undefined,
@@ -138,13 +136,6 @@ export function toBuildData(
   { meta, logs }: BuildEntry,
   ctx: { explorations: ExplorationEntry[]; topics: Topic[] },
 ): BuildData {
-  const firstOpen = meta.milestones.findIndex((m) => !m.done);
-  const milestones: Milestone[] = meta.milestones.map((m, i) => ({
-    title: m.title,
-    date: m.date,
-    state: m.done ? "done" : i === firstOpen ? "next" : "planned",
-    highlight: m.highlight ?? undefined,
-  }));
   const exp = new Map(ctx.explorations.map((e) => [e.meta.slug, e]));
   return {
     number: meta.number,
@@ -153,8 +144,8 @@ export function toBuildData(
     topic: topicLabel(ctx.topics, meta.topic),
     status: STATUS[meta.status],
     description: meta.description,
-    milestones,
-    latestLog: logs[0] ? toBuildLog(logs[0]) : null,
+    milestones: meta.milestones.map((m) => ({ title: m.title, date: m.date, done: m.done })),
+    logs: logs.map(toBuildLog),
     explorations: meta.explorations.flatMap((slug) => {
       const e = exp.get(slug);
       return e ? [{ slug, title: e.meta.title, summary: e.trail?.summary }] : [];

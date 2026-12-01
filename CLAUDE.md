@@ -11,7 +11,12 @@ code depends on them.
 - Never force-push, rewrite history, delete branches, or commit secrets.
 - Never run migrations or data scripts against the production database.
 - Stop and report when something doesn't match what a prompt expects.
-- Every step ends with `npx tsc --noEmit` and `npm run build` passing.
+- Every step ends with `npm run verify` passing (content validation, tsc,
+  build, then every route in `scripts/verify.mjs` at 390 and 1440 px:
+  status, console/page errors, failed requests, overflow, alt text,
+  accessible names, one h1; screenshots in `.verify/`). Add the step's
+  routes to its list, then compare the screenshots with the reference and
+  report the differences.
 - Few commits, made at checkpoints, with short plain messages. Minimal code
   comments: only where something isn't obvious, never tutorial-style.
 
@@ -40,7 +45,7 @@ code depends on them.
 
 ## Visual rules (keep)
 
-- Dark and light themes. The existing blue accent stays as it is.
+- Dark theme only (decided 1 Dec). The existing blue accent stays as it is.
 - Interactive text underlines on hover.
 - Status pills are hairline (1px border, no fill).
 - Fonts: DM Serif Display (titles), Lora (reading), Inter (UI).
@@ -59,10 +64,9 @@ code depends on them.
   is not used anywhere.
 - Icons: the custom set in `src/components/icons/iconPaths.ts`, one `<Icon>`
   component, no icon library.
-- Timelines (build milestones and logs): plain circle for each entry, a star
-  only when frontmatter has `highlight: breakthrough | milestone`, a blue
-  ring for the next one, a hollow ring for planned ones; solid line up to
-  today, dashed after.
+- Timelines (builds): a star for a milestone, a circle for a log, on one
+  solid line. Only what has happened appears; what's next is the countdown
+  text only.
 - Say "All", not "For you", until there is real personalisation.
 
 ## Scope and deadline
@@ -99,7 +103,7 @@ code depends on them.
   (`/` and `.` become `-`), `note:X` -> `note-X`, and `doi:`/`url:` ->
   `doi-`/`web-` + the first 10 hex characters of sha1(key).
 - A build is a folder `src/content/builds/<slug>/`: `index.mdx` (overview,
-  milestones with dates, parts, files, kit) plus `logs/NN-<slug>.mdx`
+  milestones with dates, parts, files) plus `logs/NN-<slug>.mdx`
   (dated logs with expected / happened / broke), linking exploration slugs.
 - Every content entity keeps a permanent UUID `id` in frontmatter
   (`scripts/validate-content.js` enforces it).
@@ -124,14 +128,14 @@ missing in production. Published content may not link to a draft.
 - Build `src/content/builds/<slug>/index.mdx`:
   - required: `id`, `number` (1, 2, ...; unique), `title`, `topic`,
     `status` (active|paused|shipped|planned), `description`, `started`,
-    `milestones: [{ title, date, done, highlight? (breakthrough|milestone) }]`,
-    `explorations: [slugs]`, `kit: { status (none|planned|notify|on-sale), url? }`.
+    `milestones: [{ title, date, done }]`,
+    `explorations: [slugs]`.
   - optional: `parts: [{ name, qty, note?, url? }]`,
     `files: [{ label, href }]`, `thumbnail`/`motif`/`tone`, `draft`.
 - Build log `src/content/builds/<slug>/logs/NN-<slug>.mdx` (NN unique per
   build; the MDX body is the full log):
   - required: `id`, `title`, `date`, `expected`, `happened`.
-  - optional: `broke`, `highlight` (breakthrough|milestone), `video` (a
+  - optional: `broke`, `video` (a
     file path or a YouTube URL, Shorts included), `explorations`, `draft`.
 - Quick question `src/content/questions/<slug>.md`:
   - required: `id`, `question`, `hook` (2-3 lines; must not answer the
@@ -208,14 +212,25 @@ it (dev only).
   and build-log `video`.
 - Build 01 is the ESP32 phone-controlled drone. Milestones: board ordered
   22 Nov 2026, board alive 7 Dec, first hover 20 Dec, design frozen 31 Dec,
-  beta kits 10 Jan 2027, kit on sale 20 Jan, version 1.1 on 28 Feb. Logs
+  version 1.1 on 28 Feb 2027 (kit milestones removed 1 Dec). Logs
   stay sample text (draft) until Madhav's real ones arrive.
-- Light theme comes back (dark stays the default, a sun/moon toggle in the
-  nav, the choice remembered); in January if the December cut list is
-  approved. The live site is locked to dark in ThemeProvider and layout.tsx,
-  and v2 launches that way until then. Tokens already cover both themes.
 - Local development and Vercel previews will share one staging Supabase
   project (no Docker needed). Production is never touched from v2.
+- Decided 1 Dec 2026:
+  - Dark theme only. No light theme, no toggle. The light token values stay
+    in globals.css, but nothing is built or checked for them.
+  - No kit anywhere on the site until the marketplace (March-April 2027):
+    no kit field in the build schema, no kit button or wording on
+    BuildBanner or the build page, no kit milestones on Build 01.
+    Version 1.1 (28 Feb) stays.
+  - Timelines use two marks only: a star for a milestone and a circle for a
+    log, on one solid line. No rings, no dashed future, no "planned"
+    points. Only things that have happened appear; what's next is shown
+    only by the countdown text.
+  - No migrations and no schema changes in December: production is the one
+    live Supabase project and there is no staging database. If something
+    would need one, stop and report. Engagement tables store
+    `content_type` as plain text, so new content types are fine.
 
 ## Build order
 
@@ -246,7 +261,7 @@ Each step is one branch, reviewed before the next starts.
 - [ ] Build 01 (the drone): real logs from Madhav.
 - [ ] December cut list (proposed, waiting for Madhav's OK): the trail
       canvas becomes a step list on every screen size for launch (React Flow
-      in January); polls and the light-theme toggle wait for January; every
+      in January); polls wait for January; every
       home section hides itself when it doesn't have enough items.
 - [ ] A staging Supabase project for local dev and Vercel previews (Madhav
       creates it; Claude Code then runs the migrations against it).

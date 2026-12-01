@@ -134,10 +134,10 @@ const exp = (slug: string, step: number, explorationTitle: string, rest: Omit<Ex
 });
 
 export const EXPERIMENTS: ExperimentCardData[] = [
-  exp(SAMPLE_TRAIL.slug, 5, "Who told nature which path to take?", { title: "A laser through a tank of water", tone: "peri", motif: "path", video: true, duration: "0:48" }),
-  exp("drone-level", 4, "How does a drone stay level?", { title: "Tuning the gains on my drone", tone: "sage", motif: "level", video: true, duration: "1:12" }),
-  { key: "esp32-drone#log-02", href: "/builds/esp32-drone#log-02", from: "Log 02 · A drone you fly from your phone", title: "First signs of life", tone: "clay", motif: "latch", video: true, duration: "0:35" },
-  exp("spinning-top", 4, "Why does a spinning top stay up?", { title: "A top on a phone's IMU", tone: "sand", motif: "spin", video: true, duration: "0:52" }),
+  exp(SAMPLE_TRAIL.slug, 5, "Who told nature which path to take?", { title: "A laser through a tank of water", tone: "peri", motif: "path", video: true, duration: 48 }),
+  exp("drone-level", 4, "How does a drone stay level?", { title: "Tuning the gains on my drone", tone: "sage", motif: "level", video: true, duration: 72 }),
+  { key: "esp32-drone#log-02", href: "/builds/esp32-drone#log-02", from: "Log 02 · A drone you fly from your phone", title: "First signs of life", tone: "clay", motif: "latch", video: true, duration: 35 },
+  exp("spinning-top", 4, "Why does a spinning top stay up?", { title: "A top on a phone's IMU", tone: "sand", motif: "spin", video: true, duration: 52 }),
   exp("thousand-robots", 6, "How do a thousand robots think as one?", { title: "Fifty agents in a sandbox", tone: "sage", motif: "swarm" }),
 ];
 
@@ -157,9 +157,8 @@ export const OPEN_THREADS: OpenThreadData[] = [
 ];
 
 export const BUILD_LOGS: BuildLog[] = [
-  { n: 1, slug: "01-board-ordered", title: "The board is ordered", date: "2026-11-22", state: "done", expected: "The design passes the fab's checks.", happened: "The flight board design went out for manufacturing.", href: "/builds/esp32-drone#log-01" },
-  { n: 2, slug: "02-first-signs-of-life", title: "First signs of life", date: "2026-12-07", state: "done", highlight: "breakthrough", expected: "The board powers up and the motors spin.", happened: "The IMU answers and the phone connects. The motors stay silent.", broke: "The motors don't spin yet.", note: "That's the next log.", href: "/builds/esp32-drone#log-02" },
-  { n: 3, slug: "03-first-hover", title: "First hover", date: "2026-12-20", state: "next", expected: "It lifts off and holds level for ten seconds." },
+  { n: 2, slug: "02-first-signs-of-life", title: "First signs of life", date: "2026-12-07", expected: "The board powers up and the motors spin.", happened: "The IMU answers and the phone connects. The motors stay silent.", broke: "The motors don't spin yet.", note: "That's the next log.", href: "/builds/esp32-drone#log-02" },
+  { n: 1, slug: "01-board-ordered", title: "The board is ordered", date: "2026-11-22", expected: "The design passes the fab's checks.", happened: "The flight board design went out for manufacturing.", href: "/builds/esp32-drone#log-01" },
 ];
 
 export const BUILD: BuildData = {
@@ -169,14 +168,15 @@ export const BUILD: BuildData = {
   topic: "Robotics",
   status: "in-progress",
   description:
-    "An ESP32 quadcopter on a flight board I designed, flown over Wi-Fi from a phone. Every step is logged here, and it becomes a kit when it flies well enough to sell.",
+    "An ESP32 quadcopter on a flight board I designed, flown over Wi-Fi from a phone. Every step is logged here.",
   milestones: [
-    { title: "The board is ordered", date: "2026-11-22", state: "done", href: "/builds/esp32-drone#log-01" },
-    { title: "First signs of life", date: "2026-12-07", state: "done", highlight: "breakthrough", href: "/builds/esp32-drone#log-02" },
-    { title: "First hover", date: "2026-12-20", state: "next" },
-    { title: "Kit goes on sale", date: "2027-01-20", state: "planned" },
+    { title: "Board ordered", date: "2026-11-22", done: true },
+    { title: "Board alive", date: "2026-12-07", done: true },
+    { title: "First hover", date: "2026-12-20", done: false },
+    { title: "Design frozen", date: "2026-12-31", done: false },
+    { title: "Version 1.1", date: "2027-02-28", done: false },
   ],
-  latestLog: BUILD_LOGS[1],
+  logs: BUILD_LOGS,
   explorations: [
     { slug: "drone-level", title: "How does a drone stay level?", summary: { sources: 5, deadEnds: 0, experiments: 1, openThreads: 2, text: "" } },
     { slug: "four-propellers", title: "Why does a drone need four propellers?" },

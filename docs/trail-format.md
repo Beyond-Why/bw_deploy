@@ -21,7 +21,7 @@ Copy `log.md` into each new exploration folder.
 | S | Source | `S \| type \| title \| link [@12:30 / p.45] \| took: … \| led: …` |
 | X | Dead end | `X \| type \| title \| link \| why: … \| led: …` |
 | I | Insight | `I \| what clicked \| from: 2, 4` |
-| E | Experiment | `E \| what you tried \| media links \| tried: … \| saw: …` |
+| E | Experiment | `E \| what you tried \| media links \| tried: … \| saw: … \| duration: 48` |
 | N | What I think now | `N \| current answer and what's still uncertain \| from: 2-6` |
 | O | Open thread | `O \| unfinished question \| next: other-slug` |
 
@@ -30,6 +30,11 @@ Copy `log.md` into each new exploration folder.
 - Any line that doesn't start with a code is a scratch note and is ignored.
 - A second `Q` line means the question changed; keep the old one.
 - After publishing, never renumber. Add new steps at the bottom.
+- Experiment media: a YouTube URL (Shorts too), or a file name served from
+  `public/explorations/<slug>/`. `duration:` (optional) is the first video's
+  length in whole seconds, shown on the card's chip.
+- `npm run build` fails if a trail.json no longer matches its log.md (it
+  ignores `updated` and `layout`): re-run `npm run trail` after editing a log.
 
 ## What trail.json holds
 

@@ -7,6 +7,8 @@
 
    Run: node scripts/log-to-trail.js src/content/explorations/<slug>/log.md
         node scripts/log-to-trail.js <log.md> --check   (validate only)
+   validate-content.js requires parseLog/trailFromLogFile to check that
+   each trail.json still matches its log.md.
 
    No dependencies. If index.mdx sits in the same folder, its
    frontmatter `id` becomes the trail's explorationId. Canvas
@@ -33,12 +35,7 @@ const DEFAULT_LABEL = {
   insight: "so I think", experiment: "tested in", now: "so I think",
   openThread: "opened",
 };
-const NAMED = ["took", "led", "why", "from", "tried", "saw", "next", "link"];
-
-const errors = [];
-const warnings = [];
-const err = (line, msg) => errors.push(`line ${line}: ${msg}`);
-const warn = (line, msg) => warnings.push(line ? `line ${line}: ${msg}` : msg);
+const NAMED = ["took", "led", "why", "from", "tried", "saw", "next", "link", "duration"];
 
 function frontmatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -51,7 +48,7 @@ function frontmatter(text) {
   return { data, body: text.slice(m[0].length), offset: m[0].split("\n").length - 1 };
 }
 
-function parseNums(s, line) {
+function parseNums(s, line, err) {
   const out = [];
   for (const part of s.split(",").map((p) => p.trim()).filter(Boolean)) {
     const r = part.match(/^(\d+)\s*-\s*(\d+)$/);
@@ -62,7 +59,7 @@ function parseNums(s, line) {
   return out;
 }
 
-function parseLinks(s, line) {
+function parseLinks(s, line, err) {
   return s.split(",").map((p) => p.trim()).filter(Boolean).map((p) => {
     const m = p.match(/^(\d+)\s+(.+)$/);
     if (!m) { err(line, `link should look like "3 contradicted", got "${p}"`); return null; }
@@ -120,16 +117,17 @@ function youtubeSeconds(locator) {
   return m ? (+(m[1] || 0)) * 3600 + +m[2] * 60 + +m[3] : null;
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  const checkOnly = args.includes("--check");
-  const logPath = args.find((a) => !a.startsWith("--"));
-  if (!logPath) {
-    console.error("usage: node scripts/log-to-trail.js <path/to/log.md> [--check]");
-    process.exit(2);
-  }
-  const dir = path.dirname(logPath);
-  const raw = fs.readFileSync(logPath, "utf8");
+/**
+ * Parses a log.md into a trail. Pure: no file access, no clock. The caller
+ * passes explorationId, the saved layout and the `updated` date.
+ * Returns { trail, errors, warnings, stepCount }; trail is null on errors.
+ */
+function parseLog(raw, { dirName, explorationId = null, layout = {}, updated = null } = {}) {
+  const errors = [];
+  const warnings = [];
+  const err = (line, msg) => errors.push(`line ${line}: ${msg}`);
+  const warn = (line, msg) => warnings.push(line ? `line ${line}: ${msg}` : msg);
+
   const { data, body, offset } = frontmatter(raw);
   const noComments = body.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ""));
 
@@ -188,26 +186,29 @@ function main() {
       if (pos[1]) step.media = pos[1].split(",").map((s) => s.trim()).filter(Boolean);
       step.tried = named.tried || "";
       step.saw = named.saw || "";
+      if (named.duration !== undefined) {
+        if (/^\d+$/.test(named.duration) && +named.duration > 0) step.duration = +named.duration;
+        else err(line, `duration: is the video's length in whole seconds (got "${named.duration}")`);
+      }
       if (!step.title) err(line, "experiment has no title");
       if (!step.saw) warn(line, "experiment has no saw: note");
     } else {
       step.text = pos.join(" | ");
       if (!step.text) err(line, `${kind} step is empty`);
-      if (named.from) step.from = parseNums(named.from, line);
+      if (named.from) step.from = parseNums(named.from, line, err);
       if (kind === "openThread") step.next = named.next || null;
     }
 
     // links into this step: from the step above, unless link: says otherwise.
     // (from: on I and N is a citation shown on the card, not extra arrows.)
     if (named.link) {
-      for (const l of parseLinks(named.link, line)) links.push({ from: l.from, to: n, label: l.label, line });
+      for (const l of parseLinks(named.link, line, err)) links.push({ from: l.from, to: n, label: l.label, line });
     } else if (n > 1) {
       links.push({ from: n - 1, to: n, label: DEFAULT_LABEL[kind], line });
     }
     steps.push(step);
   });
 
-  // checks
   if (!steps.length) err(0, "no steps found");
   else if (steps[0].kind !== "question") err(steps[0].line, "the first step must be the question (Q)");
   for (const l of links) {
@@ -219,12 +220,9 @@ function main() {
   const count = (k) => steps.filter((s) => s.kind === k).length;
   if (!count("now")) warn(null, 'no "what I think now" (N) step yet');
   if (!count("openThread")) warn(null, "no open threads (O) yet; a trail shouldn't end on a full stop");
+  if (!explorationId) warn(null, "no index.mdx with an id beside the log; explorationId left empty");
 
-  warnings.forEach((w) => console.warn("warning: " + w));
-  if (errors.length) {
-    errors.forEach((e) => console.error("error: " + e));
-    process.exit(1);
-  }
+  if (errors.length) return { trail: null, errors, warnings, stepCount: steps.length };
 
   const summary = {
     sources: count("source") + count("deadEnd"),
@@ -240,37 +238,60 @@ function main() {
     plural(summary.openThreads, "open thread"),
   ].filter(Boolean).join(" · ");
 
-  let explorationId = null;
-  const mdx = path.join(dir, "index.mdx");
-  if (fs.existsSync(mdx)) explorationId = frontmatter(fs.readFileSync(mdx, "utf8")).data.id || null;
-  if (!explorationId) warn(null, "no index.mdx with an id beside the log; explorationId left empty");
-
-  const outPath = path.join(dir, "trail.json");
-  let layout = {};
-  if (fs.existsSync(outPath)) {
-    try { layout = JSON.parse(fs.readFileSync(outPath, "utf8")).layout || {}; } catch {}
-  }
-
   const trail = {
     version: 1,
     explorationId,
-    slug: data.slug || path.basename(dir),
+    slug: data.slug || dirName,
     question: steps[0].text,
     started: data.started || null,
-    updated: new Date().toLocaleDateString("en-CA"), // local YYYY-MM-DD
+    updated,
     summary,
     resources: [...resources.values()],
     steps: steps.map(({ line, ...s }) => s),
     links: links.map(({ line, ...l }) => l),
     layout,
   };
+  return { trail, errors, warnings, stepCount: steps.length };
+}
 
+/** Reads a log.md with the index.mdx id and the saved layout beside it. */
+function trailFromLogFile(logPath, { updated = null } = {}) {
+  const dir = path.dirname(logPath);
+  const mdx = path.join(dir, "index.mdx");
+  const explorationId = fs.existsSync(mdx) ? frontmatter(fs.readFileSync(mdx, "utf8")).data.id || null : null;
+  const outPath = path.join(dir, "trail.json");
+  let layout = {};
+  if (fs.existsSync(outPath)) {
+    try { layout = JSON.parse(fs.readFileSync(outPath, "utf8")).layout || {}; } catch {}
+  }
+  const raw = fs.readFileSync(logPath, "utf8");
+  return { outPath, ...parseLog(raw, { dirName: path.basename(dir), explorationId, layout, updated }) };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const checkOnly = args.includes("--check");
+  const logPath = args.find((a) => !a.startsWith("--"));
+  if (!logPath) {
+    console.error("usage: node scripts/log-to-trail.js <path/to/log.md> [--check]");
+    process.exit(2);
+  }
+  const updated = new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
+  const { trail, errors, warnings, stepCount, outPath } = trailFromLogFile(logPath, { updated });
+
+  warnings.forEach((w) => console.warn("warning: " + w));
+  if (errors.length) {
+    errors.forEach((e) => console.error("error: " + e));
+    process.exit(1);
+  }
   if (checkOnly) {
-    console.log(`ok: ${steps.length} steps · ${summary.text}`);
+    console.log(`ok: ${stepCount} steps · ${trail.summary.text}`);
     return;
   }
   fs.writeFileSync(outPath, JSON.stringify(trail, null, 2) + "\n");
-  console.log(`wrote ${outPath}: ${steps.length} steps · ${summary.text}`);
+  console.log(`wrote ${outPath}: ${stepCount} steps · ${trail.summary.text}`);
 }
 
-main();
+module.exports = { parseLog, trailFromLogFile };
+
+if (require.main === module) main();

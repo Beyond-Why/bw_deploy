@@ -51,6 +51,13 @@ export default function config(phase: string): NextConfig {
     // Fail the build outright if content identity (id/UUID) is broken —
     // future database engagement records depend on these ids.
     validateContent();
+  } else if (phase === PHASE_DEVELOPMENT_SERVER) {
+    // Same checks in dev, as a warning that doesn't stop the server.
+    try {
+      validateContent();
+    } catch (err) {
+      console.warn(`\n⚠ ${err instanceof Error ? err.message : err}\n`);
+    }
   }
   return buildConfig(phase);
 }

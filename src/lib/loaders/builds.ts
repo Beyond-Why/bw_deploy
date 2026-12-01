@@ -1,7 +1,7 @@
 import path from "path";
 import { cache } from "react";
-import { CONTENT_DIR, cardArt, day, highlight, isHiddenDraft, listDir, opt, parseVideo, readMatter, req, strings } from "./read";
-import type { Build, BuildLogMeta, BuildMeta, BuildEntry, BuildStatus, KitStatus } from "./types";
+import { CONTENT_DIR, cardArt, day, isHiddenDraft, listDir, opt, parseVideo, readMatter, req, strings } from "./read";
+import type { Build, BuildLogMeta, BuildMeta, BuildEntry, BuildStatus } from "./types";
 
 const DIR = path.join(CONTENT_DIR, "builds");
 const LOG_FILE = /^(\d+)-[a-z0-9-]+\.mdx$/;
@@ -35,8 +35,7 @@ async function loadLogs(build: string): Promise<{ meta: BuildLogMeta; source: st
           expected: req(data, "expected", file),
           happened: req(data, "happened", file),
           broke: opt(data, "broke"),
-          highlight: highlight(data.highlight),
-          video: video ? parseVideo(video) : null,
+          video: video ? parseVideo(video, data.duration) : null,
           explorations: strings(data.explorations),
           draft: data.draft === true,
         };
@@ -53,7 +52,6 @@ async function load(slug: string): Promise<Build | null> {
   const parsed = await readMatter(file);
   if (!parsed || isHiddenDraft(parsed.data)) return null;
   const { data, content } = parsed;
-  const kit = asRecord(data.kit);
 
   const meta: BuildMeta = {
     id: req(data, "id", file),
@@ -69,11 +67,9 @@ async function load(slug: string): Promise<Build | null> {
         title: String(m.title),
         date: day(m.date),
         done: m.done === true,
-        highlight: highlight(m.highlight),
       }))
       .sort((a, b) => a.date.localeCompare(b.date)),
     explorations: strings(data.explorations),
-    kit: { status: (kit.status as KitStatus) ?? "none", url: typeof kit.url === "string" ? kit.url : null },
     parts: records(data.parts).map((p) => ({
       name: String(p.name),
       qty: Number(p.qty ?? 1),

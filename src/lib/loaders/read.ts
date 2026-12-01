@@ -1,7 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
 import matter from "gray-matter";
-import type { Highlight } from "@/lib/build";
 import type { MotifName, Tone } from "@/lib/explore";
 import type { CardArt, Video } from "./types";
 
@@ -70,10 +69,6 @@ export function strings(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 }
 
-export function highlight(v: unknown): Highlight | null {
-  return v === "breakthrough" || v === "milestone" ? v : null;
-}
-
 /** Story length: about 200 words a minute, ignoring MDX imports, tags and code. */
 export function readingMinutes(mdx: string): number {
   const text = mdx
@@ -106,10 +101,11 @@ export function cardArt(slug: string, data: Frontmatter): CardArt {
 }
 
 /** A YouTube URL (watch, youtu.be, Shorts, embed) or a file path. */
-export function parseVideo(v: string): Video {
+export function parseVideo(v: string, seconds: unknown): Video {
+  const s = typeof seconds === "number" && seconds > 0 ? Math.round(seconds) : null;
   const yt = youtubeId(v);
-  if (yt) return { kind: "youtube", ...yt, url: v };
-  return { kind: "file", src: v };
+  if (yt) return { kind: "youtube", ...yt, url: v, seconds: s };
+  return { kind: "file", src: v, seconds: s };
 }
 
 export function youtubeId(v: string): { id: string; short: boolean } | null {

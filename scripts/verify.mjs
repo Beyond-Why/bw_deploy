@@ -1,0 +1,204 @@
+// npm run verify: validate content, type-check and build, then load every
+// route below in a real browser at phone and desktop widths. Screenshots go
+// to .verify/. Exits non-zero on any failure. Add routes here every step.
+//
+// mode "prod": served by `next start` after the build.
+// mode "dev":  served by `next dev` (for /dev/*, which is 404 in production).
+// redirect:    the expected Location (path + query + hash) of a 308.
+
+const ROUTES = [
+  { path: "/", mode: "prod" },
+  { path: "/dev/kit", mode: "dev" },
+  { path: "/dev/content", mode: "dev" },
+];
+
+const WIDTHS = [390, 1440];
+const OUT = ".verify";
+
+import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync, rmSync } from "node:fs";
+import net from "node:net";
+import { chromium } from "playwright";
+
+// The local Supabase isn't running: its failures are expected, not bugs.
+const DB_DOWN = /127\.0\.0\.1:(5432|54321)|localhost:(5432|54321)|ECONNREFUSED/;
+
+function step(name, cmd, args) {
+  process.stdout.write(`\n▶ ${name}\n`);
+  const r = spawnSync(cmd, args, { stdio: "inherit", env: process.env });
+  if (r.status !== 0) {
+    console.error(`\n✖ ${name} failed (exit ${r.status}).`);
+    process.exit(1);
+  }
+}
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on("error", reject);
+    srv.listen(0, () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+  });
+}
+
+async function startServer(mode) {
+  const port = await freePort();
+  const args = mode === "dev" ? ["next", "dev", "-p", String(port)] : ["next", "start", "-p", String(port)];
+  const child = spawn("npx", args, { stdio: ["ignore", "pipe", "pipe"], env: process.env, detached: true });
+  let log = "";
+  child.stdout.on("data", (d) => (log += d));
+  child.stderr.on("data", (d) => (log += d));
+  const base = `http://localhost:${port}`; // next dev rejects HMR from 127.0.0.1
+  for (let i = 0; i < 120; i++) {
+    try {
+      await fetch(base, { redirect: "manual" });
+      return { base, stop: () => process.kill(-child.pid, "SIGTERM"), log: () => log };
+    } catch {
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+  process.kill(-child.pid, "SIGTERM");
+  throw new Error(`next ${mode} didn't start:\n${log}`);
+}
+
+const fileName = (path, width) =>
+  `${(path === "/" ? "home" : path.slice(1)).replace(/[^a-z0-9]+/gi, "_").replace(/_+$/, "")}-${width}.png`;
+
+/** Run in the page: overflow, alt text, accessible names, h1 count. */
+function audit() {
+  const visible = (el) => {
+    const s = getComputedStyle(el);
+    return s.display !== "none" && s.visibility !== "hidden" && el.getClientRects().length > 0;
+  };
+  const name = (el) => {
+    const label = el.getAttribute("aria-label");
+    if (label && label.trim()) return label.trim();
+    const by = el.getAttribute("aria-labelledby");
+    if (by) {
+      const t = by.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim();
+      if (t) return t;
+    }
+    const text = (el.innerText || el.textContent || "").trim();
+    if (text) return text;
+    const img = el.querySelector("img[alt]:not([alt=''])");
+    if (img) return img.getAttribute("alt");
+    return (el.getAttribute("title") || el.querySelector("svg title")?.textContent || "").trim();
+  };
+  const describe = (el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.getAttribute("href") ? `[href="${el.getAttribute("href")}"]` : ""}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""}`;
+
+  const doc = document.documentElement;
+  const overflow = doc.scrollWidth > doc.clientWidth ? `${doc.scrollWidth} > ${doc.clientWidth}` : null;
+  const noAlt = [...document.querySelectorAll("img:not([alt])")].map(describe);
+  const unnamed = [...document.querySelectorAll("a[href], button, [role=button]")]
+    .filter((el) => !el.closest("[aria-hidden=true]") && visible(el) && !name(el))
+    .map(describe);
+  const h1 = document.querySelectorAll("h1").length;
+  return { overflow, noAlt, unnamed, h1 };
+}
+
+async function checkRoute(browser, base, route) {
+  const results = [];
+  const url = base + route.path;
+
+  const res = await fetch(url, { redirect: "manual" });
+  if (route.redirect) {
+    const loc = res.headers.get("location") ?? "";
+    const got = loc ? (() => { const u = new URL(loc, base); return u.pathname + u.search + u.hash; })() : "(none)";
+    const ok = res.status === 308 && got === route.redirect;
+    results.push({ route: route.path, width: "-", status: `${res.status} → ${got}`, problems: ok ? [] : [`expected 308 → ${route.redirect}`] });
+    return results;
+  }
+  const statusProblem = res.status === (route.status ?? 200) ? [] : [`status ${res.status}, expected ${route.status ?? 200}`];
+
+  for (const width of WIDTHS) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const problems = [...statusProblem];
+    let ignored = 0;
+    page.on("console", (msg) => {
+      if (msg.type() !== "error") return;
+      const where = msg.location()?.url ?? "";
+      if (DB_DOWN.test(msg.text()) || DB_DOWN.test(where) || /\/api\//.test(where)) return void ignored++;
+      problems.push(`console: ${msg.text().slice(0, 200)}`);
+    });
+    page.on("pageerror", (e) => problems.push(`page error: ${e.message.slice(0, 200)}`));
+    page.on("requestfailed", (r) => {
+      if (DB_DOWN.test(r.url()) || r.failure()?.errorText === "net::ERR_ABORTED") return void ignored++;
+      problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`);
+    });
+    page.on("response", (r) => {
+      if (r.status() < 400) return;
+      // API routes fail while the local database is down.
+      if (DB_DOWN.test(r.url()) || (r.url().startsWith(base + "/api/") && r.status() >= 500)) return void ignored++;
+      if (r.url() === url) return; // the page's own status is checked above
+      problems.push(`HTTP ${r.status()}: ${r.url()}`);
+    });
+
+    await page.goto(url, { waitUntil: "networkidle", timeout: 60_000 });
+    await page.waitForTimeout(500);
+    const a = await page.evaluate(audit);
+    if (a.overflow) problems.push(`horizontal overflow (${a.overflow})`);
+    if (a.noAlt.length) problems.push(`img without alt: ${a.noAlt.slice(0, 4).join(", ")}${a.noAlt.length > 4 ? ` +${a.noAlt.length - 4}` : ""}`);
+    if (a.unnamed.length) problems.push(`no accessible name: ${a.unnamed.slice(0, 4).join(", ")}${a.unnamed.length > 4 ? ` +${a.unnamed.length - 4}` : ""}`);
+    if (a.h1 !== 1) problems.push(`${a.h1} h1 elements (expected 1)`);
+    await page.screenshot({ path: `${OUT}/${fileName(route.path, width)}`, fullPage: true });
+    await page.close();
+    results.push({ route: route.path, width, status: String(res.status), problems, ignored });
+  }
+  return results;
+}
+
+async function main() {
+  step("Content validation", "node", ["scripts/validate-content.js"]);
+  step("Type check", "npx", ["tsc", "--noEmit"]);
+  step("Build", "npx", ["next", "build"]);
+
+  rmSync(OUT, { recursive: true, force: true });
+  mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch({ channel: "chrome" }).catch(() => chromium.launch());
+  const results = [];
+
+  // Production routes first: `next dev` rewrites .next, so it runs second.
+  for (const mode of ["prod", "dev"]) {
+    const routes = ROUTES.filter((r) => r.mode === mode);
+    if (!routes.length) continue;
+    process.stdout.write(`\n▶ Checking ${routes.length} route(s) on next ${mode === "prod" ? "start" : "dev"}\n`);
+    const server = await startServer(mode);
+    try {
+      for (const route of routes) {
+        try {
+          results.push(...(await checkRoute(browser, server.base, route)));
+        } catch (e) {
+          results.push({ route: route.path, width: "-", status: "error", problems: [e.message.split("\n")[0]] });
+        }
+      }
+    } finally {
+      server.stop();
+    }
+  }
+  await browser.close();
+
+  const rows = results.map((r) => ({
+    Route: r.route,
+    Width: r.width,
+    Status: r.status,
+    Result: r.problems.length ? "FAIL" : "pass",
+    "DB-down noise": r.ignored ?? "",
+  }));
+  console.log("");
+  console.table(rows);
+  const failed = results.filter((r) => r.problems.length);
+  for (const f of failed) {
+    console.log(`\n✖ ${f.route} @ ${f.width}`);
+    for (const p of f.problems) console.log(`   - ${p}`);
+  }
+  console.log(failed.length ? `\n${failed.length} check(s) failed.` : `\nAll ${results.length} checks passed. Screenshots in ${OUT}/.`);
+  process.exit(failed.length ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

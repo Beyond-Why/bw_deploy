@@ -56,8 +56,8 @@ export interface ExperimentCardData {
   motif: MotifName;
   /** Photo, video poster, or a YouTube thumbnail. */
   poster?: string | null;
-  /** "0:48" when the media is a video and its length is known. */
-  duration?: string | null;
+  /** Seconds, when the media is a video and its length is known. */
+  duration?: number | null;
   /** Set when the media is a video (YouTube or a clip), for the chip. */
   video?: boolean;
 }
@@ -86,6 +86,12 @@ export interface OpenThreadData {
   openedBy: { slug: string; title: string };
   /** Stable key for votes: "<exploration slug>#step-<n>". */
   key: string;
+}
+
+/** 48 → "0:48", 75 → "1:15". */
+export function formatDuration(seconds: number): string {
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 /** The first `count` steps after the question, for the hover card. */

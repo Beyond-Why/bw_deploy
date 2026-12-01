@@ -60,6 +60,7 @@ export const getExperiments = cache(async (): Promise<ExperimentItem[]> => {
         exploration: { slug: meta.slug, title: meta.title, thumbnail: meta.thumbnail, thumbnailAlt: meta.thumbnailAlt, motif: meta.motif, tone: meta.tone },
         step,
         media: resolveMedia(meta.slug, step.media?.[0]),
+        seconds: step.duration ?? null,
       });
     }
   }

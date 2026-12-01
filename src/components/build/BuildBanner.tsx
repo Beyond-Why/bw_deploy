@@ -6,7 +6,7 @@ import { buildNumber, nextMilestone, type BuildData } from "@/lib/build";
 import { formatDayMonth } from "@/lib/dates";
 import { Countdown } from "./Countdown";
 import { ExpectedHappened } from "./ExpectedHappened";
-import { Timeline, milestonesToEntries } from "./Timeline";
+import { Timeline, buildTimeline } from "./Timeline";
 import styles from "./BuildBanner.module.css";
 
 /** One build as a full-width band (not a card) that fades in and out of
@@ -15,8 +15,8 @@ import styles from "./BuildBanner.module.css";
 export function BuildBanner({ build }: { build: BuildData }) {
   const num = buildNumber(build.number);
   const next = nextMilestone(build.milestones);
-  const entries = milestonesToEntries(build.milestones);
-  const log = build.latestLog;
+  const entries = buildTimeline(build.milestones, build.logs);
+  const log = build.logs[0] ?? null;
   const headingId = `build-${build.slug}-title`;
 
   return (
@@ -49,9 +49,6 @@ export function BuildBanner({ build }: { build: BuildData }) {
             <ButtonLink href={`/builds/${build.slug}`} variant="solid">
               Follow the build
             </ButtonLink>
-            <ButtonLink href={`/builds/${build.slug}#kit`} variant="line">
-              Kit · get notified
-            </ButtonLink>
           </div>
         </div>
 
@@ -60,7 +57,7 @@ export function BuildBanner({ build }: { build: BuildData }) {
             <Timeline entries={entries} direction="across" />
           </div>
           <div className={styles.downward}>
-            <Timeline entries={entries} direction="down" compact />
+            <Timeline entries={entries} direction="down" compact max={4} />
           </div>
 
           {log && (

@@ -35,6 +35,7 @@ export interface DeadEndStep extends StepBase {
 export interface InsightStep extends StepBase { kind: "insight"; text: string; from?: number[] }
 export interface ExperimentStep extends StepBase {
   kind: "experiment"; title: string; media?: string[]; tried: string; saw: string;
+  duration?: number; // seconds of the first media, when it is a video
 }
 export interface NowStep extends StepBase { kind: "now"; text: string; from?: number[] }
 export interface OpenThreadStep extends StepBase {

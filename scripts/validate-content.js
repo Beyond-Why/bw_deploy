@@ -17,6 +17,7 @@
 const fs = require("fs");
 const path = require("path");
 const matter = require("gray-matter");
+const { trailFromLogFile } = require("./log-to-trail");
 
 const CONTENT_DIR = path.join(process.cwd(), "src", "content");
 
@@ -25,9 +26,7 @@ const UUID_RE =
 
 const MOTIFS = ["path", "orbit", "arm", "swarm", "field", "fork", "spin", "level", "wave", "latch"];
 const TONES = ["peri", "sand", "sage", "clay"];
-const HIGHLIGHTS = ["breakthrough", "milestone"];
 const BUILD_STATUS = ["active", "paused", "shipped", "planned"];
-const KIT_STATUS = ["none", "planned", "notify", "on-sale"];
 const LINK_TYPES = ["exploration", "build", "step"];
 const STEP_KINDS = ["question", "source", "deadEnd", "insight", "experiment", "now", "openThread"];
 const LINK_LABELS = ["led me to", "went deeper", "contradicted", "tested in", "so I think", "opened", "reframed"];
@@ -272,6 +271,25 @@ function validateContent() {
       continue;
     }
     entry.steps = validateTrail(trail, { slug, id: data.id, file: rel(trailPath) });
+    checkTrailMatchesLog(trail, path.join(dir, "log.md"), rel(trailPath));
+  }
+
+  /** trail.json must be what npm run trail makes from log.md today
+   *  (ignoring "updated" and "layout"), so an edited log can't go stale. */
+  function checkTrailMatchesLog(trail, logPath, file) {
+    if (!fs.existsSync(logPath)) {
+      errors.push(`${file} has no log.md beside it to be generated from`);
+      return;
+    }
+    const fresh = trailFromLogFile(logPath);
+    if (fresh.errors.length) {
+      errors.push(`${rel(logPath)} doesn't parse: ${fresh.errors.join("; ")}`);
+      return;
+    }
+    const strip = ({ updated, layout, ...rest }) => JSON.stringify(rest);
+    if (strip(fresh.trail) !== strip(trail)) {
+      errors.push(`${file} is out of date with log.md (run: npm run trail -- ${rel(logPath)})`);
+    }
   }
 
   function validateTrail(trail, { slug, id, file }) {
@@ -301,6 +319,9 @@ function validateContent() {
         bad(`step ${s.n} uses resource "${s.resource}", which isn't in "resources"`);
       }
       if (s.kind === "experiment" && !s.title) bad(`experiment step ${s.n} has no title`);
+      if (s.kind === "experiment" && s.duration !== undefined && !(Number.isInteger(s.duration) && s.duration > 0)) {
+        bad(`experiment step ${s.n}: duration must be whole seconds`);
+      }
     });
     if (steps[0] && steps[0].kind !== "question") bad(`step 1 must be the question`);
 
@@ -362,7 +383,6 @@ function validateContent() {
         if (!m || typeof m.title !== "string" || !m.title.trim()) errors.push(`${at} has no title`);
         if (!m || !isDay(m.date)) errors.push(`${at} needs a real "date" (YYYY-MM-DD)`);
         if (!m || typeof m.done !== "boolean") errors.push(`${at} needs "done: true | false"`);
-        if (m && m.highlight !== undefined) oneOf(m.highlight, HIGHLIGHTS, `"highlight" of ${at}`);
       });
     }
 
@@ -370,12 +390,8 @@ function validateContent() {
       buildRefs.push({ slug: s, from: rel(indexPath), draft });
     }
 
-    const kit = data.kit;
-    if (!kit || typeof kit !== "object") errors.push(`Missing ${where(indexPath, "kit")} ({ status, url? })`);
-    else {
-      oneOf(kit.status, KIT_STATUS, `"kit.status" in ${rel(indexPath)}`);
-      if (kit.url !== undefined && typeof kit.url !== "string") errors.push(`"kit.url" in ${rel(indexPath)} must be a string`);
-    }
+    // Decided 1 Dec: no kit anywhere until the marketplace.
+    if (data.kit !== undefined) errors.push(`"kit" isn't used until the marketplace (decided 1 Dec): ${rel(indexPath)}`);
     if (data.parts !== undefined) {
       if (!Array.isArray(data.parts)) errors.push(`${where(indexPath, "parts")} must be a list`);
       else data.parts.forEach((p, i) => {
@@ -416,7 +432,10 @@ function validateContent() {
       reqString(ld, "happened", logPath);
       optString(ld, "broke", logPath);
       optString(ld, "video", logPath);
-      optOneOf(ld, "highlight", HIGHLIGHTS, logPath);
+      if (ld.duration !== undefined) {
+        if (ld.video === undefined) errors.push(`"duration" without "video" in ${rel(logPath)}`);
+        else if (!(Number.isInteger(ld.duration) && ld.duration > 0)) errors.push(`"duration" in ${rel(logPath)} must be whole seconds`);
+      }
       optBool(ld, "draft", logPath);
       for (const s of stringList(ld, "explorations", logPath)) {
         buildRefs.push({ slug: s, from: rel(logPath), draft: draft || ld.draft === true });

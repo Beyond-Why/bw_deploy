@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BuildBanner } from "@/components/build/BuildBanner";
 import { ExpectedHappened } from "@/components/build/ExpectedHappened";
-import { Timeline, logsToEntries, milestonesToEntries } from "@/components/build/Timeline";
+import { Timeline, buildTimeline } from "@/components/build/Timeline";
 import { ExperimentCard, ExperimentRow } from "@/components/explore/ExperimentCard";
 import { CardGrid, ExplorationCard } from "@/components/explore/ExplorationCard";
 import { QuickQuestions } from "@/components/explore/QuickQuestions";
@@ -41,7 +41,6 @@ import {
   TODAY,
   TOPICS,
 } from "./sample";
-import { ThemeSwitch } from "./ThemeSwitch";
 import styles from "./page.module.css";
 
 // Dev only. next.config.ts rewrites /dev/* to a 404 in production builds;
@@ -93,9 +92,9 @@ const TOKEN_SWATCHES = [
   "--status-progress", "--status-complete", "--status-planned", "--status-paused",
 ];
 
-export default async function KitPage({ searchParams }: { searchParams: Promise<{ topic?: string; theme?: string }> }) {
+export default async function KitPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
-  const { topic, theme } = await searchParams;
+  const { topic } = await searchParams;
   const all = [...POPULAR, ...START_ANYWHERE];
 
   return (
@@ -107,7 +106,6 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
               <p className={styles.kitNote}>Dev only · sample data · docs/design/v2/README.md</p>
               <h1 className={styles.h1}>UI kit</h1>
             </div>
-            <ThemeSwitch initial={theme === "light" ? "light" : "dark"} />
           </header>
           <nav className={styles.toc} aria-label="Kit sections">
             {SECTIONS.map(([id, label]) => (
@@ -209,17 +207,17 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
         <BuildBanner build={BUILD} />
 
         <div className={styles.wrap}>
-          <KitSection id="timeline" title="Timeline" note="Across (banner, build header) and down (build logs, newest first). Star only with highlight:.">
+          <KitSection id="timeline" title="Timeline" note="A star for a milestone, a circle for a log, one solid line. Only what has happened; the countdown says what is next.">
             <div className={styles.surface}>
-              <Timeline entries={milestonesToEntries(BUILD.milestones)} direction="across" />
+              <Timeline entries={buildTimeline(BUILD.milestones, BUILD.logs)} direction="across" />
             </div>
             <div className={styles.surface}>
-              <Timeline entries={logsToEntries(BUILD_LOGS)} direction="down" label="Build logs" />
+              <Timeline entries={buildTimeline(BUILD.milestones, BUILD.logs, { notes: true })} direction="down" />
             </div>
           </KitSection>
 
           <KitSection id="expected" title="ExpectedHappened">
-            <ExpectedHappened expected={BUILD_LOGS[1].expected} happened={BUILD_LOGS[1].happened} note={BUILD_LOGS[1].note} />
+            <ExpectedHappened expected={BUILD_LOGS[0].expected} happened={BUILD_LOGS[0].happened} note={BUILD_LOGS[0].note} />
             <div className={styles.pills}>
               <StatusPill status="in-progress" kind="build" />
               <StatusPill status="complete" kind="build" />

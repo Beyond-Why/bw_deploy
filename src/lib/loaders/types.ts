@@ -1,7 +1,6 @@
 // What the content loaders return. Frontmatter is documented in CLAUDE.md
 // ("Content model") and enforced by scripts/validate-content.js.
 
-import type { Highlight } from "@/lib/build";
 import type { MotifName, Tone } from "@/lib/explore";
 import type { ExperimentStep, Resource, Trail } from "@/lib/trail";
 
@@ -51,13 +50,11 @@ export interface Exploration extends ExplorationEntry {
 }
 
 export type BuildStatus = "active" | "paused" | "shipped" | "planned";
-export type KitStatus = "none" | "planned" | "notify" | "on-sale";
 
 export interface BuildMilestone {
   title: string;
   date: string;
   done: boolean;
-  highlight: Highlight | null;
 }
 
 export interface BuildMeta extends CardArt {
@@ -73,15 +70,16 @@ export interface BuildMeta extends CardArt {
   milestones: BuildMilestone[];
   /** Exploration slugs. */
   explorations: string[];
-  kit: { status: KitStatus; url: string | null };
   parts: { name: string; qty: number; note: string | null; url: string | null }[];
   files: { label: string; href: string }[];
   draft: boolean;
 }
 
-export type Video =
+/** `seconds` is the optional duration from frontmatter, for the chip. */
+export type Video = (
   | { kind: "youtube"; id: string; short: boolean; url: string }
-  | { kind: "file"; src: string };
+  | { kind: "file"; src: string }
+) & { seconds: number | null };
 
 export interface BuildLogMeta {
   id: string;
@@ -95,7 +93,6 @@ export interface BuildLogMeta {
   expected: string;
   happened: string;
   broke: string | null;
-  highlight: Highlight | null;
   video: Video | null;
   explorations: string[];
   draft: boolean;
@@ -147,6 +144,8 @@ export type ExperimentItem =
       step: ExperimentStep;
       /** The first media entry, resolved. */
       media: { kind: "youtube"; id: string; short: boolean; url: string } | { kind: "image" | "video"; src: string } | null;
+      /** step.duration: seconds of the first media, if it's a video. */
+      seconds: number | null;
     }
   | {
       source: "log";
