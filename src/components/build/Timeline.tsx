@@ -49,7 +49,7 @@ const kindWord = (e: TimelineEntry) => <span className="visually-hidden">{e.kind
 interface TimelineProps {
   /** Oldest first (as buildTimeline returns them). */
   entries: TimelineEntry[];
-  /** across: the latest few points in a row. down: newest first, with notes. */
+  /** across: the latest few points, newest on the left. down: newest at the top, with notes. */
   direction?: "across" | "down";
   /** across: how many of the latest points to show. */
   max?: number;
@@ -65,10 +65,12 @@ export function Timeline({ entries, direction = "across", max = 5, compact = fal
   if (entries.length === 0) return null;
 
   if (direction === "across") {
-    const shown = entries.slice(-max);
+    const shown = entries.slice(-max).reverse();
     return (
       <ol className={styles.track} style={{ "--cols": shown.length } as React.CSSProperties} aria-label={label}>
         {shown.map((e) => {
+          // Only logs link; a milestone is plain text.
+          const href = e.kind === "log" ? e.href : undefined;
           const body = (
             <>
               <Mark kind={e.kind} />
@@ -81,8 +83,8 @@ export function Timeline({ entries, direction = "across", max = 5, compact = fal
           );
           return (
             <li key={e.key} className={`${styles.node} ${e.kind === "milestone" ? styles.ms : ""}`}>
-              {e.href ? (
-                <Link href={e.href} className={styles.nodeLink}>
+              {href ? (
+                <Link href={href} className={styles.nodeLink}>
                   {body}
                 </Link>
               ) : (
@@ -99,6 +101,7 @@ export function Timeline({ entries, direction = "across", max = 5, compact = fal
   return (
     <ol className={`${styles.down} ${compact ? styles.compact : ""}`} aria-label={label}>
       {rows.map((e) => {
+        const href = e.kind === "log" ? e.href : undefined;
         const title = (
           <span className={styles.rowTitle}>
             {kindWord(e)}
@@ -115,8 +118,8 @@ export function Timeline({ entries, direction = "across", max = 5, compact = fal
               <Mark kind={e.kind} />
             </span>
             <div className={styles.body}>
-              {e.href ? (
-                <Link href={e.href} className={styles.rowLink}>
+              {href ? (
+                <Link href={href} className={styles.rowLink}>
                   {title}
                 </Link>
               ) : (

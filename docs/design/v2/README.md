@@ -129,8 +129,10 @@ search (desktop nav, phone top bar).
 
 ### BuildBanner
 Full width, not a card. Background `--bg-band`, fading from and back to
-`--bg-primary` over 140px (desktop) / 56px (phone). Desktop height
-`clamp(560px, 60vh, 820px)`, so it doesn't get huge on tall screens.
+`--bg-primary` over 64px. No forced height: vertical padding 64px (desktop)
+/ 40px (phone). Only the logs in its timeline (to `/builds/<slug>#log-NN`)
+and the "Follow the build" button are links; milestones, the explorations
+behind it and everything else are plain text.
 - Left: the build number as large outlined serif ("01"), kicker
   "Build · Robotics" + hairline status pill, serif title, a two-line
   description, the countdown ("13 days" large serif, then "To the next
@@ -154,9 +156,10 @@ Used for builds. Decided 1 Dec 2026 (replaces the rings and dashed future):
   "planned" points.
 - Only things that have happened appear (done milestones and published
   logs). What's next is shown only by the countdown text.
-- Across: the latest 4–5 points, each with a date label and a serif title.
+- Across: the latest 4–5 points, newest on the left, each with a date label
+  and a serif title.
 - Down: date column, rail, then title and the Expected / Happened / Broke
-  notes. Newest first on the build page.
+  notes. Newest at the top on the build page.
 
 ### ExpectedHappened
 Two halves side by side (stacked on phones): "What I expected" on
@@ -212,26 +215,33 @@ Below 768px only: a floating capsule 22px above the bottom edge, on
 (20px icons, 11.5px labels). The current tab sits on a darker inner pill.
 The top nav keeps only the logo, search and the topic picker on phones.
 
-## The home feed
+## The home feed (decided 1 Dec: one YouTube-style feed)
 
-After the build banner and the sticky TopicPills, the feed is a sequence of
-rows. Each row is one of:
+After the hero there is one feed, made of three kinds of item:
+1. Rows of exploration cards (3 per row on desktop), with no headings
+   between rows.
+2. Build banners, slotted between rows: the newest published build first,
+   right after the first row, then one after each following row. The newest
+   has `id="builds"` (`/builds` redirects to `/#builds`).
+3. The Clips carousel, with one heading, "Clips", after the second row; it
+   stays hidden until there are 10 or more items with a video.
 
-1. A card grid row under a rotating heading ("Start anywhere",
-   "Robots, and the ideas behind them", ...).
-2. QuickQuestions + "New this week" (a larger card) side by side. Quick
-   questions live on the home page only for now.
-3. "Clips" (ClipCards): hidden until there are 10 or more items with a
-   video (`CLIPS_MIN` in `src/lib/explore.ts`).
-4. "Sources worth your time" (SourceCards).
+Nothing repeats (the hero's exploration isn't in the feed); leftover cards
+join the last row. More rows load as you scroll (IntersectionObserver)
+until everything has appeared; "More rows load as you scroll. Nothing
+repeats." shows only while more are waiting. No topic filter on the
+homepage for now.
 
-Rules: an exploration appears at most once in the whole feed, Most Popular
-included. More rows load as you scroll (IntersectionObserver). When nothing
-is left, show "More rows load as you scroll. Nothing repeats." only while
-loading, then the EdgeOfMap. Row order comes from a seeded generator shared
-by server and client (see `src/lib/feedScheduler.ts`), so hydration matches.
+Spacing: hero to the first row 32px; between feed items 40px (28px on
+phones); between card rows inside a grid 32px.
 
 ## Not now (designed, built later)
+
+Built, then taken off the homepage (1 Dec); the components and loaders stay
+in the codebase so they can come back: the sticky TopicPills bar (and
+`?topic=`), NowStrip, Most Popular, Quick Questions, "New this week",
+"Sources worth your time", EdgeOfMap, and the rotating row headings.
+
 
 - The build prediction poll ("Will it hover by 20 December?").
 - "Guess first, then read" on the exploration page (its own step, after the

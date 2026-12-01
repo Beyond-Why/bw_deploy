@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { TrailCounts } from "@/components/explore/TrailCounts";
 import { StatusPill } from "@/components/library/StatusPill";
 import { DraftPill } from "@/components/ui/DraftPill";
@@ -11,7 +10,8 @@ import { Timeline, buildTimeline } from "./Timeline";
 import styles from "./BuildBanner.module.css";
 
 /** One build as a full-width band (not a card) that fades in and out of
- *  the page background. Desktop: text left, timeline and latest log right.
+ *  the page background. Only the logs (in the timeline) and "Follow the
+ *  build" are links; everything else is plain text. Desktop: text left, timeline and latest log right.
  *  Phone: one column, the timeline runs down (newest first), no description. */
 export function BuildBanner({ build }: { build: BuildData }) {
   const num = buildNumber(build.number);
@@ -76,13 +76,11 @@ export function BuildBanner({ build }: { build: BuildData }) {
               <span className={styles.label}>Explorations behind this build</span>
               <ul className={styles.chips}>
                 {build.explorations.map((e) => (
-                  <li key={e.slug}>
-                    <Link href={`/explore/${e.slug}`} className={styles.chip}>
-                      <span className={styles.chipTitle}>{e.title}</span>
-                      {e.summary && e.summary.experiments > 0 && (
-                        <TrailCounts summary={e.summary} only={["experiments"]} size="sm" />
-                      )}
-                    </Link>
+                  <li key={e.slug} className={styles.chip}>
+                    <span className={styles.chipTitle}>{e.title}</span>
+                    {e.summary && e.summary.experiments > 0 && (
+                      <TrailCounts summary={e.summary} only={["experiments"]} size="sm" />
+                    )}
                   </li>
                 ))}
               </ul>

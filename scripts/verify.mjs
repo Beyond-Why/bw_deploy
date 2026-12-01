@@ -43,7 +43,6 @@ const ROUTES = [
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
   { path: "/", mode: "preview", hover: "#feed article" },
-  { path: "/?topic=robotics", mode: "preview" },
   { path: "/explore/sample-trail", mode: "preview" },
   { path: "/builds/esp32-drone", mode: "preview" },
   { path: "/explore/sample-trail", mode: "prod", status: 404, screenshot: false },

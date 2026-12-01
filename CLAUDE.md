@@ -193,9 +193,7 @@ it (dev only).
   `scripts/content-routes.js` (production only; dev serves the old pages),
   which also 404s unknown exploration, build and resource ids.
 - Nav: logo and Log in only (the reader's Focus / Full toggle joins it on
-  exploration and build pages). Topic filtering is the sticky pills above
-  the homepage feed; `?topic=` is read on the server, so a shared filtered
-  link renders filtered.
+  exploration and build pages). No topic filter for now.
 - Engagement on explorations and builds: likes, bookmarks, reading progress
   and comments keyed by the content UUID with content type `exploration` /
   `build`; `series_id` holds the slug (no migration). The cards' save
@@ -204,28 +202,27 @@ it (dev only).
 - Dates: "today", "3 days ago", "New this week" and the countdown use
   Asia/Kolkata (`src/lib/today.ts`).
 
-## Homepage (top to bottom)
+## Homepage (decided 1 Dec: one feed)
 
 1. Hero, unchanged in look, pointed at the exploration in
    `curation/homepage.mdx` (`the-field-that-powers-the-world`).
-2. NowStrip (needs 3 fresh tiles).
-3. Most Popular: 4 explorations, ranked by likes plus readers with
-   progress; falls back to `curation/homepage.mdx` (empty for now, so the
-   section hides) when the database is unreachable or fewer than 4 have any
-   engagement.
-4. The newest published build as a BuildBanner (`id="builds"`).
-5. Sticky TopicPills, then the feed (`id="feed"`): card rows of 3 under
-   rotating headings, Quick Questions beside "New this week" (published in
-   the last 7 days), Clips, "Sources worth your time". Rows appear as you
-   scroll until every published exploration has shown. Leftovers that
-   can't fill a row join the last row.
-6. EdgeOfMap: open threads with "Opened by" links (no voting yet).
+2. One YouTube-style feed (`id="feed"`), 32px below the hero, items 40px
+   apart (28px on phones):
+   - rows of exploration cards, 3 per row on desktop, no headings;
+   - build banners slotted between rows, newest published first, the first
+     right after the first row (the newest has `id="builds"`);
+   - the Clips carousel (one heading, "Clips") after the second row, hidden
+     below 10 items with a video (`CLIPS_MIN`).
+   Nothing repeats (the hero's exploration isn't in the feed); leftover
+   cards join the last row; rows appear as you scroll until everything has.
+3. BuildBanner: no forced height, padding 64px / 40px (phone), 64px fades.
+   Its timeline runs newest first, left to right (top to bottom on the build
+   page). Only its logs and "Follow the build" are links.
 
-December rules: nothing repeats across the page (the hero included); every
-section hides rather than render half-empty (Most Popular 4, a card row 3,
-Quick Questions 2, Sources 2, NowStrip 3 tiles, Clips 10; no published
-build, no banner). Dark theme only; no kit wording. Leftover cards
-joining the last row is accepted, and the Clips threshold stays at 10.
+Off the homepage for now (components and loaders kept, unused; see "Not
+now" in the spec): TopicPills and `?topic=`, NowStrip, Most Popular, Quick
+Questions, "New this week", "Sources worth your time", EdgeOfMap, rotating
+row headings. Dark theme only; no kit wording.
 
 ## Known state (from the 7 Nov audit)
 
@@ -249,6 +246,7 @@ joining the last row is accepted, and the Clips threshold stays at 10.
 - Most Popular: ranked by likes plus readers with reading progress; if the
   database is unreachable or fewer than 4 explorations have any engagement,
   fall back to the hand-picked list in `src/content/curation/homepage.mdx`.
+  (Off the homepage for now; see "Homepage".)
 - The Deep Dive "The Field That Powers the World" (4 episodes) becomes ONE
   exploration. It keeps the slug `the-field-that-powers-the-world`, so it
   lives at `/explore/the-field-that-powers-the-world`. The series page and
