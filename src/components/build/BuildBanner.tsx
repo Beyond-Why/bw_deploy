@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TrailCounts } from "@/components/explore/TrailCounts";
 import { StatusPill } from "@/components/library/StatusPill";
+import { DraftPill } from "@/components/ui/DraftPill";
 import { ButtonLink } from "@/components/ui/Button";
 import { buildNumber, nextMilestone, type BuildData } from "@/lib/build";
 import { formatDayMonth } from "@/lib/dates";
@@ -29,6 +30,7 @@ export function BuildBanner({ build }: { build: BuildData }) {
           <div className={styles.kickerRow}>
             <span className={styles.kicker}>Build · {build.topic}</span>
             <StatusPill status={build.status} kind="build" />
+            {build.draft && <DraftPill />}
           </div>
           <h2 id={headingId} className={styles.title}>
             <span className="visually-hidden">Build {num}: </span>

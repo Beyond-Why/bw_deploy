@@ -1,7 +1,6 @@
 import styles from "./Navigation.module.css";
 import { Logo } from "./Logo";
 import { ModeToggleBtn } from "./ModeToggleBtn";
-import { TopicPicker } from "./explore/TopicFilter";
 import { UserDropdown } from "./ui/UserDropdown";
 import { SignInButton } from "./auth/SignInButton";
 import { NotificationBell } from "./NotificationBell";
@@ -16,9 +15,6 @@ export async function Navigation() {
     <header className={styles.header}>
       <nav className={styles.nav}>
         <Logo />
-        <div className={styles.picker}>
-          <TopicPicker />
-        </div>
         <div className={styles.rightSection}>
           <div className={styles.tools}>
             <ModeToggleBtn />

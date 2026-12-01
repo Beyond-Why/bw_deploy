@@ -4,6 +4,7 @@
 //
 // mode "prod": served by `next start` after the build.
 // mode "dev":  served by `next dev` (for /dev/*, which is 404 in production).
+// mode "preview": built and served with VERCEL_ENV=preview (drafts shown).
 // redirect:    the expected Location (path + query + hash) of a 308.
 // hover:       a selector; at 1440 also saves <name>-hover.png with it hovered.
 
@@ -40,6 +41,14 @@ const ROUTES = [
   // v2-ui-kit / v2-content-model
   { path: "/dev/kit", mode: "dev" },
   { path: "/dev/content", mode: "dev" },
+  // Preview deployments show drafts (with DRAFT pills); production never does.
+  { path: "/", mode: "preview", hover: "#feed article" },
+  { path: "/?topic=robotics", mode: "preview" },
+  { path: "/explore/sample-trail", mode: "preview" },
+  { path: "/builds/esp32-drone", mode: "preview" },
+  { path: "/explore/sample-trail", mode: "prod", status: 404, screenshot: false },
+  { path: "/sitemap.xml", mode: "preview", screenshot: false, notContains: "sample" },
+  { path: "/explore/sample-trail/opengraph-image/card", mode: "preview", status: 404, screenshot: false },
 ];
 
 const WIDTHS = [390, 1440];
@@ -53,9 +62,12 @@ import { chromium } from "playwright";
 // The local Supabase isn't running: its failures are expected, not bugs.
 const DB_DOWN = /127\.0\.0\.1:(5432|54321)|localhost:(5432|54321)|ECONNREFUSED/;
 
-function step(name, cmd, args) {
+// "preview" builds and serves as a Vercel preview would: drafts shown.
+const envFor = (mode) => (mode === "preview" ? { ...process.env, VERCEL_ENV: "preview" } : process.env);
+
+function step(name, cmd, args, env = process.env) {
   process.stdout.write(`\n▶ ${name}\n`);
-  const r = spawnSync(cmd, args, { stdio: "inherit", env: process.env });
+  const r = spawnSync(cmd, args, { stdio: "inherit", env });
   if (r.status !== 0) {
     console.error(`\n✖ ${name} failed (exit ${r.status}).`);
     process.exit(1);
@@ -77,7 +89,7 @@ function freePort() {
 async function startServer(mode) {
   const port = await freePort();
   const args = mode === "dev" ? ["next", "dev", "-p", String(port)] : ["next", "start", "-p", String(port)];
-  const child = spawn("npx", args, { stdio: ["ignore", "pipe", "pipe"], env: process.env, detached: true });
+  const child = spawn("npx", args, { stdio: ["ignore", "pipe", "pipe"], env: envFor(mode), detached: true });
   let log = "";
   child.stdout.on("data", (d) => (log += d));
   child.stderr.on("data", (d) => (log += d));
@@ -95,7 +107,7 @@ async function startServer(mode) {
 }
 
 const fileName = (path, width, mode) =>
-  `${(path === "/" ? "home" : path.slice(1)).replace(/[^a-z0-9-]+/gi, "_").replace(/_+$/, "")}${mode === "dev" ? "-dev" : ""}-${width}.png`;
+  `${(path === "/" ? "home" : path.slice(1)).replace(/[^a-z0-9-]+/gi, "_").replace(/_+$/, "")}${mode === "prod" ? "" : `-${mode}`}-${width}.png`;
 
 /** Run in the page: overflow, alt text, accessible names, h1 count. */
 function audit() {
@@ -126,7 +138,8 @@ function audit() {
     .filter((el) => !el.closest("[aria-hidden=true]") && visible(el) && !name(el))
     .map(describe);
   const h1 = document.querySelectorAll("h1").length;
-  return { overflow, noAlt, unnamed, h1 };
+  const title = document.title.trim();
+  return { overflow, noAlt, unnamed, h1, title };
 }
 
 async function checkRoute(browser, base, route) {
@@ -143,7 +156,9 @@ async function checkRoute(browser, base, route) {
   }
   const statusProblem = res.status === (route.status ?? 200) ? [] : [`status ${res.status}, expected ${route.status ?? 200}`];
   if (route.screenshot === false) {
-    results.push({ route: route.path, width: "-", status: String(res.status), problems: statusProblem });
+    const problems = [...statusProblem];
+    if (route.notContains && (await res.text()).includes(route.notContains)) problems.push(`contains "${route.notContains}"`);
+    results.push({ route: route.path + (route.mode === "prod" ? "" : ` (${route.mode})`), width: "-", status: String(res.status), problems });
     return results;
   }
 
@@ -187,6 +202,7 @@ async function checkRoute(browser, base, route) {
     if (a.noAlt.length) problems.push(`img without alt: ${a.noAlt.slice(0, 4).join(", ")}${a.noAlt.length > 4 ? ` +${a.noAlt.length - 4}` : ""}`);
     if (a.unnamed.length) problems.push(`no accessible name: ${a.unnamed.slice(0, 4).join(", ")}${a.unnamed.length > 4 ? ` +${a.unnamed.length - 4}` : ""}`);
     if (a.h1 !== 1) problems.push(`${a.h1} h1 elements (expected 1)`);
+    if (!a.title) problems.push("no <title> (the page's metadata failed)");
     await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode)}`, fullPage: true });
     if (route.hover && width === 1440) {
       // The hovered card: pointer over the first card, past the 350ms delay.
@@ -198,7 +214,7 @@ async function checkRoute(browser, base, route) {
       await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode).replace(/\.png$/, "-hover.png")}` });
     }
     await page.close();
-    results.push({ route: route.path + (route.mode === "dev" ? " (dev)" : ""), width, status: String(res.status), problems, ignored });
+    results.push({ route: route.path + (route.mode === "prod" ? "" : ` (${route.mode})`), width, status: String(res.status), problems, ignored });
   }
   return results;
 }
@@ -213,11 +229,13 @@ async function main() {
   const browser = await chromium.launch({ channel: "chrome" }).catch(() => chromium.launch());
   const results = [];
 
-  // Production routes first: `next dev` rewrites .next, so it runs second.
-  for (const mode of ["prod", "dev"]) {
+  // Production first; `next dev` rewrites .next, so it runs second; the
+  // preview build (VERCEL_ENV=preview) last, with its own build.
+  for (const mode of ["prod", "dev", "preview"]) {
     const routes = ROUTES.filter((r) => r.mode === mode);
     if (!routes.length) continue;
-    process.stdout.write(`\n▶ Checking ${routes.length} route(s) on next ${mode === "prod" ? "start" : "dev"}\n`);
+    if (mode === "preview") step("Build (preview: drafts shown)", "npx", ["next", "build"], envFor(mode));
+    process.stdout.write(`\n▶ Checking ${routes.length} route(s) on ${mode === "dev" ? "next dev" : `next start (${mode})`}\n`);
     const server = await startServer(mode);
     try {
       for (const route of routes) {

@@ -39,6 +39,8 @@ export interface BuildData {
   /** Newest first. */
   logs: BuildLog[];
   explorations: { slug: string; title: string; summary?: TrailSummary | null }[];
+  /** Shown with a DRAFT pill (dev and previews only). */
+  draft?: boolean;
 }
 
 /** Zero-padded build number: 1 → "01". */

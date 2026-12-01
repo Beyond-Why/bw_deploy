@@ -2,14 +2,13 @@
 
 import { useSyncExternalStore } from "react";
 import { daysBetween } from "@/lib/dates";
+import { isoDayIn } from "@/lib/today";
 import styles from "./Countdown.module.css";
 
-/** Today's date in the reader's time zone, YYYY-MM-DD. A string, so the
- *  snapshot is stable between renders. */
+/** Today in the site's time zone (Asia/Kolkata), YYYY-MM-DD. A string, so
+ *  the snapshot is stable between renders. */
 function localToday(): string {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return isoDayIn(new Date());
 }
 
 const subscribe = () => () => {};

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ExplorationCardData, TasteTurn } from "@/lib/explore";
 import { MotifArt } from "./MotifArt";
+import { DraftPill } from "@/components/ui/DraftPill";
 import { SaveButton } from "./SaveButton";
 import styles from "./ExplorationCard.module.css";
 import tones from "./tones.module.css";
@@ -32,10 +33,14 @@ export function Thumbnail({
   );
 }
 
-function Meta({ data }: { data: ExplorationCardData }) {
+function Meta({ data, children }: { data: ExplorationCardData; children?: React.ReactNode }) {
   return (
     <span className={styles.meta}>
-      <b>{data.topic}</b> · {data.minutes} min read · {data.age}
+      <span>
+        {data.draft && <DraftPill className={styles.draft} />}
+        <b>{data.topic}</b> · {data.minutes} min read · {data.age}
+      </span>
+      {children}
     </span>
   );
 }
@@ -86,7 +91,19 @@ export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3"
       <div className={styles.base}>
         <Thumbnail data={data} />
         <H className={styles.title}>{data.title}</H>
-        <Meta data={data} />
+        <Meta data={data}>
+          {/* Touch devices have no hovered card, so save sits here (CSS shows it only there). */}
+          <SaveButton
+            inline
+            id={data.id}
+            slug={data.slug}
+            title={data.title}
+            topic={data.topic}
+            thumbnail={data.thumbnail ?? null}
+            saved={saved}
+            signedIn={signedIn}
+          />
+        </Meta>
       </div>
 
       <div className={styles.pop}>

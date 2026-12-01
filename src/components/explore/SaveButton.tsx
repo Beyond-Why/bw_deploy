@@ -14,6 +14,7 @@ export function SaveButton({
   thumbnail,
   saved,
   signedIn,
+  inline = false,
 }: {
   id: string;
   slug: string;
@@ -22,6 +23,8 @@ export function SaveButton({
   thumbnail: string | null;
   saved: boolean;
   signedIn: boolean;
+  /** inline: the small button at the end of the meta line, for touch devices. */
+  inline?: boolean;
 }) {
   const { bookmarked, toggle, loading } = useBookmark({
     contentId: id,
@@ -40,13 +43,13 @@ export function SaveButton({
   return (
     <button
       type="button"
-      className={styles.save}
+      className={inline ? styles.saveInline : styles.save}
       aria-label={bookmarked ? `Saved: ${title}. Remove from saved` : `Save ${title} for later`}
       aria-pressed={bookmarked}
       disabled={loading}
       onClick={toggle}
     >
-      <Icon name="act-save" size={18} className={bookmarked ? styles.saved : undefined} />
+      <Icon name="act-save" size={inline ? 16 : 18} className={bookmarked ? styles.saved : undefined} />
     </button>
   );
 }

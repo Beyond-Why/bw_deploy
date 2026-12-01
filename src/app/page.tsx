@@ -5,7 +5,8 @@ import { ClipCard, ClipRow } from "@/components/explore/ClipCard";
 import { CardGrid, ExplorationCard } from "@/components/explore/ExplorationCard";
 import { QuickQuestions } from "@/components/explore/QuickQuestions";
 import { SourceCard, SourceRow } from "@/components/explore/SourceCard";
-import { TopicPills, TopicScope } from "@/components/explore/TopicFilter";
+import { TopicFilterProvider, TopicPills, TopicScope, TopicSection } from "@/components/explore/TopicFilter";
+import { topicFromParam } from "@/components/explore/topics";
 import { EdgeOfMap } from "@/components/home/EdgeOfMap";
 import { NowStrip, type NowTile } from "@/components/home/NowStrip";
 import { ProgressiveRows } from "@/components/home/ProgressiveRows";
@@ -31,6 +32,7 @@ import {
   toOpenThread,
   toQuickQuestions,
   toSourceCard,
+  topicLabel,
   type ExplorationEntry,
 } from "@/lib/loaders";
 import { explorationEngagement } from "@/lib/popularity";
@@ -58,7 +60,8 @@ const ROW_HEADINGS = [
   "Small questions, long trails",
 ];
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
+  const { topic } = await searchParams;
   const today = todayIso();
   const [curation, topics, explorations, builds, questions, resources, clips, threads] = await Promise.all([
     getCuration(),
@@ -91,9 +94,13 @@ export default async function Home() {
     for (const e of list) used.add(e.meta.slug);
     return list;
   };
-  const cardFor = (e: ExplorationEntry, H: "h2" | "h3" = "h3") => (
-    <TopicScope key={e.meta.slug} topic={toExplorationCard(e, topics, today).topic} hasExperiment={(e.trail?.summary.experiments ?? 0) > 0}>
-      <ExplorationCard data={toExplorationCard(e, topics, today)} headingLevel={H} signedIn={signedIn} saved={savedIds.has(e.meta.id)} />
+  const card = (e: ExplorationEntry) => (
+    <ExplorationCard key={e.meta.slug} data={toExplorationCard(e, topics, today)} signedIn={signedIn} saved={savedIds.has(e.meta.id)} />
+  );
+  // Feed cards follow the topic pills; Most Popular (above them) doesn't.
+  const cardFor = (e: ExplorationEntry) => (
+    <TopicScope key={e.meta.slug} topic={topicLabel(topics, e.meta.topic)} hasExperiment={(e.trail?.summary.experiments ?? 0) > 0}>
+      {card(e)}
     </TopicScope>
   );
 
@@ -144,10 +151,15 @@ export default async function Home() {
   const openThreads = threads.filter((t) => !t.next);
 
   const cardRowNodes = cardRows.map((row, i) => (
-    <section key={`row-${i}`} className={styles.section} aria-labelledby={`row-${i}`}>
-      <SectionHeading level="display" id={`row-${i}`} label={ROW_HEADINGS[i % ROW_HEADINGS.length]} />
-      <CardGrid>{row.map((e) => cardFor(e))}</CardGrid>
-    </section>
+    <TopicSection
+      key={`row-${i}`}
+      items={row.map((e) => ({ topic: topicLabel(topics, e.meta.topic), hasExperiment: (e.trail?.summary.experiments ?? 0) > 0 }))}
+    >
+      <section className={styles.section} aria-labelledby={`row-${i}`}>
+        <SectionHeading level="display" id={`row-${i}`} label={ROW_HEADINGS[i % ROW_HEADINGS.length]} />
+        <CardGrid>{row.map((e) => cardFor(e))}</CardGrid>
+      </section>
+    </TopicSection>
   ));
 
   const quickNode = showQuick ? (
@@ -224,8 +236,11 @@ export default async function Home() {
       }
     : null;
 
+  // Topics with at least one exploration, for the pills; ?topic= is applied on the server.
+  const topicLabels = topics.filter((t) => explorations.some((e) => e.meta.topic === t.slug)).map((t) => t.label);
+
   return (
-    <>
+    <TopicFilterProvider topics={topicLabels} initial={topicFromParam(topic, topicLabels)}>
       <JsonLd data={[websiteJsonLd(), organizationJsonLd(true)]} />
       <div className={styles.page}>
         <div className={styles.wrap}>
@@ -236,7 +251,7 @@ export default async function Home() {
           {popular.length > 0 && (
             <section className={styles.section} aria-labelledby="most-popular">
               <SectionHeading level="display" id="most-popular" label="Most popular" subtitle="The trails people walk the most" />
-              <CardGrid four>{popular.map((e) => cardFor(e))}</CardGrid>
+              <CardGrid four>{popular.map((e) => card(e))}</CardGrid>
             </section>
           )}
         </div>
@@ -253,6 +268,6 @@ export default async function Home() {
           {openThreads.length > 0 && <EdgeOfMap threads={openThreads.map(toOpenThread)} />}
         </div>
       </div>
-    </>
+    </TopicFilterProvider>
   );
 }

@@ -10,6 +10,7 @@ import readerStyles from "@/components/reading/EpisodeReader.module.css";
 import { TableOfContents } from "@/components/reading/TableOfContents";
 import type { BookmarkMetadata } from "@/hooks/useBookmark";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
+import { DraftPill } from "@/components/ui/DraftPill";
 import { formatLongDate } from "@/lib/dates";
 import styles from "./StoryReader.module.css";
 
@@ -35,6 +36,8 @@ interface StoryReaderProps {
   title: string;
   /** "Physics · 18 min" */
   kicker: string;
+  /** Shows a DRAFT pill beside the kicker (dev and previews only). */
+  draft?: boolean;
   published: string;
   thumbnail: string | null;
   thumbnailAlt: string | null;
@@ -59,6 +62,7 @@ interface StoryReaderProps {
 export function StoryReader({
   title,
   kicker,
+  draft = false,
   published,
   thumbnail,
   thumbnailAlt,
@@ -198,7 +202,10 @@ export function StoryReader({
           cover && <div className={styles.cover}>{cover}</div>
         )}
         <div className={cx(readerStyles.articleBlock, thumbnail && readerStyles.articleBlockOverlap)}>
-          <span className={styles.kicker}>{kicker}</span>
+          <span className={styles.kicker}>
+            {kicker}
+            {draft && <DraftPill className={styles.draftPill} />}
+          </span>
           <h1 className={readerStyles.title}>{title}</h1>
           <div className={readerStyles.metaLine}>
             <div className={readerStyles.metaRow}>

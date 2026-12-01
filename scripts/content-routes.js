@@ -39,13 +39,18 @@ function listDirs(dir) {
     .sort();
 }
 
-/** Frontmatter of a real (non-placeholder, non-draft) MDX file, or null.
- *  This table is never built in dev, so drafts always count as missing
+/** Drafts show on Vercel previews (VERCEL_ENV "preview"), never in production.
+ *  Same rule as showDrafts() in src/lib/loaders/read.ts. */
+const SHOW_DRAFTS = process.env.VERCEL_ENV === "preview";
+
+/** Frontmatter of a real (non-placeholder) MDX file, or null; drafts count
+ *  as missing unless this is a preview build. This table is never built in
+ *  dev, so outside previews drafts always count as missing
  *  here — same as the loaders in src/lib/content.ts in production. */
 function readEntry(filePath) {
   if (!fs.existsSync(filePath) || fs.statSync(filePath).size === 0) return null;
   const { data } = matter(fs.readFileSync(filePath, "utf-8"));
-  return data && data.title && data.draft !== true ? data : null;
+  return data && data.title && (data.draft !== true || SHOW_DRAFTS) ? data : null;
 }
 
 function escapeRegex(value) {
@@ -100,7 +105,7 @@ function contentRoutes() {
   for (const slug of builds) notFound.push(`/builds/${slug}/:rest${anythingBut(RESERVED_SEGMENTS)}`);
   notFound.push(`/resources`);
   notFound.push(`/resources/:id${anythingBut([...resources])}`);
-  notFound.push(`/resources/:id/:rest*`);
+  notFound.push(`/resources/:id/:rest+`);
 
   // ── Old URLs (308). An exploration's redirectFrom wins; anything else
   //    under a retired section goes to its new home. ──

@@ -34,14 +34,6 @@
   padding-left: 15px;
 }
 
-.picker {
-  margin-left: 24px;
-}
-
-@media (max-width: 600px) {
-  .picker { margin-left: 8px; }
-}
-
 .rightSection {
   display: flex;
   align-items: center;

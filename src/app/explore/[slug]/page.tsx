@@ -119,10 +119,11 @@ export default async function ExplorationPage({ params, searchParams }: PageProp
 
   return (
     <>
-      <JsonLd data={structuredData} />
+      {!meta.draft && <JsonLd data={structuredData} />}
       <StoryReader
         title={meta.title}
         kicker={`${topic} · ${meta.minutes} min`}
+        draft={meta.draft}
         published={meta.published}
         thumbnail={meta.thumbnail}
         thumbnailAlt={meta.thumbnailAlt}

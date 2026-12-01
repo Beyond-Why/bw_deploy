@@ -110,8 +110,12 @@ code depends on them.
 
 ### Frontmatter (enforced by `scripts/validate-content.js`)
 
-Dates are `YYYY-MM-DD`. Any entity can set `draft: true`: shown in dev,
-missing in production. Published content may not link to a draft.
+Dates are `YYYY-MM-DD`. Any entity can set `draft: true`: shown in dev and
+on Vercel preview deployments (`VERCEL_ENV=preview`), with a hairline DRAFT
+pill on cards, banners and page headers; never shown in production
+(`VERCEL_ENV=production`). Drafts are never in the sitemap, never get a
+share image or JSON-LD, and are noindex, in every environment. Published
+content may not link to a draft.
 
 - Exploration `src/content/explorations/<slug>/index.mdx` (+ `log.md`,
   `trail.json`; a missing `trail.json` means story-only for now):
@@ -188,13 +192,17 @@ it (dev only).
   `/builder-log/**`, `/insight-cards/**` -> `/`. Generated in
   `scripts/content-routes.js` (production only; dev serves the old pages),
   which also 404s unknown exploration, build and resource ids.
-- Nav: logo, the topic picker, Log in. The picker shares the homepage's
-  topic state (TopicFilterProvider in the root layout); on other pages it
-  goes to `/?topic=<topic>#feed`.
+- Nav: logo and Log in only (the reader's Focus / Full toggle joins it on
+  exploration and build pages). Topic filtering is the sticky pills above
+  the homepage feed; `?topic=` is read on the server, so a shared filtered
+  link renders filtered.
 - Engagement on explorations and builds: likes, bookmarks, reading progress
   and comments keyed by the content UUID with content type `exploration` /
   `build`; `series_id` holds the slug (no migration). The cards' save
-  button is a bookmark of type `exploration`.
+  button is a bookmark of type `exploration`: on the hovered card for
+  pointer devices, at the end of the meta line on touch devices.
+- Dates: "today", "3 days ago", "New this week" and the countdown use
+  Asia/Kolkata (`src/lib/today.ts`).
 
 ## Homepage (top to bottom)
 
@@ -202,8 +210,9 @@ it (dev only).
    `curation/homepage.mdx` (`the-field-that-powers-the-world`).
 2. NowStrip (needs 3 fresh tiles).
 3. Most Popular: 4 explorations, ranked by likes plus readers with
-   progress; falls back to `curation/homepage.mdx` when the database is
-   unreachable or fewer than 4 have any engagement.
+   progress; falls back to `curation/homepage.mdx` (empty for now, so the
+   section hides) when the database is unreachable or fewer than 4 have any
+   engagement.
 4. The newest published build as a BuildBanner (`id="builds"`).
 5. Sticky TopicPills, then the feed (`id="feed"`): card rows of 3 under
    rotating headings, Quick Questions beside "New this week" (published in
@@ -215,7 +224,8 @@ it (dev only).
 December rules: nothing repeats across the page (the hero included); every
 section hides rather than render half-empty (Most Popular 4, a card row 3,
 Quick Questions 2, Sources 2, NowStrip 3 tiles, Clips 10; no published
-build, no banner). Dark theme only; no kit wording.
+build, no banner). Dark theme only; no kit wording. Leftover cards
+joining the last row is accepted, and the Clips threshold stays at 10.
 
 ## Known state (from the 7 Nov audit)
 

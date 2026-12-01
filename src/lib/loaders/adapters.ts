@@ -34,6 +34,7 @@ export function toExplorationCard({ meta, trail }: ExplorationEntry, topics: Top
     thumbnail: meta.thumbnail,
     summary: trail?.summary ?? null,
     taste: trail ? trailTaste(trail, meta.trailHeading ?? topicTrailHeading(topics, meta.topic)) : null,
+    draft: meta.draft,
   };
 }
 
@@ -149,6 +150,7 @@ export function toBuildData(
     description: meta.description,
     milestones: meta.milestones.map((m) => ({ title: m.title, date: m.date, done: m.done })),
     logs: logs.map(toBuildLog),
+    draft: meta.draft,
     explorations: meta.explorations.flatMap((slug) => {
       const e = exp.get(slug);
       return e ? [{ slug, title: e.meta.title, summary: e.trail?.summary }] : [];

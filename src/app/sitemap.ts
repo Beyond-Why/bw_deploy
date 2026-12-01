@@ -20,10 +20,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/privacy") },
     { url: absoluteUrl("/terms") },
   ];
+  // Drafts are visible on previews but never listed.
   for (const { meta } of explorations) {
+    if (meta.draft) continue;
     entries.push({ url: absoluteUrl(`/explore/${meta.slug}`), lastModified: day(meta.updated ?? meta.published) });
   }
   for (const { meta, logs } of builds) {
+    if (meta.draft) continue;
     entries.push({ url: absoluteUrl(`/builds/${meta.slug}`), lastModified: day(logs[0]?.date ?? meta.started) });
   }
   // Resource pages come from published trails; none exist yet, so none are listed.

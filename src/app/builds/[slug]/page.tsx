@@ -11,6 +11,7 @@ import { Timeline, buildTimeline } from "@/components/build/Timeline";
 import { CardGrid, ExplorationCard } from "@/components/explore/ExplorationCard";
 import { Icon } from "@/components/icons/Icon";
 import { StatusPill } from "@/components/library/StatusPill";
+import { DraftPill } from "@/components/ui/DraftPill";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildNumber, nextMilestone } from "@/lib/build";
 import { formatDayMonth, formatLongDate } from "@/lib/dates";
@@ -90,7 +91,7 @@ export default async function BuildPage({ params, searchParams }: PageProps) {
 
   return (
     <div className={styles.page}>
-      <JsonLd data={structuredData} />
+      {!meta.draft && <JsonLd data={structuredData} />}
       <header className={styles.header}>
         <div className={styles.headText}>
           <span className={styles.number} aria-hidden="true">
@@ -99,6 +100,7 @@ export default async function BuildPage({ params, searchParams }: PageProps) {
           <div className={styles.kickerRow}>
             <span className={styles.kicker}>Build · {topic}</span>
             <StatusPill status={data.status} kind="build" />
+            {meta.draft && <DraftPill />}
           </div>
           <h1 className={styles.title}>
             <span className="visually-hidden">Build {num}: </span>

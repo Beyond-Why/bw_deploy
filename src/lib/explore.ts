@@ -54,6 +54,8 @@ export interface ExplorationCardData {
   summary: TrailSummary | null;
   /** null without a trail.json: the hovered card leaves the section out. */
   taste: TrailTaste | null;
+  /** Shown with a DRAFT pill (dev and previews only). */
+  draft?: boolean;
 }
 
 /** The homepage's Clips row stays hidden until there are this many items with a video. */

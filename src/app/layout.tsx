@@ -4,8 +4,6 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ProfileProvider } from "@/contexts/ProfileContext";
 import { Navigation } from "@/components/Navigation";
-import { TopicFilterProvider } from "@/components/explore/TopicFilter";
-import { getExplorations, getTopics } from "@/lib/loaders";
 import { getCurrentUser } from "@/lib/auth/getUser";
 import { getProfileById } from "@/lib/profile";
 import { SITE_DESCRIPTION, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -101,9 +99,6 @@ export default async function RootLayout({
   // doesn't add a DB round trip beyond what Navigation already does.
   const user = await getCurrentUser();
   const profile = user ? await getProfileById(user.id) : null;
-  // Topics that have at least one exploration, for the nav picker and the pills.
-  const [topics, explorations] = await Promise.all([getTopics(), getExplorations()]);
-  const usedTopics = topics.filter((t) => explorations.some((e) => e.meta.topic === t.slug)).map((t) => t.label);
 
   return (
     <html
@@ -127,10 +122,8 @@ export default async function RootLayout({
         <ThemeProvider>
           <ToastProvider>
             <ProfileProvider initialAvatarUrl={profile?.avatarUrl ?? null}>
-              <TopicFilterProvider topics={usedTopics}>
-                <Navigation />
-                <main>{children}</main>
-              </TopicFilterProvider>
+              <Navigation />
+              <main>{children}</main>
             </ProfileProvider>
           </ToastProvider>
         </ThemeProvider>

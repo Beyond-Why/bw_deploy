@@ -37,9 +37,14 @@ export async function readMatter(file: string): Promise<{ data: Frontmatter; con
   return { data, content };
 }
 
-/** Drafts exist in dev and are missing in production (same rule as src/lib/content.ts). */
+/** Drafts show in dev and on Vercel preview deployments; production never
+ *  shows them. Same rule in scripts/content-routes.js. */
+export function showDrafts(): boolean {
+  return process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview";
+}
+
 export function isHiddenDraft(data: Frontmatter): boolean {
-  return data.draft === true && process.env.NODE_ENV === "production";
+  return data.draft === true && !showDrafts();
 }
 
 // The readers below trust scripts/validate-content.js (it fails the build)
