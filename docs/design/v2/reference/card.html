@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exploration card v2 · design reference</title>
+<!-- Design reference for the v2 rebuild. Not shipped. Hover the outer cards; the middle one is drawn hovered. -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Inter:wght@400;500;600&amp;family=Lora:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bw{--serif:'DM Serif Display',Georgia,serif;--read:'Lora',Georgia,serif;--ui:'Inter',system-ui,sans-serif;--bg:#0D0D0D;--surface:#121212;--raised:#1A1A1A;--ink:#E8E0D6;--ink2:#B0A89E;--muted:#8F887F;--line:#2A2A2A;--line2:#3A3A3A;--accent:#7BA4E0;--accent-strong:#5B9CF6;--accent-soft:rgba(91,156,246,.12);--motif:rgba(232,224,214,.55);--t-peri:#121722;--t-sand:#1A1813;--t-sage:#131915;--t-clay:#1C1512;--shadow:0 28px 64px -12px rgba(0,0,0,.75);background:var(--bg);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.bw a{color:inherit;text-decoration:none}
+.bw h1,.bw h2,.bw h3,.bw p{margin:0}
+.wrap{max-width:1296px;margin:0 auto;padding:0 48px;box-sizing:border-box}
+.cap{font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 24px}
+.card{position:relative}
+.base{display:flex;flex-direction:column;gap:12px}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--tone);border:1px solid var(--line)}
+.tone-peri{--tone:var(--t-peri)}.tone-sand{--tone:var(--t-sand)}.tone-sage{--tone:var(--t-sage)}.tone-clay{--tone:var(--t-clay)}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.m-l{fill:none;stroke:var(--motif);stroke-width:1.2}
+.m-f{fill:none;stroke:var(--motif);stroke-width:1.2;stroke-dasharray:4 5}
+.m-a{fill:none;stroke:var(--accent-strong);stroke-width:2.4;stroke-linecap:round}
+.m-d{fill:var(--ink)}
+.m-o{fill:var(--tone,var(--bg));stroke:var(--ink);stroke-width:2}
+.title{font:400 22px/1.24 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--muted)}
+.meta .l1 b{font-weight:600;color:var(--accent);letter-spacing:.06em;font-size:11.5px;text-transform:uppercase}
+.tc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font:500 13px var(--ui);color:var(--ink2)}
+.tc > span{display:inline-flex;align-items:center;gap:5px}
+.tc svg{color:var(--muted);flex:none}
+.tc .op{color:var(--accent)}
+.tc .op svg{color:var(--accent-strong)}
+.ico{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.hit{position:absolute;inset:0;z-index:1;border-radius:12px}
+.hit:focus-visible{outline:2px solid var(--accent-strong);outline-offset:4px}
+/* hover card */
+.pop{position:absolute;top:-14px;left:-18px;right:-18px;z-index:5;background:var(--raised);border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow);padding:14px 14px 18px;display:flex;flex-direction:column;gap:12px;opacity:0;visibility:hidden;transform:scale(.97);transform-origin:top center;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s;pointer-events:none}
+.card:hover .pop,.card:focus-within .pop{opacity:1;visibility:visible;transform:none;transition-delay:.35s,.35s,0s;pointer-events:auto}
+.card.preview .pop{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.pop .thumb{border-radius:12px}
+.save{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:1px solid rgba(232,224,214,.25);background:rgba(13,13,13,.62);backdrop-filter:blur(6px);color:#E8E0D6;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:3}
+.save:hover{background:rgba(13,13,13,.85)}
+.pop .title{-webkit-line-clamp:3;font-size:23px}
+.teaser{font:400 15.5px/1.6 var(--read);color:var(--ink2);max-height:calc(1.6em * 4.6);overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%)}
+.trail{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.trail .hd{display:flex;justify-content:space-between;align-items:baseline}
+.taste{list-style:none;margin:0;padding:2px 0 0 22px;position:relative;display:flex;flex-direction:column;gap:11px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.25) 100%);mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.25) 100%)}
+.taste::before{content:'';position:absolute;left:5px;top:10px;bottom:4px;border-left:1.5px solid var(--line2)}
+.st{position:relative;font:400 14.5px/1.4 var(--read);color:var(--ink2)}
+.st::before{content:'';position:absolute;left:-21px;top:.42em;width:9px;height:9px;border-radius:50%;background:var(--ink2);box-sizing:border-box}
+.st.q{color:var(--ink);font-style:italic}
+.st.q::before{background:var(--raised);border:1.5px solid var(--ink)}
+.st.dead{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted)}
+.st.exp{color:var(--ink)}
+.st.exp::before{background:var(--accent-strong);border-radius:2px}
+.st.dead::before{background:var(--raised);border:1.5px solid var(--muted)}
+.more{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.more .op{display:inline-flex;align-items:center;gap:5px;color:var(--accent)}
+.more .op svg{color:var(--accent-strong)}
+.note{font:400 15px/1.6 var(--read);color:var(--ink2);max-width:760px}
+.note b{font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:8px}
+</style>
+</head>
+<body>
+<div class="bw">
+<div class="wrap" style="padding-top: 56px; padding-bottom: 120px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="cap">Exploration card · three per row on a laptop</span>
+<h1 style="font: 400 40px/1.1 var(--serif)">Resting, and hovered (middle card)</h1>
+<p class="note">The whole card is one link to the story. Hover for a moment and it lifts into a taller card: same thumbnail with a save button on it, the title, a few lines of the teaser fading out, and the first steps of the trail. Hover the other two cards to see it live.</p>
+</div>
+
+<div class="grid" style="margin-top: 28px">
+
+<!-- card 1 -->
+<article class="card">
+<div class="base">
+<div class="thumb tone-sage"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="m-f" d="M24 156 C80 146 110 124 150 106"></path><ellipse class="m-l" cx="162" cy="98" rx="88" ry="52"></ellipse><ellipse class="m-f" cx="162" cy="98" rx="58" ry="34"></ellipse><ellipse class="m-a" cx="162" cy="98" rx="28" ry="16"></ellipse><path class="m-d" d="M153 108 L162 86 L171 108 Z"></path></svg></div>
+<h3 class="title">How does a robot know where it is?</h3>
+<div class="meta"><span class="l1"><b>Robotics</b> · 22 min read · 3 days ago</span></div>
+</div>
+<div class="pop">
+<div class="thumb tone-sage"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="m-f" d="M24 156 C80 146 110 124 150 106"></path><ellipse class="m-l" cx="162" cy="98" rx="88" ry="52"></ellipse><ellipse class="m-f" cx="162" cy="98" rx="58" ry="34"></ellipse><ellipse class="m-a" cx="162" cy="98" rx="28" ry="16"></ellipse><path class="m-d" d="M153 108 L162 86 L171 108 Z"></path></svg><button class="save" aria-label="Save for later"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"></path></svg></button></div>
+<h3 class="title">How does a robot know where it is?</h3>
+<div class="meta"><span class="l1"><b>Robotics</b> · 22 min read · 3 days ago</span></div>
+<p class="teaser">Every sensor on a robot lies a little. The wheels slip, the gyro drifts, the camera blurs when it turns. And yet the robot ends up knowing where it is, often to within a few centimetres. I worked through dead reckoning, Kalman filters and SLAM to find out how a pile of liars adds up to the truth, and where it still goes wrong.</p>
+<div class="trail"><span class="cap">What I took apart</span>
+<ol class="taste"><li class="st dead">Trusting the wheel encoders</li><li class="st exp">My rover meets a chair leg</li><li class="st ">Probabilistic Robotics, chapter 2</li></ol>
+<span class="more">+ 8 more steps · <span class="op"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h10" stroke-dasharray="2.5 3"></path><path d="M14 7l5 5-5 5"></path></svg>2 questions still open</span></span></div>
+<a class="hit" style="z-index: 2; border-radius: 18px" href="#" aria-label="How does a robot know where it is? Read the story" tabindex="-1"></a>
+</div>
+<a class="hit" href="#" aria-label="How does a robot know where it is? Read the story"></a>
+</article>
+
+<!-- card 2: forced hover -->
+<article class="card preview">
+<div class="base">
+<div class="thumb tone-peri"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="m-l" d="M112 90 C140 40 180 40 208 90"></path><path class="m-l" d="M112 90 C140 4 180 4 208 90"></path><path class="m-l" d="M112 90 C140 140 180 140 208 90"></path><path class="m-a" d="M121 90 H199"></path><circle class="m-d" cx="112" cy="90" r="9"></circle><circle class="m-o" cx="208" cy="90" r="9"></circle></svg></div>
+<h3 class="title">What actually moves when a light turns on?</h3>
+<div class="meta"><span class="l1"><b>Physics</b> · 10 min read · 2 weeks ago</span></div>
+</div>
+<div class="pop">
+<div class="thumb tone-peri"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="m-l" d="M112 90 C140 40 180 40 208 90"></path><path class="m-l" d="M112 90 C140 4 180 4 208 90"></path><path class="m-l" d="M112 90 C140 140 180 140 208 90"></path><path class="m-l" d="M112 90 C140 176 180 176 208 90"></path><path class="m-a" d="M121 90 H199"></path><circle class="m-d" cx="112" cy="90" r="9"></circle><circle class="m-o" cx="208" cy="90" r="9"></circle></svg><button class="save" aria-label="Save for later"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"></path></svg></button></div>
+<h3 class="title">What actually moves when a light turns on?</h3>
+<div class="meta"><span class="l1"><b>Physics</b> · 10 min read · 2 weeks ago</span></div>
+<p class="teaser">Electrons in a wire drift at about 0.1 millimetres per second. Slower than a crawling ant. Yet the bulb lights the instant you flip the switch, metres away. So what actually moved? I followed the energy out of the copper and into the space around it, and the answer turned out to be stranger than the water-in-pipes picture I grew up with.</p>
+<div class="trail"><span class="cap">What I chased</span>
+<ol class="taste"><li class="st dead">Electricity as water in pipes</li><li class="st ">A drift speed of 0.1 mm per second</li><li class="st ">The Feynman Lectures, vol. 2, ch. 27</li></ol>
+<span class="more">+ 6 more steps · <span class="op"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h10" stroke-dasharray="2.5 3"></path><path d="M14 7l5 5-5 5"></path></svg>3 questions still open</span></span></div>
+<a class="hit" style="z-index: 2; border-radius: 18px" href="#" aria-label="What actually moves when a light turns on? Read the story" tabindex="-1"></a>
+</div>
+<a class="hit" href="#" aria-label="What actually moves when a light turns on? Read the story"></a>
+</article>
+
+<!-- card 3 -->
+<article class="card">
+<div class="base">
+<div class="thumb tone-clay"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="m-f" d="M16 130 H304"></path><path class="m-a" d="M104 100 L216 84"></path><ellipse class="m-l" cx="104" cy="100" rx="28" ry="6"></ellipse><ellipse class="m-l" cx="216" cy="84" rx="28" ry="6"></ellipse><rect class="m-d" x="150" y="86" width="20" height="12" rx="3"></rect></svg></div>
+<h3 class="title">How does a drone stay level?</h3>
+<div class="meta"><span class="l1"><b>Control</b> · 12 min read · 1 month ago</span></div>
+</div>
+<div class="pop">
+<div class="thumb tone-clay"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="m-f" d="M16 130 H304"></path><path class="m-a" d="M104 100 L216 84"></path><ellipse class="m-l" cx="104" cy="100" rx="28" ry="6"></ellipse><ellipse class="m-l" cx="216" cy="84" rx="28" ry="6"></ellipse><rect class="m-d" x="150" y="86" width="20" height="12" rx="3"></rect></svg><button class="save" aria-label="Save for later"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"></path></svg></button></div>
+<h3 class="title">How does a drone stay level?</h3>
+<div class="meta"><span class="l1"><b>Control</b> · 12 min read · 1 month ago</span></div>
+<p class="teaser">Without help, a drone flips over in a fraction of a second. A PID loop is the help: three numbers, tuned until the wobble dies. I wanted to feel why each of the three matters, so I broke my own drone's tuning on purpose and watched what each term does when it's wrong.</p>
+<div class="trail"><span class="cap">What I tuned and broke</span>
+<ol class="taste"><li class="st exp">Breaking my own drone's tuning on purpose</li><li class="st ">PID control, explained</li><li class="st ">Why the D term feels like a brake</li></ol>
+<span class="more">+ 5 more steps · <span class="op"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h10" stroke-dasharray="2.5 3"></path><path d="M14 7l5 5-5 5"></path></svg>2 questions still open</span></span></div>
+<a class="hit" style="z-index: 2; border-radius: 18px" href="#" aria-label="How does a drone stay level? Read the story" tabindex="-1"></a>
+</div>
+<a class="hit" href="#" aria-label="How does a drone stay level? Read the story"></a>
+</article>
+
+</div>
+
+<div style="height: 440px"></div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; border-top: 1px solid var(--line); padding-top: 32px">
+<p class="note"><b>Resting</b>Thumbnail with nothing on it. Under it the title (two lines at most), then a meta line like YouTube's: topic, minutes, how long ago. Nothing else: no counts, no badges.</p>
+<p class="note"><b>Hovered</b>Opens after a short pause, lifted and taller. The save button sits on the thumbnail. The teaser shows four clear lines, then fades out.</p>
+<p class="note"><b>The trail</b>Only a taste: up to three of the most interesting turns, picked from trail.json (a dead end first, then an experiment, then sources; never the insight or the answer), fading out. The heading comes from the topic. Then one line: how many steps are left and how many questions are still open. Clicking anywhere opens the story.</p>
+</div>
+
+</div>
+</div>
+</body>
+</html>

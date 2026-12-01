@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "explorationId": "60aabbd6-7536-4bc6-8596-985be201637d",
+  "slug": "sample-space-not-empty",
+  "question": "The space that isn't empty",
+  "started": "2026-11-15",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 2,
+    "deadEnds": 1,
+    "experiments": 1,
+    "openThreads": 1,
+    "text": "2 sources · 1 dead end · 1 experiment · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "url:feynmanlectures.caltech.edu/II_19.html",
+      "type": "book",
+      "title": "The Feynman Lectures on Physics, vol. 2",
+      "url": "https://www.feynmanlectures.caltech.edu/II_19.html"
+    },
+    {
+      "key": "note:the-ether-one-more-time",
+      "type": "video",
+      "title": "The ether, one more time",
+      "url": null
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "The space that isn't empty"
+    },
+    {
+      "n": 2,
+      "kind": "source",
+      "resource": "url:feynmanlectures.caltech.edu/II_19.html",
+      "locator": "ch.19",
+      "took": "fields carry the push",
+      "led": "are fields real?"
+    },
+    {
+      "n": 3,
+      "kind": "deadEnd",
+      "resource": "note:the-ether-one-more-time",
+      "why": "Michelson and Morley ruled it out",
+      "led": "fields without a medium"
+    },
+    {
+      "n": 4,
+      "kind": "experiment",
+      "title": "Iron filings on a sheet of glass",
+      "media": [
+        "-"
+      ],
+      "tried": "two magnets, then three",
+      "saw": "the lines never cross"
+    },
+    {
+      "n": 5,
+      "kind": "now",
+      "text": "The gap isn't empty; it holds the field"
+    },
+    {
+      "n": 6,
+      "kind": "openThread",
+      "text": "Does a field weigh anything?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "tested in"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "so I think"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

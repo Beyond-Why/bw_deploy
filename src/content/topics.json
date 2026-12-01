@@ -1,8 +1,8 @@
 [
-  { "slug": "robotics", "label": "Robotics" },
-  { "slug": "physics", "label": "Physics" },
-  { "slug": "control", "label": "Control" },
-  { "slug": "electronics", "label": "Electronics" },
-  { "slug": "mind", "label": "Mind" },
-  { "slug": "ai", "label": "AI" }
+  { "slug": "robotics", "label": "Robotics", "trailHeading": "What I took apart" },
+  { "slug": "physics", "label": "Physics", "trailHeading": "What I chased" },
+  { "slug": "control", "label": "Control", "trailHeading": "What I tuned and broke" },
+  { "slug": "electronics", "label": "Electronics", "trailHeading": "What I probed" },
+  { "slug": "mind", "label": "Mind", "trailHeading": "What I wondered through" },
+  { "slug": "ai", "label": "AI", "trailHeading": "What I trained and doubted" }
 ]

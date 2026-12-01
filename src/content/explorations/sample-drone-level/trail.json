@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "explorationId": "e957cc78-21fb-400e-8996-665adbd79a63",
+  "slug": "sample-drone-level",
+  "question": "How does a drone stay level?",
+  "started": "2026-11-30",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 2,
+    "deadEnds": 0,
+    "experiments": 1,
+    "openThreads": 1,
+    "text": "2 sources · 1 experiment · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "note:pid-control-explained",
+      "type": "video",
+      "title": "PID control, explained",
+      "url": null
+    },
+    {
+      "key": "isbn:9781107156302",
+      "type": "book",
+      "title": "Modern Robotics",
+      "url": "isbn:9781107156302"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "How does a drone stay level?"
+    },
+    {
+      "n": 2,
+      "kind": "experiment",
+      "title": "Breaking my own drone's tuning on purpose",
+      "media": [
+        "-"
+      ],
+      "tried": "zero one term at a time",
+      "saw": "each failure looks different"
+    },
+    {
+      "n": 3,
+      "kind": "source",
+      "resource": "note:pid-control-explained",
+      "took": "proportional, integral, derivative",
+      "led": "tune by hand"
+    },
+    {
+      "n": 4,
+      "kind": "source",
+      "resource": "isbn:9781107156302",
+      "locator": "ch.11",
+      "took": "feedback beats a perfect model",
+      "led": "why the D term feels like a brake"
+    },
+    {
+      "n": 5,
+      "kind": "now",
+      "text": "Three numbers, each fixing what the others miss"
+    },
+    {
+      "n": 6,
+      "kind": "openThread",
+      "text": "Could a drone learn its own gains?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "tested in"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "led me to"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "so I think"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

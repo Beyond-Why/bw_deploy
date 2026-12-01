@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "explorationId": "cacb0f2b-88fc-40c1-b655-a67b29d27b2b",
+  "slug": "sample-battery-work",
+  "question": "How does a battery actually work?",
+  "started": "2026-11-05",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 2,
+    "deadEnds": 1,
+    "experiments": 0,
+    "openThreads": 1,
+    "text": "2 sources · 1 dead end · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "note:a-battery-is-a-tank-of-electrons",
+      "type": "article",
+      "title": "A battery is a tank of electrons",
+      "url": null
+    },
+    {
+      "key": "isbn:9780521809269",
+      "type": "book",
+      "title": "The Art of Electronics",
+      "url": "isbn:9780521809269"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "How does a battery actually work?"
+    },
+    {
+      "n": 2,
+      "kind": "deadEnd",
+      "resource": "note:a-battery-is-a-tank-of-electrons",
+      "why": "it's charge separation, not storage",
+      "led": "chemistry"
+    },
+    {
+      "n": 3,
+      "kind": "source",
+      "resource": "isbn:9780521809269",
+      "locator": "ch.1",
+      "took": "voltage is a difference",
+      "led": "where does it come from?"
+    },
+    {
+      "n": 4,
+      "kind": "now",
+      "text": "A battery keeps an imbalance going"
+    },
+    {
+      "n": 5,
+      "kind": "openThread",
+      "text": "Why do batteries wear out?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "so I think"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

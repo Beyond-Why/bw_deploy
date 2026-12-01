@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "explorationId": "c679149a-9f48-4dfa-85c6-67c8023c37e2",
+  "slug": "sample-robot-know-where",
+  "question": "How does a robot know where it is?",
+  "started": "2026-11-27",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 2,
+    "deadEnds": 1,
+    "experiments": 1,
+    "openThreads": 1,
+    "text": "2 sources · 1 dead end · 1 experiment · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "note:trusting-the-wheel-encoders",
+      "type": "article",
+      "title": "Trusting the wheel encoders",
+      "url": null
+    },
+    {
+      "key": "isbn:9780262201629",
+      "type": "book",
+      "title": "Probabilistic Robotics",
+      "url": "isbn:9780262201629"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "How does a robot know where it is?"
+    },
+    {
+      "n": 2,
+      "kind": "deadEnd",
+      "resource": "note:trusting-the-wheel-encoders",
+      "why": "they slip on every turn",
+      "led": "looked for a second opinion"
+    },
+    {
+      "n": 3,
+      "kind": "source",
+      "resource": "isbn:9780262201629",
+      "locator": "ch.2",
+      "took": "belief is a probability, not a point",
+      "led": "tried a filter"
+    },
+    {
+      "n": 4,
+      "kind": "experiment",
+      "title": "My rover meets a chair leg",
+      "media": [
+        "-"
+      ],
+      "tried": "dead reckoning around the room",
+      "saw": "drift of a hand's width per lap"
+    },
+    {
+      "n": 5,
+      "kind": "now",
+      "text": "Many liars, weighed well, add up to the truth"
+    },
+    {
+      "n": 6,
+      "kind": "openThread",
+      "text": "How do people know where they are with their eyes closed?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "tested in"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "so I think"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "explorationId": "0b4358d4-9742-4b8b-9c1e-a032d683e8f5",
+  "slug": "sample-arm-joints",
+  "question": "How much should each joint of an arm move?",
+  "started": "2026-11-24",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 2,
+    "deadEnds": 0,
+    "experiments": 1,
+    "openThreads": 1,
+    "text": "2 sources · 1 experiment · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "isbn:9781107156302",
+      "type": "book",
+      "title": "Modern Robotics",
+      "url": "isbn:9781107156302"
+    },
+    {
+      "key": "isbn:9780262201629",
+      "type": "book",
+      "title": "Probabilistic Robotics",
+      "url": "isbn:9780262201629"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "How much should each joint of an arm move?"
+    },
+    {
+      "n": 2,
+      "kind": "source",
+      "resource": "isbn:9781107156302",
+      "locator": "ch.6",
+      "took": "inverse kinematics has many solutions",
+      "led": "how do you pick one?"
+    },
+    {
+      "n": 3,
+      "kind": "source",
+      "resource": "isbn:9780262201629",
+      "locator": "ch.5",
+      "took": "motion is uncertain too",
+      "led": "add a cost"
+    },
+    {
+      "n": 4,
+      "kind": "experiment",
+      "title": "A cardboard arm and three servos",
+      "media": [
+        "-"
+      ],
+      "tried": "reach the same point two ways",
+      "saw": "the elbow flips"
+    },
+    {
+      "n": 5,
+      "kind": "now",
+      "text": "Pick the answer that moves least"
+    },
+    {
+      "n": 6,
+      "kind": "openThread",
+      "text": "Can an arm learn its own costs?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "tested in"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "so I think"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "explorationId": "50aa8cb7-7d67-451e-bddf-0a071c1398f4",
+  "slug": "sample-circuit-remember",
+  "question": "Can a circuit remember?",
+  "started": "2026-11-08",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 1,
+    "deadEnds": 0,
+    "experiments": 1,
+    "openThreads": 1,
+    "text": "1 source · 1 experiment · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "isbn:9780521809269",
+      "type": "book",
+      "title": "The Art of Electronics",
+      "url": "isbn:9780521809269"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "Can a circuit remember?"
+    },
+    {
+      "n": 2,
+      "kind": "source",
+      "resource": "isbn:9780521809269",
+      "locator": "ch.10",
+      "took": "feedback can hold a state",
+      "led": "build one"
+    },
+    {
+      "n": 3,
+      "kind": "experiment",
+      "title": "A two-transistor latch",
+      "media": [
+        "-"
+      ],
+      "tried": "tap set, tap reset",
+      "saw": "it stays where you left it"
+    },
+    {
+      "n": 4,
+      "kind": "now",
+      "text": "Memory is feedback that agrees with itself"
+    },
+    {
+      "n": 5,
+      "kind": "openThread",
+      "text": "How small can a memory cell get?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "tested in"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "so I think"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

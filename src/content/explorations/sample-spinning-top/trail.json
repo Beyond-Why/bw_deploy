@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "explorationId": "6924db56-873b-48f1-91a3-cbfb24731ac6",
+  "slug": "sample-spinning-top",
+  "question": "Why does a spinning top stay up?",
+  "started": "2026-11-18",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 2,
+    "deadEnds": 0,
+    "experiments": 1,
+    "openThreads": 1,
+    "text": "2 sources · 1 experiment · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "url:feynmanlectures.caltech.edu/II_19.html",
+      "type": "book",
+      "title": "The Feynman Lectures on Physics, vol. 2",
+      "url": "https://www.feynmanlectures.caltech.edu/II_19.html"
+    },
+    {
+      "key": "note:gyroscopes-slowed-down",
+      "type": "video",
+      "title": "Gyroscopes, slowed down",
+      "url": null
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "Why does a spinning top stay up?"
+    },
+    {
+      "n": 2,
+      "kind": "source",
+      "resource": "url:feynmanlectures.caltech.edu/II_19.html",
+      "locator": "ch.19",
+      "took": "the same rule over the whole path",
+      "led": "torque turns into turning"
+    },
+    {
+      "n": 3,
+      "kind": "source",
+      "resource": "note:gyroscopes-slowed-down",
+      "took": "gravity tips it sideways, not down",
+      "led": "measure it"
+    },
+    {
+      "n": 4,
+      "kind": "experiment",
+      "title": "A top on a phone's IMU",
+      "media": [
+        "-"
+      ],
+      "tried": "log the wobble",
+      "saw": "precession speeds up as it slows"
+    },
+    {
+      "n": 5,
+      "kind": "now",
+      "text": "Falling sideways is what keeps it up"
+    },
+    {
+      "n": 6,
+      "kind": "openThread",
+      "text": "Why does a bicycle stay up?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "tested in"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "so I think"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

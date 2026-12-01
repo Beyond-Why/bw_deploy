@@ -63,10 +63,7 @@ function collectLegacyFiles() {
     for (const seriesSlug of listDirs(typeDir)) {
       const seriesDir = path.join(typeDir, seriesSlug);
       const indexPath = path.join(seriesDir, "index.mdx");
-      // A Deep Dive moved to an exploration keeps its id there; the old copy
-      // stays only until the homepage stops reading it (v2-home).
-      const moved = type === "deep-dives" && fs.existsSync(path.join(CONTENT_DIR, "explorations", seriesSlug, "index.mdx"));
-      if (fs.existsSync(indexPath) && !moved) files.push(indexPath);
+      if (fs.existsSync(indexPath)) files.push(indexPath);
       for (const entry of fs.readdirSync(seriesDir)) {
         if (entry.startsWith("episode_") && entry.endsWith(".mdx")) {
           files.push(path.join(seriesDir, entry));
@@ -211,8 +208,8 @@ function validateContent() {
       const list = JSON.parse(fs.readFileSync(topicsPath, "utf-8"));
       if (!Array.isArray(list)) throw new Error("expected a list");
       for (const t of list) {
-        if (!t || typeof t.slug !== "string" || typeof t.label !== "string") {
-          errors.push(`Each topic needs "slug" and "label": ${rel(topicsPath)}`);
+        if (!t || typeof t.slug !== "string" || typeof t.label !== "string" || typeof t.trailHeading !== "string") {
+          errors.push(`Each topic needs "slug", "label" and "trailHeading": ${rel(topicsPath)}`);
         } else if (topics.has(t.slug)) {
           errors.push(`Duplicate topic "${t.slug}": ${rel(topicsPath)}`);
         } else topics.add(t.slug);
@@ -248,6 +245,7 @@ function validateContent() {
     optDay(data, "updated", indexPath);
     optString(data, "description", indexPath);
     optString(data, "seoTitle", indexPath);
+    optString(data, "trailHeading", indexPath);
     optBool(data, "draft", indexPath);
     cardArt(data, indexPath);
     stringList(data, "keywords", indexPath);
@@ -540,6 +538,21 @@ function validateContent() {
         errors.push(`${at} has a "step" but its type is "${l.type}" (use type: step)`);
       }
     });
+  }
+
+  /* ── Homepage curation: hero + Most Popular fallback (exploration slugs) ── */
+  const curationPath = path.join(CONTENT_DIR, "curation", "homepage.mdx");
+  if (fs.existsSync(curationPath)) {
+    const parsed = readFrontmatter(curationPath);
+    const data = parsed ? parsed.data : {};
+    if (data.hero !== undefined) {
+      const e = explorations.get(data.hero);
+      if (!e) errors.push(`${rel(curationPath)}: hero "${data.hero}" isn't an exploration`);
+      else if (e.draft) errors.push(`${rel(curationPath)}: hero "${data.hero}" is a draft; the live homepage would have no hero`);
+    }
+    for (const slug of Array.isArray(data.mostPopular) ? data.mostPopular : []) {
+      if (!explorations.has(slug)) errors.push(`${rel(curationPath)}: mostPopular "${slug}" isn't an exploration`);
+    }
   }
 
   /* ── Ids are unique across every content type ── */

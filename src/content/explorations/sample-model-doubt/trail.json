@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "explorationId": "0766c470-07ed-4304-8136-d865a83287ab",
+  "slug": "sample-model-doubt",
+  "question": "Can a model know what it doesn't know?",
+  "started": "2026-11-02",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 2,
+    "deadEnds": 1,
+    "experiments": 1,
+    "openThreads": 1,
+    "text": "2 sources · 1 dead end · 1 experiment · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "arxiv:1706.04599",
+      "type": "paper",
+      "title": "On Calibration of Modern Neural Networks",
+      "url": "arxiv:1706.04599"
+    },
+    {
+      "key": "note:just-use-the-softmax-score",
+      "type": "article",
+      "title": "Just use the softmax score",
+      "url": null
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "Can a model know what it doesn't know?"
+    },
+    {
+      "n": 2,
+      "kind": "source",
+      "resource": "arxiv:1706.04599",
+      "took": "big networks are overconfident",
+      "led": "fix the confidence"
+    },
+    {
+      "n": 3,
+      "kind": "deadEnd",
+      "resource": "note:just-use-the-softmax-score",
+      "why": "it's not a probability of being right",
+      "led": "temperature scaling"
+    },
+    {
+      "n": 4,
+      "kind": "experiment",
+      "title": "Temperature scaling on my digit model",
+      "media": [
+        "-"
+      ],
+      "tried": "one number after training",
+      "saw": "the 98% became 81%"
+    },
+    {
+      "n": 5,
+      "kind": "now",
+      "text": "Doubt can be learned after the fact, roughly"
+    },
+    {
+      "n": 6,
+      "kind": "openThread",
+      "text": "Can a model say it has never seen this kind of input?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "tested in"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "so I think"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

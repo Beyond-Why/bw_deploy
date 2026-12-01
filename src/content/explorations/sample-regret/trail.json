@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "explorationId": "062ec423-4c8a-4117-904b-0251d76e73a0",
+  "slug": "sample-regret",
+  "question": "Why do we regret things we never did?",
+  "started": "2026-11-12",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 2,
+    "deadEnds": 1,
+    "experiments": 0,
+    "openThreads": 1,
+    "text": "2 sources · 1 dead end · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "isbn:9780374275631",
+      "type": "book",
+      "title": "Thinking, Fast and Slow",
+      "url": "isbn:9780374275631"
+    },
+    {
+      "key": "note:regret-is-just-loss-aversion",
+      "type": "article",
+      "title": "Regret is just loss aversion",
+      "url": null
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "Why do we regret things we never did?"
+    },
+    {
+      "n": 2,
+      "kind": "source",
+      "resource": "isbn:9780374275631",
+      "locator": "ch.32",
+      "took": "we regret actions fast and inactions slowly",
+      "led": "why the switch?"
+    },
+    {
+      "n": 3,
+      "kind": "deadEnd",
+      "resource": "note:regret-is-just-loss-aversion",
+      "why": "it doesn't explain the delay",
+      "led": "memory"
+    },
+    {
+      "n": 4,
+      "kind": "now",
+      "text": "Inaction leaves a story open, so we keep writing it"
+    },
+    {
+      "n": 5,
+      "kind": "openThread",
+      "text": "Is regret useful, or just painful?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "so I think"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}
