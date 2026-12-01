@@ -63,7 +63,10 @@ function collectLegacyFiles() {
     for (const seriesSlug of listDirs(typeDir)) {
       const seriesDir = path.join(typeDir, seriesSlug);
       const indexPath = path.join(seriesDir, "index.mdx");
-      if (fs.existsSync(indexPath)) files.push(indexPath);
+      // A Deep Dive moved to an exploration keeps its id there; the old copy
+      // stays only until the homepage stops reading it (v2-home).
+      const moved = type === "deep-dives" && fs.existsSync(path.join(CONTENT_DIR, "explorations", seriesSlug, "index.mdx"));
+      if (fs.existsSync(indexPath) && !moved) files.push(indexPath);
       for (const entry of fs.readdirSync(seriesDir)) {
         if (entry.startsWith("episode_") && entry.endsWith(".mdx")) {
           files.push(path.join(seriesDir, entry));
@@ -257,6 +260,9 @@ function validateContent() {
 
     const trailPath = path.join(dir, "trail.json");
     if (!fs.existsSync(trailPath)) {
+      if (/<(DeadEnd|Experiment|Insight)\s+n=|<Step\s+n=[^>]*\/>/.test(parsed.content)) {
+        errors.push(`${rel(indexPath)} uses trail step tags but has no trail.json`);
+      }
       if (fs.existsSync(path.join(dir, "log.md"))) {
         warnings.push(`${rel(dir)} has log.md but no trail.json (run: npm run trail -- ${rel(path.join(dir, "log.md"))})`);
       }
@@ -272,6 +278,28 @@ function validateContent() {
     }
     entry.steps = validateTrail(trail, { slug, id: data.id, file: rel(trailPath) });
     checkTrailMatchesLog(trail, path.join(dir, "log.md"), rel(trailPath));
+    checkStoryTags(parsed.content, trail, rel(indexPath));
+  }
+
+  /** <Step n={4} />, <DeadEnd n />, <Experiment n />, <Insight n /> in the
+   *  story must point at a step of a matching kind. */
+  function checkStoryTags(body, trail, file) {
+    const kinds = { DeadEnd: ["deadEnd"], Experiment: ["experiment"], Insight: ["insight", "now"] };
+    const steps = new Map((Array.isArray(trail.steps) ? trail.steps : []).map((s) => [s && s.n, s]));
+    // A card inside a paragraph renders a <div> in a <p> (a hydration error).
+    body.split("\n").forEach((line, i, lines) => {
+      const tag = /<(Step|DeadEnd|Experiment|Insight)\s+n=\{?"?\d+"?\}?\s*\/>/.exec(line);
+      if (!tag) return;
+      const alone = line.trim() === tag[0] && !(lines[i - 1] || "").trim() && !(lines[i + 1] || "").trim();
+      if (!alone) errors.push(`${file}: ${tag[0]} must be on its own line with a blank line above and below`);
+    });
+    for (const m of body.matchAll(/<(Step|DeadEnd|Experiment|Insight)\s+n=\{?"?(\d+)"?\}?\s*\/>/g)) {
+      const step = steps.get(Number(m[2]));
+      if (!step) errors.push(`${file}: <${m[1]} n={${m[2]}} /> points at a step that doesn't exist`);
+      else if (kinds[m[1]] && !kinds[m[1]].includes(step.kind)) {
+        errors.push(`${file}: <${m[1]} n={${m[2]}} /> is a ${step.kind} step`);
+      }
+    }
   }
 
   /** trail.json must be what npm run trail makes from log.md today

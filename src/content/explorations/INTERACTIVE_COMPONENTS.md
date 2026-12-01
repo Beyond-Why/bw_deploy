@@ -8,7 +8,7 @@ demos, sliders, simulations) directly inside their `.mdx` files.
 Each series gets its own `interactive/` folder:
 
 ```
-src/content/deep-dives/{series-slug}/interactive/MyComponent.tsx
+src/content/explorations/{slug}/interactive/MyComponent.tsx
 ```
 
 ## Registering a component
@@ -21,7 +21,7 @@ src/content/deep-dives/{series-slug}/interactive/MyComponent.tsx
 
 ```ts
 MyComponent: dynamic(() =>
-  import("@/content/deep-dives/{series-slug}/interactive/MyComponent")
+  import("@/content/explorations/{slug}/interactive/MyComponent")
 ),
 ```
 
