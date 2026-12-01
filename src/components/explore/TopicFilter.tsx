@@ -1,9 +1,10 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import styles from "./TopicFilter.module.css";
-import { HAS_EXPERIMENT, toTopicParam, type TopicValue } from "./topics";
+import { HAS_EXPERIMENT, toTopicParam, topicFromParam, type TopicValue } from "./topics";
 
 export type { TopicValue } from "./topics";
 
@@ -15,8 +16,10 @@ interface TopicState {
 
 const TopicContext = createContext<TopicState | null>(null);
 
-/** Holds the selected topic for TopicPills, TopicPicker and TopicScope below it,
- *  and mirrors it to ?topic= without a navigation. */
+/** Holds the selected topic for TopicPills, TopicPicker (in the nav) and
+ *  TopicScope. It wraps the whole site from the root layout. On the
+ *  homepage a choice filters in place and mirrors to ?topic=; anywhere else
+ *  it takes the reader to the homepage's feed with that topic. */
 export function TopicFilterProvider({
   topics,
   initial = "all",
@@ -27,15 +30,31 @@ export function TopicFilterProvider({
   children: React.ReactNode;
 }) {
   const [value, setValue] = useState<TopicValue>(initial);
+  const pathname = usePathname();
+  const router = useRouter();
 
-  const select = useCallback((next: TopicValue) => {
-    setValue(next);
-    const url = new URL(window.location.href);
-    const param = toTopicParam(next);
-    if (param) url.searchParams.set("topic", param);
-    else url.searchParams.delete("topic");
-    window.history.replaceState(window.history.state, "", url);
-  }, []);
+  // The layout can't read ?topic= on the server, so pick it up after hydration.
+  useEffect(() => {
+    if (pathname !== "/") return;
+    setValue(topicFromParam(new URL(window.location.href).searchParams.get("topic"), topics));
+  }, [pathname, topics]);
+
+  const select = useCallback(
+    (next: TopicValue) => {
+      const param = toTopicParam(next);
+      if (window.location.pathname !== "/") {
+        router.push(param ? `/?topic=${param}#feed` : "/#feed");
+        return;
+      }
+      setValue(next);
+      const url = new URL(window.location.href);
+      if (param) url.searchParams.set("topic", param);
+      else url.searchParams.delete("topic");
+      window.history.replaceState(window.history.state, "", url);
+      document.getElementById("feed")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    [router],
+  );
 
   return <TopicContext.Provider value={{ value, topics, select }}>{children}</TopicContext.Provider>;
 }

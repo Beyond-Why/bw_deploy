@@ -78,20 +78,26 @@ One line under a card title: `[source] 9  [dead end] 1  [experiment] 1  [open] 3
   screen readers. On the exploration page header the words are visible
   ("9 sources", "1 dead end").
 
-### ExplorationCard and the hover card
-- Thumbnail 16:9, radius 12, 1px border, duration badge bottom-right.
-  Thumbnail image if the exploration has one, else its motif art on a tone.
-- Below: topic kicker (accent), serif title 21px (underline on hover),
-  TrailCounts.
-- Grid: 4 per row at 1400px and up, 3 from 900px, 2 from 560px, 1 on phones.
-  Row gap 48px, column gap 24px.
-- Hover card (pointer devices only, `@media (hover: hover)`): opens after
-  350ms over the card, on `--bg-elevated`, radius 16, shadow. Contents:
-  "How the trail starts" (the first three steps after the question, each with
-  its source or step icon), "+ N more steps", topic · minutes, title, a
-  one-line teaser, "Leads to" (open-thread texts as dashed accent pills),
-  then **Read the story** (solid), **Walk the trail** (outline), and a square
-  save button. Also opens on keyboard focus inside the card.
+### ExplorationCard (reference/card.html, decided 1 Dec)
+- Resting: the 16:9 thumbnail with nothing on it (radius 12, 1px border;
+  the image, else motif art on its tone), the serif title (two lines at
+  most), and one meta line: TOPIC · N min read · relative date ("3 days
+  ago"). No trail counts on cards (they stay in the exploration header).
+- Grid: 3 per row from 900px, 2 from 560px, 1 on phones. Most Popular's
+  four use a 4-up grid (4 across from 1200px, 2 × 2 below).
+- Hovered (pointer devices only, after 350ms; also on keyboard focus): the
+  card lifts into a taller card on `--bg-elevated`: the same thumbnail with
+  a square save button on its top-right corner, the title, the meta line,
+  the teaser (about 4 clear lines, then a fade), then the trail taste.
+- The whole card, resting and hovered, is one link to the story. The save
+  button is the only other control.
+- Trail taste: a heading (the topic's `trailHeading` in topics.json, or the
+  exploration's own `trailHeading`), then up to 3 turns on a thin line with
+  plain dots: dead ends first, then experiments, then sources (never the
+  question, an insight, "now" or an open thread), shown in trail order. A
+  dead end is struck through with a hollow dot; an experiment gets an
+  accent square dot. Then "+ N more steps · M questions still open"
+  (N = steps not shown). No trail.json: the section is left out.
 
 ### SectionHeading
 Serif h2 (34px desktop / 26px phone), a muted one-line subtitle under it, an
@@ -173,7 +179,7 @@ the site's content wait for the community feature (not in December).
   expands it, so a single question can be shared.
 - `<button aria-expanded>` rows, keyboard accessible.
 
-### ExperimentCard ("On the bench", name pending Madhav's pick)
+### ClipCard ("Clips")
 Not a content type: it feeds on the others. Items come from every
 `experiment` step in every trail, plus build logs that have a short `video`.
 Media may be a YouTube Short URL (embedded on click) or a photo/clip.
@@ -215,7 +221,8 @@ rows. Each row is one of:
    "Robots, and the ideas behind them", ...).
 2. QuickQuestions + "New this week" (a larger card) side by side. Quick
    questions live on the home page only for now.
-3. "On the bench" (ExperimentCards).
+3. "Clips" (ClipCards): hidden until there are 10 or more items with a
+   video (`CLIPS_MIN` in `src/lib/explore.ts`).
 4. "Sources worth your time" (SourceCards).
 
 Rules: an exploration appears at most once in the whole feed, Most Popular

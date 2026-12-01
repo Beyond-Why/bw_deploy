@@ -6,8 +6,8 @@ import { absoluteUrl } from "@/lib/seo";
 export const revalidate = 3600;
 
 /**
- * Homepage, the legal pages, /explore and every exploration, /builds and
- * every build, and every resource page. Drafts never reach production, so
+ * Homepage, the legal pages, every exploration and build, and the resource
+ * pages of published trails. Drafts never reach production, so
  * the loaders already leave them out. The old Deep Dive, Builder Log and
  * Insight Card URLs redirect (308) and are deliberately absent.
  */
@@ -19,8 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/") },
     { url: absoluteUrl("/privacy") },
     { url: absoluteUrl("/terms") },
-    { url: absoluteUrl("/explore") },
-    { url: absoluteUrl("/builds") },
   ];
   for (const { meta } of explorations) {
     entries.push({ url: absoluteUrl(`/explore/${meta.slug}`), lastModified: day(meta.updated ?? meta.published) });

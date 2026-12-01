@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
-import { Button } from "@/components/ui/Button";
 import type { OpenThreadData } from "@/lib/explore";
 import styles from "./EdgeOfMap.module.css";
 
-/** End of the home feed: open threads readers can vote on. The vote
- *  buttons are visual only until the polls step wires them up. */
+/** End of the home feed: open threads nobody has explored yet, each with
+ *  the exploration that opened it. (Voting waits for the polls step.) */
 export function EdgeOfMap({
   threads,
   heading = "You have seen everything here, for now.",
-  text = "I would rather publish fewer trails and make each one worth walking. These questions came up along the way and nobody has explored them yet. Tell me which one you want next.",
+  text = "I would rather publish fewer trails and make each one worth walking. These questions came up along the way, and nobody has explored them yet.",
 }: {
   threads: OpenThreadData[];
   heading?: string;
@@ -34,9 +33,6 @@ export function EdgeOfMap({
                 Opened by: <Link href={`/explore/${t.openedBy.slug}`}>{t.openedBy.title}</Link>
               </p>
             </div>
-            <Button variant="line" className={styles.vote} aria-label={`I want this: ${t.text}`}>
-              I want this
-            </Button>
           </li>
         ))}
       </ul>

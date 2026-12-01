@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { readingProgress } from "@/lib/db/schema";
 
@@ -91,4 +91,26 @@ export async function getContinueReading(
     )
     .orderBy(desc(readingProgress.lastReadAt))
     .limit(limit);
+}
+
+/** Readers with any reading progress, per content id (for Most Popular). */
+export async function getReaderCountsByContentIds(
+  contentIds: string[],
+  contentType: string
+): Promise<Map<string, number>> {
+  if (contentIds.length === 0) return new Map();
+  const rows = await db
+    .select({
+      contentId: readingProgress.contentId,
+      value: sql<number>`count(distinct ${readingProgress.userId})`.mapWith(Number),
+    })
+    .from(readingProgress)
+    .where(
+      and(
+        eq(readingProgress.contentType, contentType),
+        inArray(readingProgress.contentId, contentIds)
+      )
+    )
+    .groupBy(readingProgress.contentId);
+  return new Map(rows.map((r) => [r.contentId, r.value]));
 }

@@ -11,3 +11,7 @@ export const getTopics = cache(async (): Promise<Topic[]> => {
 export function topicLabel(topics: Topic[], slug: string): string {
   return topics.find((t) => t.slug === slug)?.label ?? slug;
 }
+
+export function topicTrailHeading(topics: Topic[], slug: string): string {
+  return topics.find((t) => t.slug === slug)?.trailHeading ?? "The trail";
+}

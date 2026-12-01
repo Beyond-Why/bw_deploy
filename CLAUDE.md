@@ -142,7 +142,11 @@ missing in production. Published content may not link to a draft.
     question), `links` (1-3 of `{ type: exploration|build|step, slug, step? }`;
     `step` only with type `step`), `published`.
   - optional: `draft`.
-- `src/content/topics.json`: `[{ "slug", "label" }]`.
+- `src/content/topics.json`: `[{ "slug", "label", "trailHeading" }]`
+  (the card's trail-taste heading, e.g. physics "What I chased"). An
+  exploration's optional `trailHeading` overrides it.
+- `src/content/curation/homepage.mdx`: `hero` (a published exploration
+  slug) and `mostPopular` (Most Popular's fallback list of slugs).
 
 ### Story MDX (an exploration's `index.mdx`)
 
@@ -167,37 +171,51 @@ missing in production. Published content may not link to a draft.
 
 `getExplorations`, `getExploration(slug)`, `getBuilds`, `getBuild(slug)`,
 `getQuestions`, `getTopics`, `getResources`, `getResource(id)`,
-`getExperiments` (experiment steps + build logs with a `video`),
+`getClips` (experiment steps + build logs with a `video`), `getCuration`,
 `getOpenThreads`. `adapters.ts` turns their output into the UI kit's prop
-types (`toExplorationCard`, `toQuickQuestions`, `toExperimentCard`,
+types (`toExplorationCard`, `toQuickQuestions`, `toClipCard`,
 `toSourceCard`, `toOpenThread`, `toBuildData`). `/dev/content` shows all of
 it (dev only).
 
 ## Routes
 
-- `/explore`, `/explore/[slug]` (`?view=trail` for the canvas),
-  `/builds`, `/builds/[slug]`, `/resources/[id]`.
+- Everything lives on the homepage; there are no list pages. Each
+  exploration and build has its own page: `/explore/[slug]` (`?view=trail`
+  for the trail), `/builds/[slug]`, and `/resources/[id]`.
 - Permanent redirects (308): each exploration's `redirectFrom` (with its
-  anchor), then `/deep-dives/**` -> `/explore`, `/builder-log/**` ->
-  `/builds`, `/insight-cards/**` -> `/explore`. Generated in
+  anchor, so the Deep Dive's episode URLs land on `#episode-N`), then
+  `/explore` -> `/`, `/builds` -> `/#builds`, and `/deep-dives/**`,
+  `/builder-log/**`, `/insight-cards/**` -> `/`. Generated in
   `scripts/content-routes.js` (production only; dev serves the old pages),
   which also 404s unknown exploration, build and resource ids.
+- Nav: logo, the topic picker, Log in. The picker shares the homepage's
+  topic state (TopicFilterProvider in the root layout); on other pages it
+  goes to `/?topic=<topic>#feed`.
 - Engagement on explorations and builds: likes, bookmarks, reading progress
   and comments keyed by the content UUID with content type `exploration` /
-  `build`; `series_id` holds the slug (no migration).
-- The old `src/content/deep-dives/the-field-that-powers-the-world/` copy
-  stays until `v2-home`, because the current homepage still reads it. Its
-  series id is skipped by validation (the exploration owns it); its asset
-  paths point at `public/explorations/`.
+  `build`; `series_id` holds the slug (no migration). The cards' save
+  button is a bookmark of type `exploration`.
 
 ## Homepage (top to bottom)
 
-1. Current hero, unchanged (pointed at an exploration).
-2. Most Popular: explorations only.
-3. One build as a full-width banner (at least 60vh, blends into the
-   background, not a card): status, latest log, explorations behind it.
-4. Rows of explorations under rotating headings; more load on scroll; nothing
-   repeats; ends on "the edge of the map": open threads readers vote on.
+1. Hero, unchanged in look, pointed at the exploration in
+   `curation/homepage.mdx` (`the-field-that-powers-the-world`).
+2. NowStrip (needs 3 fresh tiles).
+3. Most Popular: 4 explorations, ranked by likes plus readers with
+   progress; falls back to `curation/homepage.mdx` when the database is
+   unreachable or fewer than 4 have any engagement.
+4. The newest published build as a BuildBanner (`id="builds"`).
+5. Sticky TopicPills, then the feed (`id="feed"`): card rows of 3 under
+   rotating headings, Quick Questions beside "New this week" (published in
+   the last 7 days), Clips, "Sources worth your time". Rows appear as you
+   scroll until every published exploration has shown. Leftovers that
+   can't fill a row join the last row.
+6. EdgeOfMap: open threads with "Opened by" links (no voting yet).
+
+December rules: nothing repeats across the page (the hero included); every
+section hides rather than render half-empty (Most Popular 4, a card row 3,
+Quick Questions 2, Sources 2, NowStrip 3 tiles, Clips 10; no published
+build, no banner). Dark theme only; no kit wording.
 
 ## Known state (from the 7 Nov audit)
 
@@ -232,9 +250,10 @@ it (dev only).
   the home page only, and expand in place with a hook and "Find out in"
   links to explorations, builds or trail steps. They never answer the
   question. Off-site questions wait for the community feature.
-- "Tried it myself" (renamed, pending Madhav's pick; "On the bench"
-  suggested) is not a content type: it shows experiment steps from trails
-  and short build-log clips, often YouTube Shorts.
+- "Clips" (decided 1 Dec; was "Tried it myself" / "On the bench") is not a
+  content type: it shows experiment steps from trails and short build-log
+  clips, often YouTube Shorts. The homepage row stays hidden until there are
+  10 or more items with a video (`CLIPS_MIN`).
 - Madhav is starting a personal YouTube channel (drone build series,
   Shorts from experiments). YouTube URLs can be used as experiment media
   and build-log `video`.

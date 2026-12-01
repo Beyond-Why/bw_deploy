@@ -1,30 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Icon, type IconName } from "@/components/icons/Icon";
-import { SOURCE_ICON, STEP_ICON } from "@/components/icons/iconPaths";
-import { ButtonLink, IconButton } from "@/components/ui/Button";
-import type { ExplorationCardData, TrailPreviewStep } from "@/lib/explore";
+import type { ExplorationCardData, TasteTurn } from "@/lib/explore";
 import { MotifArt } from "./MotifArt";
-import { TrailCounts } from "./TrailCounts";
+import { SaveButton } from "./SaveButton";
 import styles from "./ExplorationCard.module.css";
 import tones from "./tones.module.css";
 
-function stepIcon(step: TrailPreviewStep): IconName {
-  if (step.kind === "source" && step.sourceType) return SOURCE_ICON[step.sourceType];
-  return STEP_ICON[step.kind];
+export function explorationHref(slug: string) {
+  return `/explore/${slug}`;
 }
 
-export function explorationHref(slug: string, view?: "trail") {
-  return view ? `/explore/${slug}?view=${view}` : `/explore/${slug}`;
-}
-
-/** 16:9 thumbnail: the image if there is one, else motif art on its tone. */
+/** 16:9 thumbnail with nothing on it: the image, or motif art on its tone. */
 export function Thumbnail({
   data,
-  sizes = "(min-width: 1400px) 25vw, (min-width: 900px) 33vw, (min-width: 560px) 50vw, 100vw",
+  sizes = "(min-width: 900px) 33vw, (min-width: 560px) 50vw, 100vw",
+  children,
 }: {
-  data: Pick<ExplorationCardData, "thumbnail" | "tone" | "motif" | "minutes">;
+  data: Pick<ExplorationCardData, "thumbnail" | "tone" | "motif">;
   sizes?: string;
+  children?: React.ReactNode;
 }) {
   return (
     <div className={`${styles.thumb} ${tones[data.tone]}`}>
@@ -33,101 +27,119 @@ export function Thumbnail({
       ) : (
         <MotifArt motif={data.motif} />
       )}
-      <span className={styles.badge}>{data.minutes} min</span>
+      {children}
     </div>
   );
 }
 
+function Meta({ data }: { data: ExplorationCardData }) {
+  return (
+    <span className={styles.meta}>
+      <b>{data.topic}</b> · {data.minutes} min read · {data.age}
+    </span>
+  );
+}
+
+const TURN_CLASS: Record<TasteTurn["kind"], string> = {
+  deadEnd: styles.dead,
+  experiment: styles.exp,
+  source: "",
+};
+
 interface ExplorationCardProps {
   data: ExplorationCardData;
-  /** "grid": the standard card with the hover card. "feature": the larger
-   *  "New this week" card with its teaser, no hover card. */
+  /** "grid": the standard card, which lifts into the hovered card.
+   *  "feature": the larger "New this week" card with its teaser. */
   variant?: "grid" | "feature";
   /** Heading level for the title; cards sit under an h2 by default. */
   headingLevel?: "h2" | "h3" | "h4";
+  /** For the save button: whether the reader is signed in and has saved it. */
+  signedIn?: boolean;
+  saved?: boolean;
 }
 
-/** Content card: no box, a 16:9 thumbnail, topic, serif title and trail counts.
- *  On pointer devices a hover card opens after 350ms (pure CSS: transition-delay),
- *  and also when focus moves inside the card. */
-export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3" }: ExplorationCardProps) {
+/** The exploration card (docs/design/v2/reference/card.html). Resting: the
+ *  thumbnail, the title and one meta line. On pointer devices it lifts into
+ *  a taller card after 350ms (pure CSS), and also when focus moves into it:
+ *  the save button, the teaser fading out, and a taste of the trail. The
+ *  whole card is one link to the story; the save button is the only other
+ *  control. */
+export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3", signedIn = false, saved = false }: ExplorationCardProps) {
   const href = explorationHref(data.slug);
+  const label = `${data.title}. Read the story`;
 
   if (variant === "feature") {
     return (
-      <Link href={href} className={`${styles.link} ${styles.feature}`}>
+      <article className={`${styles.card} ${styles.feature}`}>
         <Thumbnail data={data} sizes="(min-width: 900px) 40vw, 100vw" />
-        <span className={styles.topic}>{data.topic}</span>
-        <H className={styles.featureTitle}>
-          <span className={styles.u}>{data.title}</span>
-        </H>
+        <H className={styles.featureTitle}>{data.title}</H>
+        <Meta data={data} />
         <p className={styles.featureTeaser}>{data.teaser}</p>
-      </Link>
+        <Link href={href} className={styles.hit} aria-label={label} />
+      </article>
     );
   }
 
+  const { taste } = data;
   return (
     <article className={styles.card}>
-      <Link href={href} className={styles.link}>
+      <div className={styles.base}>
         <Thumbnail data={data} />
-        <span className={styles.topic}>{data.topic}</span>
-        <H className={styles.title}>
-          <span className={styles.u}>{data.title}</span>
-        </H>
-        <TrailCounts summary={data.summary} />
-      </Link>
+        <H className={styles.title}>{data.title}</H>
+        <Meta data={data} />
+      </div>
 
-      <div className={styles.pop} role="group" aria-label={`Preview: ${data.title}`}>
-        {data.trailStart.length > 0 && (
+      <div className={styles.pop}>
+        <Thumbnail data={data}>
+          <SaveButton
+            id={data.id}
+            slug={data.slug}
+            title={data.title}
+            topic={data.topic}
+            thumbnail={data.thumbnail ?? null}
+            saved={saved}
+            signedIn={signedIn}
+          />
+        </Thumbnail>
+        <span className={styles.popTitle}>{data.title}</span>
+        <Meta data={data} />
+        <p className={styles.teaser}>{data.teaser}</p>
+        {taste && taste.turns.length > 0 && (
           <div className={styles.trail}>
-            <span className={styles.label}>How the trail starts</span>
-            {data.trailStart.map((step, i) => (
-              <div key={i} className={styles.step}>
-                <Icon name={stepIcon(step)} size={14} className={styles.stepIcon} />
-                <span>{step.text}</span>
-              </div>
-            ))}
-            {data.moreSteps > 0 && (
-              <span className={styles.more}>
-                + {data.moreSteps} more {data.moreSteps === 1 ? "step" : "steps"}
-              </span>
-            )}
+            <span className={styles.cap}>{taste.heading}</span>
+            <ol className={styles.taste}>
+              {taste.turns.map((t) => (
+                <li key={t.n} className={`${styles.turn} ${TURN_CLASS[t.kind]}`}>
+                  {t.kind === "deadEnd" && <span className="visually-hidden">Dead end: </span>}
+                  {t.kind === "experiment" && <span className="visually-hidden">Experiment: </span>}
+                  {t.text}
+                </li>
+              ))}
+            </ol>
+            <span className={styles.more}>
+              + {taste.more} more {taste.more === 1 ? "step" : "steps"}
+              {taste.open > 0 && (
+                <>
+                  {" · "}
+                  <span className={styles.open}>
+                    {taste.open} {taste.open === 1 ? "question" : "questions"} still open
+                  </span>
+                </>
+              )}
+            </span>
           </div>
         )}
-        <span className={styles.topic}>
-          {data.topic} · {data.minutes} min
-        </span>
-        <span className={styles.popTitle}>{data.title}</span>
-        <p className={styles.teaser}>{data.teaser}</p>
-        {data.leadsTo.length > 0 && (
-          <>
-            <span className={styles.label}>Leads to</span>
-            <div className={styles.leads}>
-              {data.leadsTo.map((text) => (
-                <span key={text} className={styles.lead}>
-                  {text}
-                </span>
-              ))}
-            </div>
-          </>
-        )}
-        <div className={styles.actions}>
-          <ButtonLink href={href} variant="solid">
-            Read the story
-          </ButtonLink>
-          <ButtonLink href={explorationHref(data.slug, "trail")} variant="line">
-            Walk the trail
-          </ButtonLink>
-          <IconButton aria-label={`Save ${data.title} for later`} className={styles.save}>
-            <Icon name="act-save" size={18} />
-          </IconButton>
-        </div>
+        <Link href={href} className={`${styles.hit} ${styles.popHit}`} aria-label={label} tabIndex={-1} />
       </div>
+
+      <Link href={href} className={styles.hit} aria-label={label} />
     </article>
   );
 }
 
-/** The card grid: 4 per row from 1400px, 3 from 900px, 2 from 560px, 1 on phones. */
-export function CardGrid({ children }: { children: React.ReactNode }) {
-  return <div className={styles.grid}>{children}</div>;
+/** The card grid: 3 per row from 900px, 2 from 560px, 1 on phones.
+ *  `four` (Most Popular): 4 across from 1200px and 2 × 2 below, so four
+ *  cards never leave one alone on a line. */
+export function CardGrid({ four = false, children }: { four?: boolean; children: React.ReactNode }) {
+  return <div className={four ? `${styles.grid} ${styles.four}` : styles.grid}>{children}</div>;
 }

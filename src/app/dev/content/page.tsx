@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BuildBanner } from "@/components/build/BuildBanner";
-import { ExperimentCard, ExperimentRow } from "@/components/explore/ExperimentCard";
+import { ClipCard, ClipRow } from "@/components/explore/ClipCard";
 import { CardGrid, ExplorationCard } from "@/components/explore/ExplorationCard";
 import { QuickQuestions } from "@/components/explore/QuickQuestions";
 import { SourceCard, SourceRow } from "@/components/explore/SourceCard";
@@ -9,7 +9,7 @@ import { EdgeOfMap } from "@/components/home/EdgeOfMap";
 import {
   getBuild,
   getBuilds,
-  getExperiments,
+  getClips,
   getExploration,
   getExplorations,
   getOpenThreads,
@@ -18,12 +18,13 @@ import {
   getResources,
   getTopics,
   toBuildData,
-  toExperimentCard,
+  toClipCard,
   toExplorationCard,
   toOpenThread,
   toQuickQuestions,
   toSourceCard,
 } from "@/lib/loaders";
+import { todayIso } from "@/lib/today";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -62,7 +63,7 @@ export default async function ContentPage() {
     getBuilds(),
     getQuestions(),
     getResources(),
-    getExperiments(),
+    getClips(),
     getOpenThreads(),
   ]);
   const firstExploration = explorations[0] ? await getExploration(explorations[0].meta.slug) : null;
@@ -86,14 +87,14 @@ export default async function ContentPage() {
       <Dump name="getQuestions()" value={questions} />
       <Dump name="getResources()" value={resources} />
       <Dump name={`getResource("${resources[0]?.id ?? ""}")`} value={firstResource} />
-      <Dump name="getExperiments()" value={experiments} />
+      <Dump name="getClips()" value={experiments} />
       <Dump name="getOpenThreads()" value={threads} />
 
       <h2 className={styles.h2}>Through the adapters</h2>
       <h3 className={styles.h3}>ExplorationCard</h3>
       <CardGrid>
         {explorations.map((e) => (
-          <ExplorationCard key={e.meta.slug} data={toExplorationCard(e, topics)} />
+          <ExplorationCard key={e.meta.slug} data={toExplorationCard(e, topics, todayIso())} />
         ))}
       </CardGrid>
 
@@ -102,12 +103,12 @@ export default async function ContentPage() {
         <QuickQuestions items={toQuickQuestions(questions, { explorations, builds })} />
       </div>
 
-      <h3 className={styles.h3}>ExperimentCard</h3>
-      <ExperimentRow>
+      <h3 className={styles.h3}>ClipCard</h3>
+      <ClipRow>
         {experiments.map((x) => (
-          <ExperimentCard key={x.key} data={toExperimentCard(x)} />
+          <ClipCard key={x.key} data={toClipCard(x)} />
         ))}
-      </ExperimentRow>
+      </ClipRow>
 
       <h3 className={styles.h3}>SourceCard (only those used in 2+ trails render)</h3>
       <SourceRow>

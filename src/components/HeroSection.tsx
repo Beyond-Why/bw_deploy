@@ -5,12 +5,14 @@ import styles from "./HeroSection.module.css";
 
 interface HeroSectionProps {
   content: NormalizedFeaturedContent;
+  /** Overrides the series/episode wording ("Read the story" for an exploration). */
+  ctaLabel?: string;
 }
 
-export function HeroSection({ content }: HeroSectionProps) {
+export function HeroSection({ content, ctaLabel: ctaOverride }: HeroSectionProps) {
   if (!content) return null;
 
-  const ctaLabel = content.type === "series" ? "Read Series" : "Read the Latest";
+  const ctaLabel = ctaOverride ?? (content.type === "series" ? "Read Series" : "Read the Latest");
 
   // Default to dark if thumbnailTone is not set — safest fallback
   const toneClass =

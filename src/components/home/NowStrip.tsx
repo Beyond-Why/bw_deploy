@@ -9,7 +9,7 @@ export type NowTile =
   | { kind: "build"; build: number; title: string; href: string; date: string }
   | { kind: "milestone"; title: string; href: string; target: string }
   | { kind: "trail"; title: string; href: string; date: string }
-  | { kind: "vote"; openQuestions: number; href?: string }
+  | { kind: "open"; openQuestions: number; href?: string }
   | { kind: "video"; title: string; href: string; date: string };
 
 /** Tiles with a dated item hide once it's older than this. */
@@ -19,7 +19,7 @@ function isFresh(tile: NowTile, today: string): boolean {
   switch (tile.kind) {
     case "milestone":
       return true;
-    case "vote":
+    case "open":
       return tile.openQuestions > 0;
     default:
       return daysBetween(tile.date, today) <= FRESH_DAYS;
@@ -60,10 +60,10 @@ function Tile({ tile, today }: { tile: NowTile; today: string }) {
       sub = relativeDay(tile.date, today);
       href = tile.href;
       break;
-    case "vote":
+    case "open":
       icon = <Icon name="step-open" size={16} className={styles.accentIcon} />;
-      label = "Your vote";
-      title = "Pick what I explore next";
+      label = "Still open";
+      title = "Questions nobody has explored yet";
       sub = `${tile.openQuestions} open ${tile.openQuestions === 1 ? "question" : "questions"}`;
       href = tile.href ?? "#edge";
       break;
@@ -100,7 +100,7 @@ export function NowStrip({ tiles, today }: { tiles: NowTile[]; today: string }) 
   const shown = tiles.filter((t) => isFresh(t, today)).slice(0, 5);
   if (shown.length < 3) return null;
   return (
-    <ul className={styles.strip} aria-label="Right now">
+    <ul className={styles.strip} aria-label="Right now" style={{ "--tiles": shown.length } as React.CSSProperties}>
       {shown.map((tile, i) => (
         <Tile key={`${tile.kind}-${i}`} tile={tile} today={today} />
       ))}

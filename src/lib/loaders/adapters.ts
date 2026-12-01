@@ -2,10 +2,11 @@
 
 import type { BuildData, BuildLog } from "@/lib/build";
 import type { SeriesStatus } from "@/components/library/StatusPill";
-import { trailPreview, trailStepHref, typeLabel, type ExperimentCardData, type ExplorationCardData, type OpenThreadData, type QuickQuestionData, type SourceCardData } from "@/lib/explore";
+import { trailStepHref, trailTaste, typeLabel, type ClipCardData, type ExplorationCardData, type OpenThreadData, type QuickQuestionData, type SourceCardData } from "@/lib/explore";
 import type { Trail } from "@/lib/trail";
-import { topicLabel } from "./topics";
-import type { BuildEntry, BuildLogMeta, BuildStatus, ExperimentItem, ExplorationEntry, OpenThreadItem, QuickQuestion, ResourceEntry, Topic } from "./types";
+import { topicLabel, topicTrailHeading } from "./topics";
+import { relativeAge } from "@/lib/dates";
+import type { BuildEntry, BuildLogMeta, BuildStatus, ClipItem, ExplorationEntry, OpenThreadItem, QuickQuestion, ResourceEntry, Topic } from "./types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -18,19 +19,21 @@ export const hrefs = {
 
 const youtubeThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
-export function toExplorationCard({ meta, trail }: ExplorationEntry, topics: Topic[]): ExplorationCardData {
-  const preview = trail ? trailPreview(trail) : { trailStart: [], moreSteps: 0, leadsTo: [] };
+/** `today` is the request date (YYYY-MM-DD), for "3 days ago". */
+export function toExplorationCard({ meta, trail }: ExplorationEntry, topics: Topic[], today: string): ExplorationCardData {
   return {
     slug: meta.slug,
+    id: meta.id,
     title: meta.title,
     topic: topicLabel(topics, meta.topic),
     minutes: meta.minutes,
+    age: relativeAge(meta.published, today),
     teaser: meta.teaser,
     tone: meta.tone,
     motif: meta.motif,
     thumbnail: meta.thumbnail,
     summary: trail?.summary ?? null,
-    ...preview,
+    taste: trail ? trailTaste(trail, meta.trailHeading ?? topicTrailHeading(topics, meta.topic)) : null,
   };
 }
 
@@ -75,7 +78,7 @@ export function toQuickQuestions(
   });
 }
 
-export function toExperimentCard(item: ExperimentItem): ExperimentCardData {
+export function toClipCard(item: ClipItem): ClipCardData {
   if (item.source === "trail") {
     const { exploration: e, step, media } = item;
     return {

@@ -41,3 +41,16 @@ export function relativeDay(iso: string, today: string): string {
 export function formatLongDate(iso: string): string {
   return `${formatDayMonth(iso)} ${iso.slice(0, 4)}`;
 }
+
+/** How long ago, YouTube style: "Today", "Yesterday", "3 days ago",
+ *  "2 weeks ago", "1 month ago", "1 year ago". */
+export function relativeAge(iso: string, today: string): string {
+  const d = daysBetween(iso, today);
+  if (d <= 0) return "Today";
+  if (d === 1) return "Yesterday";
+  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"} ago`;
+  if (d < 7) return plural(d, "day");
+  if (d < 30) return plural(Math.floor(d / 7), "week");
+  if (d < 365) return plural(Math.floor(d / 30), "month");
+  return plural(Math.floor(d / 365), "year");
+}

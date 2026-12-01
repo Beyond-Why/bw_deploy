@@ -6,7 +6,7 @@ import { getBuilds } from "./builds";
 import { getExplorations } from "./explorations";
 import { youtubeId } from "./read";
 import { resourceId } from "./resourceId";
-import type { ExperimentItem, OpenThreadItem, ResourceEntry } from "./types";
+import type { ClipItem, OpenThreadItem, ResourceEntry } from "./types";
 
 /** Every resource across all trails, deduped by key; most-used first. */
 export const getResources = cache(async (): Promise<ResourceEntry[]> => {
@@ -36,7 +36,7 @@ const IMAGE = /\.(jpe?g|png|webp|avif|gif)$/i;
 const VIDEO = /\.(mp4|webm|mov)$/i;
 
 /** Bare file names in a trail's media are served from public/explorations/<slug>/. */
-function resolveMedia(slug: string, media: string | undefined): Extract<ExperimentItem, { source: "trail" }>["media"] {
+function resolveMedia(slug: string, media: string | undefined): Extract<ClipItem, { source: "trail" }>["media"] {
   if (!media) return null;
   const yt = youtubeId(media);
   if (yt) return { kind: "youtube", ...yt, url: media };
@@ -47,8 +47,8 @@ function resolveMedia(slug: string, media: string | undefined): Extract<Experime
 }
 
 /** Every experiment step in every trail, plus build logs that have a video; newest first. */
-export const getExperiments = cache(async (): Promise<ExperimentItem[]> => {
-  const items: ExperimentItem[] = [];
+export const getClips = cache(async (): Promise<ClipItem[]> => {
+  const items: ClipItem[] = [];
   for (const { meta, trail } of await getExplorations()) {
     if (!trail) continue;
     for (const step of trail.steps) {

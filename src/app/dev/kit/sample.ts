@@ -3,8 +3,8 @@
 
 import type { BuildData, BuildLog } from "@/lib/build";
 import {
-  trailPreview,
-  type ExperimentCardData,
+  trailTaste,
+  type ClipCardData,
   type ExplorationCardData,
   type OpenThreadData,
   type QuickQuestionData,
@@ -48,19 +48,26 @@ export const SAMPLE_TRAIL: Trail = {
   layout: {},
 };
 
-const preview = trailPreview(SAMPLE_TRAIL);
+const taste = trailTaste(SAMPLE_TRAIL, "What I chased");
 
+let nextId = 0;
 function card(
-  data: Omit<ExplorationCardData, "trailStart" | "moreSteps" | "leadsTo"> &
-    Partial<Pick<ExplorationCardData, "trailStart" | "moreSteps" | "leadsTo">>,
+  data: Omit<ExplorationCardData, "id" | "age" | "taste"> & Partial<Pick<ExplorationCardData, "age" | "taste">>,
 ): ExplorationCardData {
+  nextId += 1;
   return {
-    trailStart: [
-      { kind: "source", sourceType: "article", text: "Article · where the question starts" },
-      { kind: "source", sourceType: "video", text: "Video · a first explanation" },
-    ],
-    moreSteps: 5,
-    leadsTo: [],
+    id: `00000000-0000-4000-8000-${String(nextId).padStart(12, "0")}`,
+    age: "2 weeks ago",
+    taste: {
+      heading: "What I took apart",
+      turns: [
+        { n: 3, kind: "deadEnd", text: "Trusting the wheel encoders" },
+        { n: 5, kind: "experiment", text: "My rover meets a chair leg" },
+        { n: 6, kind: "source", text: "Probabilistic Robotics, chapter 2" },
+      ],
+      more: 8,
+      open: 2,
+    },
     ...data,
   };
 }
@@ -70,7 +77,7 @@ export const POPULAR: ExplorationCardData[] = [
     slug: "robot-know-where", title: "How does a robot know where it is?", topic: "Robotics", minutes: 22,
     teaser: "GPS is too coarse indoors, so how does a robot vacuum know which room it's in?",
     tone: "sage", motif: "orbit", summary: { sources: 8, deadEnds: 1, experiments: 1, openThreads: 2, text: "" },
-    leadsTo: ["How do people know where they are with their eyes closed?"],
+    age: "3 days ago",
   }),
   card({
     slug: "arm-joints", title: "How much should each joint of an arm move?", topic: "Robotics", minutes: 16,
@@ -85,7 +92,7 @@ export const POPULAR: ExplorationCardData[] = [
   card({
     slug: SAMPLE_TRAIL.slug, title: "Who told nature which path to take?", topic: "Physics", minutes: 18,
     teaser: "Light, a thrown ball and a planet all seem to pick the best path. I followed the idea from Fermat to Feynman to find out who, if anyone, does the picking.",
-    tone: "peri", motif: "path", summary: SAMPLE_TRAIL.summary, ...preview,
+    tone: "peri", motif: "path", summary: SAMPLE_TRAIL.summary, taste,
   }),
 ];
 
@@ -126,14 +133,14 @@ export const QUICK: QuickQuestionData[] = [
   },
 ];
 
-const exp = (slug: string, step: number, explorationTitle: string, rest: Omit<ExperimentCardData, "key" | "href" | "from">): ExperimentCardData => ({
+const exp = (slug: string, step: number, explorationTitle: string, rest: Omit<ClipCardData, "key" | "href" | "from">): ClipCardData => ({
   key: `${slug}#step-${step}`,
   href: `/explore/${slug}?view=trail#step-${step}`,
   from: `Step ${step} · ${explorationTitle}`,
   ...rest,
 });
 
-export const EXPERIMENTS: ExperimentCardData[] = [
+export const EXPERIMENTS: ClipCardData[] = [
   exp(SAMPLE_TRAIL.slug, 5, "Who told nature which path to take?", { title: "A laser through a tank of water", tone: "peri", motif: "path", video: true, duration: 48 }),
   exp("drone-level", 4, "How does a drone stay level?", { title: "Tuning the gains on my drone", tone: "sage", motif: "level", video: true, duration: 72 }),
   { key: "esp32-drone#log-02", href: "/builds/esp32-drone#log-02", from: "Log 02 · A drone you fly from your phone", title: "First signs of life", tone: "clay", motif: "latch", video: true, duration: 35 },
@@ -187,7 +194,7 @@ export const NOW_TILES: NowTile[] = [
   { kind: "build", build: 1, title: "First signs of life", href: "/builds/esp32-drone#log-02", date: "2026-12-07" },
   { kind: "milestone", title: "First hover", href: "/builds/esp32-drone", target: "2026-12-20" },
   { kind: "trail", title: "How does a drone stay level?", href: "/explore/drone-level", date: "2026-12-06" },
-  { kind: "vote", openQuestions: 4 },
+  { kind: "open", openQuestions: 4 },
   { kind: "video", title: "The drone's first log, on film", href: "/builds/esp32-drone#log-02", date: "2026-12-13" },
 ];
 

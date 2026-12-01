@@ -16,6 +16,7 @@ import { buildNumber, nextMilestone } from "@/lib/build";
 import { formatDayMonth, formatLongDate } from "@/lib/dates";
 import { getEngagement } from "@/lib/engagement";
 import { getBuild, getBuilds, getExplorations, getTopics, toBuildData, toExplorationCard, topicLabel } from "@/lib/loaders";
+import { todayIso } from "@/lib/today";
 import { breadcrumbJsonLd, creativeWorkJsonLd, pageMetadata } from "@/lib/seo";
 import styles from "./page.module.css";
 
@@ -82,7 +83,7 @@ export default async function BuildPage({ params, searchParams }: PageProps) {
     }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "Builds", path: "/builds" },
+      { name: "Builds", path: "/#builds" },
       { name: meta.title, path },
     ]),
   ];
@@ -185,7 +186,7 @@ export default async function BuildPage({ params, searchParams }: PageProps) {
           </h2>
           <CardGrid>
             {behind.map((e) => (
-              <ExplorationCard key={e.meta.slug} data={toExplorationCard(e, topics)} />
+              <ExplorationCard key={e.meta.slug} data={toExplorationCard(e, topics, todayIso())} />
             ))}
           </CardGrid>
         </section>

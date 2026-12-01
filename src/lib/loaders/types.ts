@@ -7,6 +7,8 @@ import type { ExperimentStep, Resource, Trail } from "@/lib/trail";
 export interface Topic {
   slug: string;
   label: string;
+  /** The card's trail-taste heading ("What I chased"). */
+  trailHeading: string;
 }
 
 /** Card art: the thumbnail if set, else motif + tone (from frontmatter, or
@@ -33,6 +35,8 @@ export interface ExplorationMeta extends CardArt {
   /** Old paths that redirect here; anchors allowed ("/deep-dives/x/ep-2#part-2"). */
   redirectFrom: string[];
   seoTitle: string | null;
+  /** Overrides the topic's trailHeading on the card. */
+  trailHeading: string | null;
   keywords: string[];
   /** From the story's word count. */
   minutes: number;
@@ -135,7 +139,7 @@ export interface ResourceEntry extends Resource {
   usages: { slug: string; title: string; steps: number[] }[];
 }
 
-export type ExperimentItem =
+export type ClipItem =
   | {
       source: "trail";
       key: string;

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { BuildBanner } from "@/components/build/BuildBanner";
 import { ExpectedHappened } from "@/components/build/ExpectedHappened";
 import { Timeline, buildTimeline } from "@/components/build/Timeline";
-import { ExperimentCard, ExperimentRow } from "@/components/explore/ExperimentCard";
+import { ClipCard, ClipRow } from "@/components/explore/ClipCard";
 import { CardGrid, ExplorationCard } from "@/components/explore/ExplorationCard";
 import { QuickQuestions } from "@/components/explore/QuickQuestions";
 import { SourceCard, SourceRow } from "@/components/explore/SourceCard";
@@ -62,7 +62,7 @@ const SECTIONS = [
   ["timeline", "Timeline"],
   ["expected", "ExpectedHappened"],
   ["quick", "QuickQuestions"],
-  ["experiments", "ExperimentCard"],
+  ["clips", "ClipCard"],
   ["sources", "SourceCard"],
   ["poll", "Poll"],
   ["edge", "EdgeOfMap"],
@@ -239,13 +239,13 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
             </div>
           </KitSection>
 
-          <KitSection id="experiments" title="ExperimentCard" note="Trail experiments and a build-log clip (the third). The last one has no video, so no chip.">
-            <SectionHeading level="display" label="On the bench" subtitle="Experiments from the trails and clips from the build logs." />
-            <ExperimentRow>
+          <KitSection id="clips" title="ClipCard" note="Trail experiments and a build-log clip (the third). The last one has no video, so no chip.">
+            <SectionHeading level="display" label="Clips" subtitle="Experiments from the trails and clips from the build logs." />
+            <ClipRow>
               {EXPERIMENTS.map((e) => (
-                <ExperimentCard key={e.key} data={e} />
+                <ClipCard key={e.key} data={e} />
               ))}
-            </ExperimentRow>
+            </ClipRow>
           </KitSection>
 
           <KitSection id="sources" title="SourceCard" note="Five in the data; the one used in a single trail doesn't render.">

@@ -28,6 +28,7 @@ async function load(slug: string): Promise<Exploration | null> {
       draft: data.draft === true,
       redirectFrom: strings(data.redirectFrom),
       seoTitle: opt(data, "seoTitle"),
+      trailHeading: opt(data, "trailHeading"),
       keywords: strings(data.keywords),
       minutes: readingMinutes(content),
       ...cardArt(slug, data),

@@ -9,8 +9,9 @@
    - Unknown exploration, build and resource ids → rewritten to a path
      with no route, which Next answers with a real 404.
    - Old URLs → 308: each exploration's `redirectFrom` (with its anchor),
-     then /deep-dives/** → /explore, /builder-log/** → /builds and
-     /insight-cards/** → /explore.
+     then /explore → /, /builds → /#builds, and /deep-dives/**,
+     /builder-log/** and /insight-cards/** → / (there are no list pages:
+     everything lives on the homepage).
 
    Built from src/content at build time, so it mirrors exactly what was
    deployed. Drafts count as missing.
@@ -109,10 +110,13 @@ function contentRoutes() {
       redirects.push({ source, destination: `/explore/${slug}${anchor ? `#${anchor}` : ""}`, permanent: true });
     }
   }
+  // Everything lives on the homepage: the old list pages go there too.
   redirects.push(
-    { source: "/deep-dives/:path*", destination: "/explore", permanent: true },
-    { source: "/builder-log/:path*", destination: "/builds", permanent: true },
-    { source: "/insight-cards/:path*", destination: "/explore", permanent: true }
+    { source: "/explore", destination: "/", permanent: true },
+    { source: "/builds", destination: "/#builds", permanent: true },
+    { source: "/deep-dives/:path*", destination: "/", permanent: true },
+    { source: "/builder-log/:path*", destination: "/", permanent: true },
+    { source: "/insight-cards/:path*", destination: "/", permanent: true }
   );
 
   return {

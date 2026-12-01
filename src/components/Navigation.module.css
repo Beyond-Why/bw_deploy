@@ -34,37 +34,12 @@
   padding-left: 15px;
 }
 
-.sections {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: 28px;
-}
-
-.section {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font: 500 14.5px var(--font-ui), "Inter", system-ui, sans-serif;
-  text-decoration: none;
-}
-
-.section:hover {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.section[aria-current="page"] {
-  color: var(--text-primary);
+.picker {
+  margin-left: 24px;
 }
 
 @media (max-width: 600px) {
-  .sections { margin-left: 8px; gap: 0; }
-  .section { padding: 0 8px; font-size: 14px; }
+  .picker { margin-left: 8px; }
 }
 
 .rightSection {

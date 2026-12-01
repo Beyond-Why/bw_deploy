@@ -113,7 +113,6 @@ export default async function ExplorationPage({ params, searchParams }: PageProp
     }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "Explore", path: "/explore" },
       { name: meta.title, path },
     ]),
   ];

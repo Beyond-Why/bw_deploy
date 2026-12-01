@@ -2,7 +2,7 @@
 // index.mdx frontmatter by the content loaders (step 3); the UI kit fills
 // them from src/app/dev/kit/sample.ts.
 
-import type { Resource, SourceType, Step, Trail } from "./trail";
+import type { Resource, SourceType, Trail } from "./trail";
 
 /** Background tone behind motif art (tokens --tone-*). */
 export type Tone = "peri" | "sand" | "sage" | "clay";
@@ -15,20 +15,36 @@ export type MotifName =
 
 export type TrailSummary = Trail["summary"];
 
-/** One line in the hover card's "How the trail starts". */
-export interface TrailPreviewStep {
-  kind: Step["kind"];
-  /** Set for source and dead-end steps, to pick the source-type icon. */
-  sourceType?: SourceType;
+/** One "turn" in the card's trail taste. */
+export interface TasteTurn {
+  n: number;
+  kind: "deadEnd" | "experiment" | "source";
   text: string;
+}
+
+/** The hovered card's taste of the trail. */
+export interface TrailTaste {
+  /** From the topic (topics.json trailHeading) or the exploration's frontmatter. */
+  heading: string;
+  /** Up to 3, in trail order. */
+  turns: TasteTurn[];
+  /** Steps not shown. */
+  more: number;
+  /** Open threads ("M questions still open"). */
+  open: number;
 }
 
 export interface ExplorationCardData {
   slug: string;
+  /** Permanent UUID, for the save button. */
+  id: string;
   title: string;
+  /** Topic label ("Physics"). */
   topic: string;
   minutes: number;
-  /** One line for the hover card and the "New this week" card. */
+  /** "3 days ago", from the published date and the request date. */
+  age: string;
+  /** A few lines for the hovered card and the "New this week" card. */
   teaser: string;
   tone: Tone;
   motif: MotifName;
@@ -36,15 +52,15 @@ export interface ExplorationCardData {
   thumbnail?: string | null;
   /** null when the exploration has no trail.json yet. */
   summary: TrailSummary | null;
-  /** The first steps after the question, for the hover card. */
-  trailStart: TrailPreviewStep[];
-  /** Steps after the question that trailStart doesn't show. */
-  moreSteps: number;
-  /** Open-thread texts ("Leads to"). */
-  leadsTo: string[];
+  /** null without a trail.json: the hovered card leaves the section out. */
+  taste: TrailTaste | null;
 }
 
-export interface ExperimentCardData {
+/** The homepage's Clips row stays hidden until there are this many items with a video. */
+export const CLIPS_MIN = 10;
+
+/** "Clips": an experiment step or a build-log clip. */
+export interface ClipCardData {
   /** Stable key: "<exploration slug>#step-<n>" or "<build slug>#log-<NN>". */
   key: string;
   /** /explore/<slug>?view=trail#step-<n>, or the build log. */
@@ -99,38 +115,23 @@ export function formatDuration(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** The first `count` steps after the question, for the hover card. */
-export function trailPreview(
-  trail: Pick<Trail, "steps" | "resources">,
-  count = 3,
-): { trailStart: TrailPreviewStep[]; moreSteps: number; leadsTo: string[] } {
+const TASTE_ORDER = { deadEnd: 0, experiment: 1, source: 2 } as const;
+
+/** Up to `count` turns for the card: dead ends first, then experiments, then
+ *  sources (never the question, an insight, "now" or an open thread), shown
+ *  in trail order. */
+export function trailTaste(trail: Pick<Trail, "steps" | "resources" | "summary">, heading: string, count = 3): TrailTaste {
   const byKey = new Map<string, Resource>(trail.resources.map((r) => [r.key, r]));
-  const afterQuestion = trail.steps.filter((s, i) => !(i === 0 && s.kind === "question"));
-
-  const trailStart = afterQuestion.slice(0, count).map((s): TrailPreviewStep => {
-    switch (s.kind) {
-      case "source": {
-        const r = byKey.get(s.resource);
-        return { kind: s.kind, sourceType: r?.type, text: `${typeLabel(r?.type)} · ${r?.title ?? s.resource}` };
-      }
-      case "deadEnd": {
-        const r = byKey.get(s.resource);
-        return { kind: s.kind, sourceType: r?.type, text: `Dead end · ${r?.title ?? s.resource}` };
-      }
-      case "experiment":
-        return { kind: s.kind, text: `Experiment · ${s.title}` };
-      case "insight":
-        return { kind: s.kind, text: `Insight · ${s.text}` };
-      default:
-        return { kind: s.kind, text: s.text };
-    }
+  const candidates = trail.steps.flatMap((s): TasteTurn[] => {
+    if (s.kind === "deadEnd" || s.kind === "source") return [{ n: s.n, kind: s.kind, text: byKey.get(s.resource)?.title ?? s.resource }];
+    if (s.kind === "experiment") return [{ n: s.n, kind: s.kind, text: s.title }];
+    return [];
   });
-
-  return {
-    trailStart,
-    moreSteps: Math.max(0, afterQuestion.length - trailStart.length),
-    leadsTo: trail.steps.flatMap((s) => (s.kind === "openThread" ? [s.text] : [])),
-  };
+  const turns = [...candidates]
+    .sort((a, b) => TASTE_ORDER[a.kind] - TASTE_ORDER[b.kind] || a.n - b.n)
+    .slice(0, count)
+    .sort((a, b) => a.n - b.n);
+  return { heading, turns, more: Math.max(0, trail.steps.length - turns.length), open: trail.summary.openThreads };
 }
 
 const TYPE_LABEL: Record<SourceType, string> = {

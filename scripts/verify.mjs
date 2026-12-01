@@ -5,34 +5,36 @@
 // mode "prod": served by `next start` after the build.
 // mode "dev":  served by `next dev` (for /dev/*, which is 404 in production).
 // redirect:    the expected Location (path + query + hash) of a 308.
+// hover:       a selector; at 1440 also saves <name>-hover.png with it hovered.
 
 const FIELD = "/explore/the-field-that-powers-the-world";
 const DD = "/deep-dives/the-field-that-powers-the-world";
 
 const ROUTES = [
+  // v2-home: production shows only what's published; dev adds the SAMPLE drafts.
   { path: "/", mode: "prod" },
+  { path: "/", mode: "dev", hover: "#feed article" },
+  { path: "/explore", mode: "prod", redirect: "/" },
+  { path: "/builds", mode: "prod", redirect: "/#builds" },
   // v2-pages
-  { path: "/explore", mode: "prod" },
   { path: FIELD, mode: "prod" },
   { path: `${FIELD}?view=trail`, mode: "prod" },
-  { path: "/builds", mode: "prod" },
-  { path: "/deep-dives", mode: "prod", redirect: "/explore" },
+  { path: "/deep-dives", mode: "prod", redirect: "/" },
   { path: DD, mode: "prod", redirect: FIELD },
   { path: `${DD}/episode_1`, mode: "prod", redirect: `${FIELD}#episode-1` },
   { path: `${DD}/episode_2`, mode: "prod", redirect: `${FIELD}#episode-2` },
   { path: `${DD}/episode_3`, mode: "prod", redirect: `${FIELD}#episode-3` },
   { path: `${DD}/episode_4`, mode: "prod", redirect: `${FIELD}#episode-4` },
-  { path: `${DD}/episode_9`, mode: "prod", redirect: "/explore" },
-  { path: "/builder-log", mode: "prod", redirect: "/builds" },
-  { path: "/builder-log/anything/episode_1", mode: "prod", redirect: "/builds" },
-  { path: "/insight-cards", mode: "prod", redirect: "/explore" },
-  { path: "/insight-cards/anything/card_1", mode: "prod", redirect: "/explore" },
+  { path: `${DD}/episode_9`, mode: "prod", redirect: "/" },
+  { path: "/builder-log", mode: "prod", redirect: "/" },
+  { path: "/builder-log/anything/episode_1", mode: "prod", redirect: "/" },
+  { path: "/insight-cards", mode: "prod", redirect: "/" },
+  { path: "/insight-cards/anything/card_1", mode: "prod", redirect: "/" },
   { path: "/explore/no-such-thing", mode: "prod", status: 404, screenshot: false },
   { path: "/builds/no-such-thing", mode: "prod", status: 404, screenshot: false },
   // Drafts (the samples) only exist in dev.
   { path: "/explore/sample-trail", mode: "dev" },
   { path: "/explore/sample-trail?view=trail", mode: "dev" },
-  { path: "/builds", mode: "dev" },
   { path: "/builds/esp32-drone", mode: "dev" },
   { path: "/resources/youtube-qJZ1Ez28C-A", mode: "dev" },
   // v2-ui-kit / v2-content-model
@@ -169,6 +171,16 @@ async function checkRoute(browser, base, route) {
     });
 
     await page.goto(url, { waitUntil: "networkidle", timeout: 60_000 });
+    // Scroll to the end and back, so rows that load on scroll (and lazy images) are in.
+    for (let i = 0; i < 60; i++) {
+      const done = await page.evaluate(() => {
+        window.scrollBy(0, window.innerHeight);
+        return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      });
+      await page.waitForTimeout(150);
+      if (done) break;
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(500);
     const a = await page.evaluate(audit);
     if (a.overflow) problems.push(`horizontal overflow (${a.overflow})`);
@@ -176,6 +188,15 @@ async function checkRoute(browser, base, route) {
     if (a.unnamed.length) problems.push(`no accessible name: ${a.unnamed.slice(0, 4).join(", ")}${a.unnamed.length > 4 ? ` +${a.unnamed.length - 4}` : ""}`);
     if (a.h1 !== 1) problems.push(`${a.h1} h1 elements (expected 1)`);
     await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode)}`, fullPage: true });
+    if (route.hover && width === 1440) {
+      // The hovered card: pointer over the first card, past the 350ms delay.
+      const card = page.locator(route.hover).first();
+      await card.scrollIntoViewIfNeeded();
+      await page.mouse.move(0, 0);
+      await card.hover();
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode).replace(/\.png$/, "-hover.png")}` });
+    }
     await page.close();
     results.push({ route: route.path + (route.mode === "dev" ? " (dev)" : ""), width, status: String(res.status), problems, ignored });
   }

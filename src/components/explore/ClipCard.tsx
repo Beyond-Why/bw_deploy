@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
-import { formatDuration, type ExperimentCardData } from "@/lib/explore";
+import { formatDuration, type ClipCardData } from "@/lib/explore";
 import { MotifArt } from "./MotifArt";
-import styles from "./ExperimentCard.module.css";
+import styles from "./ClipCard.module.css";
 import tones from "./tones.module.css";
 
-/** "On the bench": a portrait card for an experiment step or a build-log clip. */
-export function ExperimentCard({ data }: { data: ExperimentCardData }) {
+/** "Clips": a portrait card for an experiment step or a build-log clip. */
+export function ClipCard({ data }: { data: ClipCardData }) {
   return (
     <Link href={data.href} className={`${styles.card} ${tones[data.tone]}`}>
       {data.poster ? (
@@ -31,6 +31,6 @@ export function ExperimentCard({ data }: { data: ExperimentCardData }) {
 }
 
 /** The row the cards sit in: 5 across on desktop, 3 under 1000px, a side-scrolling row on phones. */
-export function ExperimentRow({ children }: { children: React.ReactNode }) {
+export function ClipRow({ children }: { children: React.ReactNode }) {
   return <div className={styles.row}>{children}</div>;
 }
