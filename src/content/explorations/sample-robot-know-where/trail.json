@@ -52,10 +52,11 @@
       "kind": "experiment",
       "title": "My rover meets a chair leg",
       "media": [
-        "-"
+        "clip.mp4"
       ],
       "tried": "dead reckoning around the room",
-      "saw": "drift of a hand's width per lap"
+      "saw": "drift of a hand's width per lap",
+      "duration": 57
     },
     {
       "n": 5,

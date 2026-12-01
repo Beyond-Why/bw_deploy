@@ -103,18 +103,17 @@ One line under a card title: `[source] 9  [dead end] 1  [experiment] 1  [open] 3
 Serif h2 (34px desktop / 26px phone), a muted one-line subtitle under it, an
 optional "See all" link on the right. Every home section uses it.
 
-### NowStrip (the "right now" tiles)
-A row of up to 5 tiles under the hero (a grid on desktop, a side-scrolling
-row on phones with the last tile peeking). Each tile: small icon + label at
-the top, a serif line and a muted line at the bottom.
-- Build: the latest log ("Build 01 · Latest log" / title / "2 days ago").
-- Next milestone: "First hover" / "in 13 days".
-- New trail: the newest exploration.
-- Your vote: "Pick what I explore next" / "N open questions" → #edge.
-- Video: optional, from `src/content/curation/homepage.mdx`.
-
-A tile hides itself when its item is older than 14 days (the countdown
-doesn't). If fewer than 3 tiles remain, the strip hides.
+### NowStrip (the right-now strip)
+No boxes, no icons. One band with a 1px `--border-subtle` line above and
+below, equal columns split by 1px vertical rules (the first column has no
+left rule or padding). Each column is one link: a 10.5px uppercase label
+(Inter 600, letter-spacing .12em, `--text-muted`; only the build label uses
+`--status-complete`), one serif line (DM Serif Display 19px, underlines on
+hover) and a 13px muted line. Columns: "Build 01 · latest log", "Next
+milestone" (countdown), "New exploration", "Still open" ("N questions nobody
+has explored yet" / "From M explorations", linking to the newest open
+thread). Phones: a sideways-scrolling row, columns about 70% wide with the
+next one peeking in. Fewer than 3 columns: the strip hides.
 
 ### TopicPills
 A row of hairline pills: **All** first (selected: 1.5px `--text-primary`
@@ -215,32 +214,43 @@ Below 768px only: a floating capsule 22px above the bottom edge, on
 (20px icons, 11.5px labels). The current tab sits on a darker inner pill.
 The top nav keeps only the logo, search and the topic picker on phones.
 
-## The home feed (decided 1 Dec: one YouTube-style feed)
+## The homepage (decided 1 Dec)
 
-After the hero there is one feed, made of three kinds of item:
-1. Rows of exploration cards (3 per row on desktop), with no headings
-   between rows.
-2. Build banners, slotted between rows: the newest published build first,
-   right after the first row, then one after each following row. The newest
-   has `id="builds"` (`/builds` redirects to `/#builds`).
-3. The Clips carousel, with one heading, "Clips", after the second row; it
-   stays hidden until there are 10 or more items with a video.
+Top to bottom:
+1. The hero (unchanged).
+2. 24px below it, one block: the right-now strip, then (24px gap) "Most
+   popular" (subtitle "The explorations people read the most") as ONE row
+   of 3 cards, ranked by likes plus readers with progress. Without
+   engagement data (database down, or fewer than 3 with any) it uses the
+   curated fallback, else the newest explorations. It hides only when fewer
+   than 3 explorations are available.
+3. 40px below the block, one feed (items 40px apart, 28px on phones): rows
+   of exploration cards (3 per row on desktop), no headings between rows,
+   with special items slotted between them:
+   - the newest build banner, right after the first row (`id="builds"`);
+     older builds later;
+   - "Quick questions" + "New this week" side by side;
+   - the Clips carousel under its "Clips" heading (10 or more clips in
+     production; 1 in dev and on previews so it can be reviewed);
+   - "Robots, and the ideas behind them" (subtitle "From sensors to
+     swarms"): one row of 3, hand-picked in `curation/homepage.mdx`
+     (`robots:`), hidden if fewer than 3 are published.
 
-Nothing repeats (the hero's exploration isn't in the feed); leftover cards
-join the last row. More rows load as you scroll (IntersectionObserver)
-until everything has appeared; "More rows load as you scroll. Nothing
-repeats." shows only while more are waiting. No topic filter on the
-homepage for now.
-
-Spacing: hero to the first row 32px; between feed items 40px (28px on
-phones); between card rows inside a grid 32px.
+Placement: after the first build banner, each other special item goes after
+a random gap of 2 or 3 card rows; never two special items in a row, never
+as the last item (a special that doesn't fit is left out). The randomness
+is seeded by the date in Asia/Kolkata, so the order is stable for a day and
+the same on server and client. Nothing repeats anywhere on the page: the
+hero, the robots row, "New this week" and Most Popular each take their
+explorations before the rows are made, and leftovers join the last row.
+Rows appear as you scroll until everything has shown.
 
 ## Not now (designed, built later)
 
 Built, then taken off the homepage (1 Dec); the components and loaders stay
 in the codebase so they can come back: the sticky TopicPills bar (and
-`?topic=`), NowStrip, Most Popular, Quick Questions, "New this week",
-"Sources worth your time", EdgeOfMap, and the rotating row headings.
+`?topic=`), "Sources worth your time", EdgeOfMap, and the rotating row
+headings.
 
 
 - The build prediction poll ("Will it hover by 20 December?").

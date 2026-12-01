@@ -37,10 +37,11 @@
       "kind": "experiment",
       "title": "Breaking my own drone's tuning on purpose",
       "media": [
-        "-"
+        "clip.mp4"
       ],
       "tried": "zero one term at a time",
-      "saw": "each failure looks different"
+      "saw": "each failure looks different",
+      "duration": 52
     },
     {
       "n": 3,

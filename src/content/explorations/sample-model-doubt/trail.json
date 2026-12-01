@@ -51,10 +51,11 @@
       "kind": "experiment",
       "title": "Temperature scaling on my digit model",
       "media": [
-        "-"
+        "clip.mp4"
       ],
       "tried": "one number after training",
-      "saw": "the 98% became 81%"
+      "saw": "the 98% became 81%",
+      "duration": 41
     },
     {
       "n": 5,

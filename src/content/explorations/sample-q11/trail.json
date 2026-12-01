@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "explorationId": "24d09462-d2e5-4f36-9f0c-b8c22ed8e858",
+  "slug": "sample-q11",
+  "question": "Can a network explain its guess?",
+  "started": "2026-10-20",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 3,
+    "deadEnds": 1,
+    "experiments": 0,
+    "openThreads": 1,
+    "text": "3 sources · 1 dead end · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "note:a-first-explanation",
+      "type": "article",
+      "title": "A first explanation",
+      "url": null
+    },
+    {
+      "key": "note:the-answer-everyone-repeats",
+      "type": "video",
+      "title": "The answer everyone repeats",
+      "url": null
+    },
+    {
+      "key": "url:feynmanlectures.caltech.edu/II_19.html",
+      "type": "book",
+      "title": "The Feynman Lectures on Physics, vol. 2",
+      "url": "https://www.feynmanlectures.caltech.edu/II_19.html"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "Can a network explain its guess?"
+    },
+    {
+      "n": 2,
+      "kind": "source",
+      "resource": "note:a-first-explanation",
+      "took": "the short answer",
+      "led": "wanted the long one"
+    },
+    {
+      "n": 3,
+      "kind": "deadEnd",
+      "resource": "note:the-answer-everyone-repeats",
+      "why": "it skips the hard part",
+      "led": "went to the source"
+    },
+    {
+      "n": 4,
+      "kind": "source",
+      "resource": "url:feynmanlectures.caltech.edu/II_19.html",
+      "locator": "ch.19",
+      "took": "the real mechanism",
+      "led": "test it"
+    },
+    {
+      "n": 5,
+      "kind": "now",
+      "text": "SAMPLE: what I think now"
+    },
+    {
+      "n": 6,
+      "kind": "openThread",
+      "text": "SAMPLE: a question this opened",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "led me to"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "so I think"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

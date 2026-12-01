@@ -52,10 +52,11 @@
       "kind": "experiment",
       "title": "Iron filings on a sheet of glass",
       "media": [
-        "-"
+        "clip.mp4"
       ],
       "tried": "two magnets, then three",
-      "saw": "the lines never cross"
+      "saw": "the lines never cross",
+      "duration": 63
     },
     {
       "n": 5,

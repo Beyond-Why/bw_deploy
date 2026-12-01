@@ -39,10 +39,11 @@
       "kind": "experiment",
       "title": "A two-transistor latch",
       "media": [
-        "-"
+        "clip.mp4"
       ],
       "tried": "tap set, tap reset",
-      "saw": "it stays where you left it"
+      "saw": "it stays where you left it",
+      "duration": 48
     },
     {
       "n": 4,

@@ -193,15 +193,13 @@ export const BUILD: BuildData = {
 export const NOW_TILES: NowTile[] = [
   { kind: "build", build: 1, title: "First signs of life", href: "/builds/esp32-drone#log-02", date: "2026-12-07" },
   { kind: "milestone", title: "First hover", href: "/builds/esp32-drone", target: "2026-12-20" },
-  { kind: "trail", title: "How does a drone stay level?", href: "/explore/drone-level", date: "2026-12-06" },
-  { kind: "open", openQuestions: 4 },
-  { kind: "video", title: "The drone's first log, on film", href: "/builds/esp32-drone#log-02", date: "2026-12-13" },
+  { kind: "exploration", title: "How does a drone stay level?", href: "/explore/drone-level", date: "2026-12-06" },
+  { kind: "open", questions: 4, explorations: 3, href: "/explore/drone-level?view=trail#step-7" },
 ];
 
-/** Same tiles but most are stale: the strip hides itself. */
+/** Only two columns: the strip hides itself. */
 export const NOW_TILES_STALE: NowTile[] = [
-  { kind: "build", build: 1, title: "The board is ordered", href: "/builds/esp32-drone", date: "2026-10-01" },
-  { kind: "trail", title: "An old trail", href: "/explore/x", date: "2026-10-02" },
+  { kind: "exploration", title: "An old trail", href: "/explore/x", date: "2026-10-02" },
   { kind: "milestone", title: "First hover", href: "/builds/esp32-drone", target: "2026-12-20" },
 ];
 

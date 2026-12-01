@@ -52,10 +52,11 @@
       "kind": "experiment",
       "title": "A top on a phone's IMU",
       "media": [
-        "-"
+        "clip.mp4"
       ],
       "tried": "log the wobble",
-      "saw": "precession speeds up as it slows"
+      "saw": "precession speeds up as it slows",
+      "duration": 29
     },
     {
       "n": 5,

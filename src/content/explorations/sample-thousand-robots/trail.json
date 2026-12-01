@@ -51,10 +51,11 @@
       "kind": "experiment",
       "title": "Fifty agents in a sandbox",
       "media": [
-        "-"
+        "clip.mp4"
       ],
       "tried": "change one rule at a time",
-      "saw": "alignment matters most"
+      "saw": "alignment matters most",
+      "duration": 45
     },
     {
       "n": 5,

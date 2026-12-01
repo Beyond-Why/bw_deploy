@@ -53,10 +53,11 @@
       "kind": "experiment",
       "title": "A cardboard arm and three servos",
       "media": [
-        "-"
+        "clip.mp4"
       ],
       "tried": "reach the same point two ways",
-      "saw": "the elbow flips"
+      "saw": "the elbow flips",
+      "duration": 34
     },
     {
       "n": 5,

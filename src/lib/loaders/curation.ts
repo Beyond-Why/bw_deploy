@@ -7,6 +7,8 @@ export interface Curation {
   hero: string | null;
   /** Most Popular's fallback list of exploration slugs. */
   mostPopular: string[];
+  /** The hand-picked "Robots, and the ideas behind them" row. */
+  robots: string[];
 }
 
 /** src/content/curation/homepage.mdx */
@@ -16,5 +18,6 @@ export const getCuration = cache(async (): Promise<Curation> => {
   return {
     hero: typeof data.hero === "string" ? data.hero : null,
     mostPopular: strings(data.mostPopular),
+    robots: strings(data.robots),
   };
 });

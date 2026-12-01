@@ -150,7 +150,8 @@ content may not link to a draft.
   (the card's trail-taste heading, e.g. physics "What I chased"). An
   exploration's optional `trailHeading` overrides it.
 - `src/content/curation/homepage.mdx`: `hero` (a published exploration
-  slug) and `mostPopular` (Most Popular's fallback list of slugs).
+  slug), `mostPopular` (Most Popular's fallback list of slugs; empty means
+  "the newest") and `robots` (the slugs of the robots row). Validated.
 
 ### Story MDX (an exploration's `index.mdx`)
 
@@ -202,27 +203,37 @@ it (dev only).
 - Dates: "today", "3 days ago", "New this week" and the countdown use
   Asia/Kolkata (`src/lib/today.ts`).
 
-## Homepage (decided 1 Dec: one feed)
+## Homepage (decided 1 Dec)
 
 1. Hero, unchanged in look, pointed at the exploration in
    `curation/homepage.mdx` (`the-field-that-powers-the-world`).
-2. One YouTube-style feed (`id="feed"`), 32px below the hero, items 40px
-   apart (28px on phones):
-   - rows of exploration cards, 3 per row on desktop, no headings;
-   - build banners slotted between rows, newest published first, the first
-     right after the first row (the newest has `id="builds"`);
-   - the Clips carousel (one heading, "Clips") after the second row, hidden
-     below 10 items with a video (`CLIPS_MIN`).
-   Nothing repeats (the hero's exploration isn't in the feed); leftover
-   cards join the last row; rows appear as you scroll until everything has.
-3. BuildBanner: no forced height, padding 64px / 40px (phone), 64px fades.
+2. 24px under it, one block: the right-now strip (latest build log, next
+   milestone, newest exploration, open threads; hides under 3 columns), then
+   24px below, "Most popular": ONE row of 3 cards by likes plus readers with
+   progress; without engagement data, the curated `mostPopular` list, else
+   the newest. Hides only when fewer than 3 explorations are available.
+3. 40px under the block, one feed (`id="feed"`, items 40px apart, 28px on
+   phones): rows of 3 cards with no headings, and special items slotted
+   between rows: the newest build right after the first row (`id="builds"`;
+   older builds later), "Quick questions" + "New this week", the Clips
+   carousel ("Clips"; 10 clips in production, 1 in dev and on previews),
+   and "Robots, and the ideas behind them" (one row of 3 from the curated
+   `robots:` list; hidden under 3 published).
+   Placement: each special after a random gap of 2 or 3 rows, never two in
+   a row, never last (one that doesn't fit is left out), seeded by the date
+   in Asia/Kolkata (`src/lib/seededRandom.ts`), so the order is stable for a
+   day and matches on server and client. In dev and on previews the server
+   logs the day's order ("Homepage feed (date): ...").
+4. Nothing repeats anywhere: the hero, the robots row, "New this week" and
+   Most Popular take their explorations first; leftover cards join the last
+   row. Rows appear as you scroll until everything has shown.
+5. BuildBanner: no forced height, padding 64px / 40px (phone), 64px fades.
    Its timeline runs newest first, left to right (top to bottom on the build
    page). Only its logs and "Follow the build" are links.
 
-Off the homepage for now (components and loaders kept, unused; see "Not
-now" in the spec): TopicPills and `?topic=`, NowStrip, Most Popular, Quick
-Questions, "New this week", "Sources worth your time", EdgeOfMap, rotating
-row headings. Dark theme only; no kit wording.
+Off the homepage for now (components and loaders kept, unused): TopicPills
+and `?topic=`, "Sources worth your time", EdgeOfMap, rotating row headings.
+Dark theme only; no kit wording.
 
 ## Known state (from the 7 Nov audit)
 
@@ -246,7 +257,7 @@ row headings. Dark theme only; no kit wording.
 - Most Popular: ranked by likes plus readers with reading progress; if the
   database is unreachable or fewer than 4 explorations have any engagement,
   fall back to the hand-picked list in `src/content/curation/homepage.mdx`.
-  (Off the homepage for now; see "Homepage".)
+  (Now one row of 3; see "Homepage".)
 - The Deep Dive "The Field That Powers the World" (4 episodes) becomes ONE
   exploration. It keeps the slug `the-field-that-powers-the-world`, so it
   lives at `/explore/the-field-that-powers-the-world`. The series page and

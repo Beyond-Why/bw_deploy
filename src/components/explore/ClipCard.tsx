@@ -30,7 +30,7 @@ export function ClipCard({ data }: { data: ClipCardData }) {
   );
 }
 
-/** The row the cards sit in: 5 across on desktop, 3 under 1000px, a side-scrolling row on phones. */
+/** The Clips carousel: 5 visible on desktop, 3 under 1000px, ~2 on phones; the rest scroll sideways. */
 export function ClipRow({ children }: { children: React.ReactNode }) {
   return <div className={styles.row}>{children}</div>;
 }

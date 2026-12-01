@@ -170,7 +170,7 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
             <SectionHeading label="Existing 'section' level" meta="4" />
           </KitSection>
 
-          <KitSection id="now" title="NowStrip" note={`Request date ${TODAY}. The countdown tile uses the reader's own date. Below it, a stale set: fewer than 3 tiles survive, so nothing renders.`}>
+          <KitSection id="now" title="NowStrip" note={`Request date ${TODAY}. One band, no boxes or icons. Below it, a set of two columns: fewer than 3, so nothing renders.`}>
             <NowStrip tiles={NOW_TILES} today={TODAY} />
             <div className={styles.empty}>
               <NowStrip tiles={NOW_TILES_STALE} today={TODAY} />
