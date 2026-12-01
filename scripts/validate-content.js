@@ -255,12 +255,16 @@ function validateContent() {
       if (!from.startsWith("/")) errors.push(`"redirectFrom" paths must start with "/" (got "${from}") in ${rel(indexPath)}`);
     }
 
+    if (/<Step\s+n=[^>]*\/>/.test(parsed.content)) {
+      errors.push(`${rel(indexPath)}: a trail step is <TrailStep n={…} />; <Step n="1">…</Step> is the numbered instruction`);
+    }
+
     const entry = { draft: data.draft === true, steps: null };
     explorations.set(slug, entry);
 
     const trailPath = path.join(dir, "trail.json");
     if (!fs.existsSync(trailPath)) {
-      if (/<(DeadEnd|Experiment|Insight)\s+n=|<Step\s+n=[^>]*\/>/.test(parsed.content)) {
+      if (/<(TrailStep|DeadEnd|Experiment|Insight)\s+n=/.test(parsed.content)) {
         errors.push(`${rel(indexPath)} uses trail step tags but has no trail.json`);
       }
       if (fs.existsSync(path.join(dir, "log.md"))) {
@@ -281,19 +285,19 @@ function validateContent() {
     checkStoryTags(parsed.content, trail, rel(indexPath));
   }
 
-  /** <Step n={4} />, <DeadEnd n />, <Experiment n />, <Insight n /> in the
+  /** <TrailStep n={4} />, <DeadEnd n />, <Experiment n />, <Insight n /> in the
    *  story must point at a step of a matching kind. */
   function checkStoryTags(body, trail, file) {
     const kinds = { DeadEnd: ["deadEnd"], Experiment: ["experiment"], Insight: ["insight", "now"] };
     const steps = new Map((Array.isArray(trail.steps) ? trail.steps : []).map((s) => [s && s.n, s]));
     // A card inside a paragraph renders a <div> in a <p> (a hydration error).
     body.split("\n").forEach((line, i, lines) => {
-      const tag = /<(Step|DeadEnd|Experiment|Insight)\s+n=\{?"?\d+"?\}?\s*\/>/.exec(line);
+      const tag = /<(TrailStep|DeadEnd|Experiment|Insight)\s+n=\{?"?\d+"?\}?\s*\/>/.exec(line);
       if (!tag) return;
       const alone = line.trim() === tag[0] && !(lines[i - 1] || "").trim() && !(lines[i + 1] || "").trim();
       if (!alone) errors.push(`${file}: ${tag[0]} must be on its own line with a blank line above and below`);
     });
-    for (const m of body.matchAll(/<(Step|DeadEnd|Experiment|Insight)\s+n=\{?"?(\d+)"?\}?\s*\/>/g)) {
+    for (const m of body.matchAll(/<(TrailStep|DeadEnd|Experiment|Insight)\s+n=\{?"?(\d+)"?\}?\s*\/>/g)) {
       const step = steps.get(Number(m[2]));
       if (!step) errors.push(`${file}: <${m[1]} n={${m[2]}} /> points at a step that doesn't exist`);
       else if (kinds[m[1]] && !kinds[m[1]].includes(step.kind)) {

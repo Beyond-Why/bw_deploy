@@ -47,7 +47,7 @@ export interface ExplorationCardData {
 export interface ExperimentCardData {
   /** Stable key: "<exploration slug>#step-<n>" or "<build slug>#log-<NN>". */
   key: string;
-  /** /explore/<slug>#step-<n>, or the build log. */
+  /** /explore/<slug>?view=trail#step-<n>, or the build log. */
   href: string;
   title: string;
   /** "Step 5 · <exploration title>" or "Log 02 · <build title>". */
@@ -86,6 +86,11 @@ export interface OpenThreadData {
   openedBy: { slug: string; title: string };
   /** Stable key for votes: "<exploration slug>#step-<n>". */
   key: string;
+}
+
+/** Every link to a trail step goes to the trail view, which always has every step. */
+export function trailStepHref(slug: string, n: number): string {
+  return `/explore/${slug}?view=trail#step-${n}`;
 }
 
 /** 48 → "0:48", 75 → "1:15". */

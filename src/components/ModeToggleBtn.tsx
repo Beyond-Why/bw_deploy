@@ -64,7 +64,7 @@ export function ModeToggleBtn() {
         aria-pressed={isExplore}
         onClick={() => handleSelect("explore")}
       >
-        Explore
+        Full
       </button>
       <button
         type="button"

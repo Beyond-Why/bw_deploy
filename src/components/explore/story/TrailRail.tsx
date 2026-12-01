@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { STEP_ICON } from "@/components/icons/iconPaths";
+import { trailStepHref } from "@/lib/explore";
 import type { Step } from "@/lib/trail";
 import styles from "./TrailRail.module.css";
 
@@ -13,8 +14,8 @@ export interface RailStep {
 }
 
 /** The trail's steps down the left of the story (wide screens). The step
- *  whose card was last scrolled past is highlighted. Steps the story
- *  doesn't show link to the trail view instead. */
+ *  whose card was last scrolled past is highlighted; each links to the
+ *  trail view. Steps the story doesn't show are dimmed. */
 export function TrailRail({ steps, inStory, slug }: { steps: RailStep[]; inStory: number[]; slug: string }) {
   const [current, setCurrent] = useState<number | null>(null);
 
@@ -49,7 +50,7 @@ export function TrailRail({ steps, inStory, slug }: { steps: RailStep[]; inStory
         {steps.map((s) => (
           <li key={s.n}>
             <a
-              href={shown.has(s.n) ? `#step-${s.n}` : `/explore/${slug}?view=trail#step-${s.n}`}
+              href={trailStepHref(slug, s.n)}
               className={`${styles.item} ${current === s.n ? styles.on : ""} ${shown.has(s.n) ? "" : styles.off}`}
               aria-current={current === s.n ? "step" : undefined}
             >

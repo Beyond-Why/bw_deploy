@@ -2,7 +2,7 @@
 
 import type { BuildData, BuildLog } from "@/lib/build";
 import type { SeriesStatus } from "@/components/library/StatusPill";
-import { trailPreview, typeLabel, type ExperimentCardData, type ExplorationCardData, type OpenThreadData, type QuickQuestionData, type SourceCardData } from "@/lib/explore";
+import { trailPreview, trailStepHref, typeLabel, type ExperimentCardData, type ExplorationCardData, type OpenThreadData, type QuickQuestionData, type SourceCardData } from "@/lib/explore";
 import type { Trail } from "@/lib/trail";
 import { topicLabel } from "./topics";
 import type { BuildEntry, BuildLogMeta, BuildStatus, ExperimentItem, ExplorationEntry, OpenThreadItem, QuickQuestion, ResourceEntry, Topic } from "./types";
@@ -11,7 +11,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export const hrefs = {
   exploration: (slug: string) => `/explore/${slug}`,
-  step: (slug: string, n: number) => `/explore/${slug}#step-${n}`,
+  step: trailStepHref,
   build: (slug: string) => `/builds/${slug}`,
   log: (build: string, n: number) => `/builds/${build}#log-${pad(n)}`,
 };

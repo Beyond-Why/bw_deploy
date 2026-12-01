@@ -18,7 +18,7 @@ export const mdxOptions: MDXRemoteProps["options"] = {
 
 /**
  * Exploration stories: same plugins, but JS expressions in attributes are
- * allowed so <Step n={4} /> and <Episode n={1}> receive their numbers
+ * allowed so <TrailStep n={4} /> and <Episode n={1}> receive their numbers
  * (next-mdx-remote strips them by default). blockDangerousJS stays on, and
  * the source is the repo's own MDX, never user input.
  */

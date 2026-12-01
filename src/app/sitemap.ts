@@ -28,8 +28,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const { meta, logs } of builds) {
     entries.push({ url: absoluteUrl(`/builds/${meta.slug}`), lastModified: day(logs[0]?.date ?? meta.started) });
   }
+  // Resource pages come from published trails; none exist yet, so none are listed.
+  const published = new Set(explorations.filter((e) => !e.meta.draft && e.trail).map((e) => e.meta.slug));
   for (const r of resources) {
-    entries.push({ url: absoluteUrl(`/resources/${r.id}`) });
+    if (r.usages.some((u) => published.has(u.slug))) entries.push({ url: absoluteUrl(`/resources/${r.id}`) });
   }
   return entries;
 }

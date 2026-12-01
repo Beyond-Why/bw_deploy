@@ -3,6 +3,7 @@ import { Icon, type IconName } from "@/components/icons/Icon";
 import { SOURCE_ICON, STEP_ICON } from "@/components/icons/iconPaths";
 import { formatDuration, typeLabel } from "@/lib/explore";
 import { resourceId } from "@/lib/loaders/resourceId";
+import { trailStepHref } from "@/lib/explore";
 import type { LinkLabel, Resource, Step, Trail } from "@/lib/trail";
 import styles from "./StepCard.module.css";
 
@@ -21,13 +22,13 @@ function icon(step: Step, resource?: Resource): IconName {
   return STEP_ICON[step.kind];
 }
 
-function Refs({ ns, label }: { ns?: number[]; label: string }) {
+function Refs({ ns, label, slug }: { ns?: number[]; label: string; slug: string }) {
   if (!ns?.length) return null;
   return (
     <span className={styles.note}>
       <b>{label}</b>
       {ns.map((n) => (
-        <a key={n} href={`#step-${n}`} className={styles.ref} aria-label={`Step ${n}`}>
+        <a key={n} href={trailStepHref(slug, n)} className={styles.ref} aria-label={`Step ${n}`}>
           {n}
         </a>
       ))}
@@ -38,6 +39,8 @@ function Refs({ ns, label }: { ns?: number[]; label: string }) {
 export interface StepCardProps {
   step: Step;
   trail: Pick<Trail, "resources" | "links">;
+  /** The exploration the step belongs to, for links to its trail view. */
+  slug: string;
   /** inline: in the story column. margin: beside it on wide screens (sources).
    *  list: the ?view=trail step list, which also shows incoming links. */
   variant?: "inline" | "margin" | "list";
@@ -48,7 +51,7 @@ export interface StepCardProps {
 }
 
 /** One trail step as a small card (docs/design/v2/reference/home-phone.html, .sc). */
-export function StepCard({ step, trail, variant = "inline", explorationTitles = {}, anchor = true }: StepCardProps) {
+export function StepCard({ step, trail, slug, variant = "inline", explorationTitles = {}, anchor = true }: StepCardProps) {
   const resource =
     step.kind === "source" || step.kind === "deadEnd" ? trail.resources.find((r) => r.key === step.resource) : undefined;
 
@@ -148,7 +151,7 @@ export function StepCard({ step, trail, variant = "inline", explorationTitles = 
           ) : null}
         </>
       )}
-      {(step.kind === "insight" || step.kind === "now") && <Refs ns={step.from} label="From" />}
+      {(step.kind === "insight" || step.kind === "now") && <Refs ns={step.from} label="From" slug={slug} />}
       {step.kind === "openThread" && (
         <span className={styles.note}>
           {step.next ? `Became: ${explorationTitles[step.next] ?? step.next}` : "Not explored yet"}
@@ -159,7 +162,7 @@ export function StepCard({ step, trail, variant = "inline", explorationTitles = 
           <b>Linked from</b>
           {incoming.map((l: { from: number; label: LinkLabel }) => (
             <span key={l.from} className={styles.inLink}>
-              <a href={`#step-${l.from}`} className={styles.ref} aria-label={`Step ${l.from}`}>
+              <a href={trailStepHref(slug, l.from)} className={styles.ref} aria-label={`Step ${l.from}`}>
                 {l.from}
               </a>
               {l.label}

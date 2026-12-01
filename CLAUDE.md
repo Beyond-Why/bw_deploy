@@ -146,12 +146,15 @@ missing in production. Published content may not link to a draft.
 
 ### Story MDX (an exploration's `index.mdx`)
 
-- `<Step n={4} />`, `<DeadEnd n={4} />`, `<Experiment n={4} />`,
+- `<TrailStep n={4} />`, `<DeadEnd n={4} />`, `<Experiment n={4} />`,
   `<Insight n={4} />` render that step from trail.json (sources go in the
   right margin on wide screens). Each on its own line, blank lines around
   it; validation checks the step exists and is the right kind.
-- `<Step n="1">text</Step>` (with children) is still the old numbered
-  instruction.
+- `<Step n="1">text</Step>` is the old numbered instruction (a self-closing
+  `<Step n={4} />` fails validation).
+- Every link to a trail step goes to `/explore/<slug>?view=trail#step-N`
+  (the trail view always has every step).
+- The reader's mode toggle is Focus / Full (Full adds the sidebar).
 - `<Episode n={1}>Title</Episode>`: an h2 with `id="episode-1"` (the Deep
   Dive's old episode URLs redirect to these anchors).
 - Story MDX is compiled with `blockJS: false` (`storyMdxOptions`) so

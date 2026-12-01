@@ -108,7 +108,7 @@ export const QUICK: QuickQuestionData[] = [
     hook: "Switch it off and on again and it still knows. Two transistors, wired into each other, and something like memory appears.",
     links: [
       { type: "exploration", title: "Can a circuit remember?", href: "/explore/circuit-remember" },
-      { type: "step", title: "Step 3 · A two-transistor latch", href: "/explore/circuit-remember#step-3" },
+      { type: "step", title: "Step 3 · A two-transistor latch", href: "/explore/circuit-remember?view=trail#step-3" },
     ],
   },
   {
@@ -128,7 +128,7 @@ export const QUICK: QuickQuestionData[] = [
 
 const exp = (slug: string, step: number, explorationTitle: string, rest: Omit<ExperimentCardData, "key" | "href" | "from">): ExperimentCardData => ({
   key: `${slug}#step-${step}`,
-  href: `/explore/${slug}#step-${step}`,
+  href: `/explore/${slug}?view=trail#step-${step}`,
   from: `Step ${step} · ${explorationTitle}`,
   ...rest,
 });

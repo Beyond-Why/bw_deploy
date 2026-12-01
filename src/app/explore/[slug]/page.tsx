@@ -147,9 +147,9 @@ export default async function ExplorationPage({ params, searchParams }: PageProp
         showToc={view === "story" && !trail}
       >
         {view === "trail" && trail ? (
-          <TrailList trail={trail} explorationTitles={titles} />
+          <TrailList slug={slug} trail={trail} explorationTitles={titles} />
         ) : (
-          <MDXRemote source={source} components={storyMdxComponents(trail, titles)} options={storyMdxOptions} />
+          <MDXRemote source={source} components={storyMdxComponents(slug, trail, titles)} options={storyMdxOptions} />
         )}
       </StoryReader>
     </>
