@@ -1,0 +1,35 @@
+.list {
+  position: relative;
+  margin: 2rem 0;
+  padding: 0 0 0 22px;
+  list-style: none;
+}
+
+/* One line joining the steps. */
+.list::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 12px;
+  bottom: 12px;
+  border-left: 1.5px solid var(--border-medium);
+}
+
+.item {
+  position: relative;
+}
+
+.item::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 22px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+.item > * {
+  margin: 0 0 14px;
+}

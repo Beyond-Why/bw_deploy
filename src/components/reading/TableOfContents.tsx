@@ -304,6 +304,7 @@ export function TableOfContents() {
         ref={buttonRef}
         type="button"
         className={styles.rail}
+        aria-label="Contents"
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={handleToggleClick}

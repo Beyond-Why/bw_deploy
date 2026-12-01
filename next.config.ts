@@ -35,11 +35,7 @@ function buildConfig(phase: string): NextConfig {
         beforeFiles: routes
           ? [...routes.notFoundRewrites, { source: "/dev/:path*", destination: NOT_FOUND_PATH }]
           : [],
-        afterFiles: [
-          { source: "/deep-dives", destination: "/" },
-          { source: "/insight-cards", destination: "/" },
-          { source: "/builder-log", destination: "/" },
-        ],
+        afterFiles: [],
         fallback: [],
       };
     },

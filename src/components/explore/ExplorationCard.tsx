@@ -44,7 +44,7 @@ interface ExplorationCardProps {
    *  "New this week" card with its teaser, no hover card. */
   variant?: "grid" | "feature";
   /** Heading level for the title; cards sit under an h2 by default. */
-  headingLevel?: "h3" | "h4";
+  headingLevel?: "h2" | "h3" | "h4";
 }
 
 /** Content card: no box, a 16:9 thumbnail, topic, serif title and trail counts.

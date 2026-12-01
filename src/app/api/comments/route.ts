@@ -8,6 +8,10 @@ import {
   type CommentSort,
 } from "@/lib/comments";
 
+/** episode/series: Deep Dives. exploration/build: v2, keyed by the content's
+ *  UUID, with series_id (NOT NULL, no migration in December) set to its slug. */
+const COMMENT_CONTENT_TYPES = ["episode", "series", "exploration", "build"];
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const contentId = searchParams.get("contentId");
@@ -52,7 +56,7 @@ export async function POST(request: Request) {
   if (
     typeof contentId !== "string" ||
     !contentId ||
-    (contentType !== "episode" && contentType !== "series") ||
+    !COMMENT_CONTENT_TYPES.includes(contentType) ||
     typeof seriesId !== "string" ||
     !seriesId ||
     typeof text !== "string"

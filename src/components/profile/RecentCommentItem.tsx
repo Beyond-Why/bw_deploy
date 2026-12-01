@@ -73,7 +73,11 @@ function ContentTags({ item }: { item: CommentActivityItem }) {
 
   return (
     <span className={styles.tagRow}>
-      <Link href={`/deep-dives/${item.seriesId}`} className={styles.contentBadge} title={item.contentTitle}>
+      <Link
+        href={item.contentType === "exploration" || item.contentType === "build" ? item.contentHref : `/deep-dives/${item.seriesId}`}
+        className={styles.contentBadge}
+        title={item.contentTitle}
+      >
         {item.contentTitle}
       </Link>
       {hasEpisode && (

@@ -278,7 +278,7 @@ interface ArticleJsonLdInput {
   dateModified?: Date;
   keywords?: string[];
   position?: number;
-  partOf: { name: string; path: string };
+  partOf?: { name: string; path: string };
 }
 
 export function articleJsonLd({
@@ -308,7 +308,37 @@ export function articleJsonLd({
     inLanguage: "en",
     keywords: keywords && keywords.length > 0 ? keywords.join(", ") : undefined,
     position,
-    isPartOf: { "@type": "CreativeWorkSeries", name: partOf.name, url: absoluteUrl(partOf.path) },
+    isPartOf: partOf ? { "@type": "CreativeWorkSeries", name: partOf.name, url: absoluteUrl(partOf.path) } : undefined,
+  };
+}
+
+interface CreativeWorkJsonLdInput {
+  name: string;
+  description?: string;
+  path: string;
+  images: (string | undefined)[];
+  dateCreated?: Date;
+  dateModified?: Date;
+  /** Explorations behind it. */
+  about?: { name: string; path: string }[];
+}
+
+/** A build: a CreativeWork with the explorations it draws on. */
+export function creativeWorkJsonLd({ name, description, path, images, dateCreated, dateModified, about }: CreativeWorkJsonLdInput): JsonLdObject {
+  const organization = organizationJsonLd();
+  return {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name,
+    description,
+    url: absoluteUrl(path),
+    image: images.filter(Boolean).map((src) => absoluteUrl(src as string)),
+    dateCreated: dateCreated?.toISOString(),
+    dateModified: dateModified?.toISOString(),
+    author: organization,
+    publisher: organization,
+    inLanguage: "en",
+    isBasedOn: about?.length ? about.map((a) => ({ "@type": "Article", name: a.name, url: absoluteUrl(a.path) })) : undefined,
   };
 }
 

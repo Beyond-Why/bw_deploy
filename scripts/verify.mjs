@@ -6,8 +6,36 @@
 // mode "dev":  served by `next dev` (for /dev/*, which is 404 in production).
 // redirect:    the expected Location (path + query + hash) of a 308.
 
+const FIELD = "/explore/the-field-that-powers-the-world";
+const DD = "/deep-dives/the-field-that-powers-the-world";
+
 const ROUTES = [
   { path: "/", mode: "prod" },
+  // v2-pages
+  { path: "/explore", mode: "prod" },
+  { path: FIELD, mode: "prod" },
+  { path: `${FIELD}?view=trail`, mode: "prod" },
+  { path: "/builds", mode: "prod" },
+  { path: "/deep-dives", mode: "prod", redirect: "/explore" },
+  { path: DD, mode: "prod", redirect: FIELD },
+  { path: `${DD}/episode_1`, mode: "prod", redirect: `${FIELD}#episode-1` },
+  { path: `${DD}/episode_2`, mode: "prod", redirect: `${FIELD}#episode-2` },
+  { path: `${DD}/episode_3`, mode: "prod", redirect: `${FIELD}#episode-3` },
+  { path: `${DD}/episode_4`, mode: "prod", redirect: `${FIELD}#episode-4` },
+  { path: `${DD}/episode_9`, mode: "prod", redirect: "/explore" },
+  { path: "/builder-log", mode: "prod", redirect: "/builds" },
+  { path: "/builder-log/anything/episode_1", mode: "prod", redirect: "/builds" },
+  { path: "/insight-cards", mode: "prod", redirect: "/explore" },
+  { path: "/insight-cards/anything/card_1", mode: "prod", redirect: "/explore" },
+  { path: "/explore/no-such-thing", mode: "prod", status: 404, screenshot: false },
+  { path: "/builds/no-such-thing", mode: "prod", status: 404, screenshot: false },
+  // Drafts (the samples) only exist in dev.
+  { path: "/explore/sample-trail", mode: "dev" },
+  { path: "/explore/sample-trail?view=trail", mode: "dev" },
+  { path: "/builds", mode: "dev" },
+  { path: "/builds/esp32-drone", mode: "dev" },
+  { path: "/resources/youtube-qJZ1Ez28C-A", mode: "dev" },
+  // v2-ui-kit / v2-content-model
   { path: "/dev/kit", mode: "dev" },
   { path: "/dev/content", mode: "dev" },
 ];
@@ -64,8 +92,8 @@ async function startServer(mode) {
   throw new Error(`next ${mode} didn't start:\n${log}`);
 }
 
-const fileName = (path, width) =>
-  `${(path === "/" ? "home" : path.slice(1)).replace(/[^a-z0-9]+/gi, "_").replace(/_+$/, "")}-${width}.png`;
+const fileName = (path, width, mode) =>
+  `${(path === "/" ? "home" : path.slice(1)).replace(/[^a-z0-9-]+/gi, "_").replace(/_+$/, "")}${mode === "dev" ? "-dev" : ""}-${width}.png`;
 
 /** Run in the page: overflow, alt text, accessible names, h1 count. */
 function audit() {
@@ -112,6 +140,10 @@ async function checkRoute(browser, base, route) {
     return results;
   }
   const statusProblem = res.status === (route.status ?? 200) ? [] : [`status ${res.status}, expected ${route.status ?? 200}`];
+  if (route.screenshot === false) {
+    results.push({ route: route.path, width: "-", status: String(res.status), problems: statusProblem });
+    return results;
+  }
 
   for (const width of WIDTHS) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -143,9 +175,9 @@ async function checkRoute(browser, base, route) {
     if (a.noAlt.length) problems.push(`img without alt: ${a.noAlt.slice(0, 4).join(", ")}${a.noAlt.length > 4 ? ` +${a.noAlt.length - 4}` : ""}`);
     if (a.unnamed.length) problems.push(`no accessible name: ${a.unnamed.slice(0, 4).join(", ")}${a.unnamed.length > 4 ? ` +${a.unnamed.length - 4}` : ""}`);
     if (a.h1 !== 1) problems.push(`${a.h1} h1 elements (expected 1)`);
-    await page.screenshot({ path: `${OUT}/${fileName(route.path, width)}`, fullPage: true });
+    await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode)}`, fullPage: true });
     await page.close();
-    results.push({ route: route.path, width, status: String(res.status), problems, ignored });
+    results.push({ route: route.path + (route.mode === "dev" ? " (dev)" : ""), width, status: String(res.status), problems, ignored });
   }
   return results;
 }

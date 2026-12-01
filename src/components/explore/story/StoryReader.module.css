@@ -1,0 +1,71 @@
+.cover {
+  height: 220px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+}
+
+.kicker {
+  display: block;
+  margin-bottom: 10px;
+  font: 600 11.5px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin: 14px 0 6px;
+}
+
+.seg {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+}
+
+.segBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  height: 40px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  font: 500 14px var(--font-ui), "Inter", system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.segBtn:hover {
+  color: var(--text-primary);
+}
+
+.segBtn[aria-current="page"] {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 24px 40px;
+}
+
+/* Source cards sit in the right margin in wide Focus mode, so the reader's
+   overflow-x: clip safety net is lifted there (the cards stay inside the
+   viewport: see StepCard.module.css). */
+@media (min-width: 1400px) {
+  :global([data-story-wide="true"]) .storyArticle {
+    overflow-x: visible;
+  }
+}

@@ -1,63 +1,35 @@
 import type { MetadataRoute } from "next";
-import { getAllSeries, getCollections, getEpisodes } from "@/lib/content";
-import { absoluteUrl, isUnreleased, modifiedDate } from "@/lib/seo";
+import { getBuilds, getExplorations, getResources } from "@/lib/loaders";
+import { absoluteUrl } from "@/lib/seo";
 
-// Rebuilt hourly so content with a future publishedAt appears once it's live.
+// Rebuilt hourly.
 export const revalidate = 3600;
 
 /**
- * Homepage, the legal pages, and every released series hub, episode and
- * insight card. Bare
- * collection URLs (they redirect to the first card) and the rewritten
- * /deep-dives, /insight-cards and /builder-log aliases of the homepage
- * are deliberately absent. Unreleased (comingSoon / future publishedAt)
- * and zero-byte placeholder entries are skipped — see isUnreleased().
+ * Homepage, the legal pages, /explore and every exploration, /builds and
+ * every build, and every resource page. Drafts never reach production, so
+ * the loaders already leave them out. The old Deep Dive, Builder Log and
+ * Insight Card URLs redirect (308) and are deliberately absent.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [explorations, builds, resources] = await Promise.all([getExplorations(), getBuilds(), getResources()]);
+  const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
   const entries: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/") },
     { url: absoluteUrl("/privacy") },
     { url: absoluteUrl("/terms") },
+    { url: absoluteUrl("/explore") },
+    { url: absoluteUrl("/builds") },
   ];
-
-  for (const type of ["deep-dives", "builder-log"] as const) {
-    for (const series of await getAllSeries(type)) {
-      if (isUnreleased(series.frontmatter)) continue;
-      const episodes = (await getEpisodes(type, series.slug)).filter(
-        (ep) => !isUnreleased(series.frontmatter, ep.frontmatter)
-      );
-      const episodeDates = episodes
-        .map((ep) => modifiedDate(ep.frontmatter))
-        .filter((date): date is Date => !!date);
-      const seriesDates = [modifiedDate(series.frontmatter), ...episodeDates].filter(
-        (date): date is Date => !!date
-      );
-
-      entries.push({
-        url: absoluteUrl(`/${type}/${series.slug}`),
-        // A hub changes whenever an episode is added to it.
-        lastModified: seriesDates.length
-          ? new Date(Math.max(...seriesDates.map((d) => d.getTime())))
-          : undefined,
-      });
-      for (const ep of episodes) {
-        entries.push({
-          url: absoluteUrl(`/${type}/${series.slug}/${ep.slug}`),
-          lastModified: modifiedDate(ep.frontmatter),
-        });
-      }
-    }
+  for (const { meta } of explorations) {
+    entries.push({ url: absoluteUrl(`/explore/${meta.slug}`), lastModified: day(meta.updated ?? meta.published) });
   }
-
-  for (const collection of await getCollections()) {
-    for (const card of collection.cards) {
-      if (isUnreleased(collection.frontmatter, card.frontmatter)) continue;
-      entries.push({
-        url: absoluteUrl(`/insight-cards/${collection.slug}/${card.slug}`),
-        lastModified: modifiedDate(card.frontmatter),
-      });
-    }
+  for (const { meta, logs } of builds) {
+    entries.push({ url: absoluteUrl(`/builds/${meta.slug}`), lastModified: day(logs[0]?.date ?? meta.started) });
   }
-
+  for (const r of resources) {
+    entries.push({ url: absoluteUrl(`/resources/${r.id}`) });
+  }
   return entries;
 }

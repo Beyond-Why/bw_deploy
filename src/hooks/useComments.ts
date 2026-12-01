@@ -28,9 +28,11 @@ export interface CommentWithReplies extends CommentData {
 
 export type CommentSort = "newest" | "top";
 
+export type CommentContentType = "episode" | "series" | "exploration" | "build";
+
 export interface PostCommentParams {
   contentId: string;
-  contentType: "episode" | "series";
+  contentType: CommentContentType;
   seriesId: string;
   episodeNumber?: string | null;
   episodeTitle?: string | null;

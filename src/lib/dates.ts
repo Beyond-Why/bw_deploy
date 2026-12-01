@@ -36,3 +36,8 @@ export function relativeDay(iso: string, today: string): string {
   if (ago < -1 && ago > -7) return WEEKDAYS[new Date(isoDayToUtc(iso)).getUTCDay()];
   return formatDayMonth(iso);
 }
+
+/** "2026-09-14" → "14 Sep 2026". */
+export function formatLongDate(iso: string): string {
+  return `${formatDayMonth(iso)} ${iso.slice(0, 4)}`;
+}

@@ -1,0 +1,54 @@
+.leads {
+  clear: both;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 3rem 0 2rem;
+}
+
+.heading {
+  margin: 0;
+  font: 600 11.5px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+a.card:hover .title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.open {
+  border: 1px dashed var(--accent-strong);
+}
+
+.title {
+  font: 400 19px/1.3 var(--font-heading), "DM Serif Display", Georgia, serif;
+}
+
+.note {
+  font: 400 13.5px/1.4 var(--font-ui), "Inter", system-ui, sans-serif;
+  color: var(--text-muted);
+}

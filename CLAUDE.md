@@ -144,6 +144,22 @@ missing in production. Published content may not link to a draft.
   - optional: `draft`.
 - `src/content/topics.json`: `[{ "slug", "label" }]`.
 
+### Story MDX (an exploration's `index.mdx`)
+
+- `<Step n={4} />`, `<DeadEnd n={4} />`, `<Experiment n={4} />`,
+  `<Insight n={4} />` render that step from trail.json (sources go in the
+  right margin on wide screens). Each on its own line, blank lines around
+  it; validation checks the step exists and is the right kind.
+- `<Step n="1">text</Step>` (with children) is still the old numbered
+  instruction.
+- `<Episode n={1}>Title</Episode>`: an h2 with `id="episode-1"` (the Deep
+  Dive's old episode URLs redirect to these anchors).
+- Story MDX is compiled with `blockJS: false` (`storyMdxOptions`) so
+  `n={4}` survives; it is the repo's own content, never user input.
+- Interactive components live in `src/content/explorations/<slug>/interactive/`
+  (registered in `src/lib/interactiveComponents.ts`); media in
+  `public/explorations/<slug>/`.
+
 ### Loaders (`src/lib/loaders/`)
 
 `getExplorations`, `getExploration(slug)`, `getBuilds`, `getBuild(slug)`,
@@ -158,9 +174,18 @@ it (dev only).
 
 - `/explore`, `/explore/[slug]` (`?view=trail` for the canvas),
   `/builds`, `/builds/[slug]`, `/resources/[id]`.
-- Permanent redirects: `/deep-dives/...` -> `/explore/...`,
-  `/builder-log/...` -> `/builds/...`, `/insight-cards/...` -> `/explore`.
-  Generated in `scripts/content-routes.js`, so old shared links keep working.
+- Permanent redirects (308): each exploration's `redirectFrom` (with its
+  anchor), then `/deep-dives/**` -> `/explore`, `/builder-log/**` ->
+  `/builds`, `/insight-cards/**` -> `/explore`. Generated in
+  `scripts/content-routes.js` (production only; dev serves the old pages),
+  which also 404s unknown exploration, build and resource ids.
+- Engagement on explorations and builds: likes, bookmarks, reading progress
+  and comments keyed by the content UUID with content type `exploration` /
+  `build`; `series_id` holds the slug (no migration).
+- The old `src/content/deep-dives/the-field-that-powers-the-world/` copy
+  stays until `v2-home`, because the current homepage still reads it. Its
+  series id is skipped by validation (the exploration owns it); its asset
+  paths point at `public/explorations/`.
 
 ## Homepage (top to bottom)
 

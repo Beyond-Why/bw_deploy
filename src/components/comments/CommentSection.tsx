@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useComments, type CommentWithReplies } from "@/hooks/useComments";
+import { useComments, type CommentContentType, type CommentWithReplies } from "@/hooks/useComments";
 import { useToastContext } from "@/components/ui/Toast";
 import { CommentInput } from "./CommentInput";
 import { CommentThread } from "./CommentThread";
@@ -18,7 +18,7 @@ interface CommentSectionProps {
   /** Single episode/hub thread. Omit + pass `seriesId` alone for hub aggregation. */
   contentId?: string;
   seriesId?: string;
-  contentType: "episode" | "series";
+  contentType: CommentContentType;
   episodeNumber?: string;
   episodeTitle?: string;
   user: CurrentUser | null;
@@ -109,7 +109,7 @@ export function CommentSection({
   const handleReply = (parent: CommentWithReplies, body: string) => {
     return postReply(parent.id, {
       contentId: parent.contentId,
-      contentType: parent.contentType as "episode" | "series",
+      contentType: parent.contentType as CommentContentType,
       seriesId: parent.seriesId,
       episodeNumber: parent.episodeNumber,
       episodeTitle: parent.episodeTitle,

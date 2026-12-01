@@ -151,6 +151,8 @@ function ChapterSegments({
    ────────────────────────────────────────────────────────────── */
 interface ActionBarProps {
   contentId: string;
+  /** Engagement content type: "episode" here; "exploration" / "build" in v2. */
+  contentType?: string;
   title: string;
   initialLikeCount: number;
   initialLiked: boolean;
@@ -162,8 +164,9 @@ interface ActionBarProps {
   onCommentClick: () => void;
 }
 
-function ActionBar({
+export function ActionBar({
   contentId,
+  contentType = "episode",
   title,
   initialLikeCount,
   initialLiked,
@@ -181,7 +184,7 @@ function ActionBar({
       <div className={styles.actionGroupLeft}>
         <LikeButton
           contentId={contentId}
-          contentType="episode"
+          contentType={contentType}
           initialCount={initialLikeCount}
           initialLiked={initialLiked}
           isAuthenticated={isAuthenticated}
@@ -212,7 +215,7 @@ function ActionBar({
 
         <BookmarkButton
           contentId={contentId}
-          contentType="episode"
+          contentType={contentType}
           initialCount={initialBookmarkCount}
           initialBookmarked={initialBookmarked}
           isAuthenticated={isAuthenticated}

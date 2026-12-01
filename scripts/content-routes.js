@@ -2,24 +2,23 @@
    Content route table for next.config.ts.
 
    Every content page renders inside the root loading.tsx Suspense
-   boundary, so by the time a page calls notFound() or redirect() the
-   200 shell has already been flushed — the visitor sees the right UI
-   but the status code is lost. These config-level rules decide the
-   status before rendering starts:
+   boundary, so by the time a page calls notFound() the 200 shell has
+   already been flushed: the visitor sees the right UI but the status
+   code is lost. These config-level rules decide the status first:
 
-   - /insight-cards/{collection} → 308 to its first card.
-   - Unknown series / episode / collection / card slugs → rewritten to
-     a path with no route, which Next answers with a real 404.
-   - The bare /deep-dives, /builder-log and /insight-cards homepage aliases → 404
-     while that content type has nothing in it.
+   - Unknown exploration, build and resource ids → rewritten to a path
+     with no route, which Next answers with a real 404.
+   - Old URLs → 308: each exploration's `redirectFrom` (with its anchor),
+     then /deep-dives/** → /explore, /builder-log/** → /builds and
+     /insight-cards/** → /explore.
 
-   Built from src/content at build time, so it mirrors exactly what
-   was deployed. Zero-byte placeholder files count as missing, matching
-   validate-content.js and the routes themselves.
+   Built from src/content at build time, so it mirrors exactly what was
+   deployed. Drafts count as missing.
    ────────────────────────────────────────────────────────────── */
 
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const matter = require("gray-matter");
 
 const CONTENT_DIR = path.join(process.cwd(), "src", "content");
@@ -48,14 +47,6 @@ function readEntry(filePath) {
   return data && data.title && data.draft !== true ? data : null;
 }
 
-function slugsWithPrefix(dir, prefix) {
-  return fs
-    .readdirSync(dir)
-    .filter((f) => f.startsWith(prefix) && f.endsWith(".mdx"))
-    .map((f) => ({ slug: f.replace(/\.mdx$/, ""), data: readEntry(path.join(dir, f)) }))
-    .filter((entry) => entry.data);
-}
-
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -70,57 +61,59 @@ function anythingBut(values) {
   return alternatives ? `((?!(?:${alternatives})(?:/|$))[^/]+)` : "([^/]+)";
 }
 
+/** Same rule as src/lib/loaders/resourceId.ts (CLAUDE.md, "Content model"). */
+function resourceId(key) {
+  const i = key.indexOf(":");
+  const prefix = key.slice(0, i);
+  const rest = key.slice(i + 1);
+  if (prefix === "youtube" || prefix === "isbn" || prefix === "note") return `${prefix}-${rest}`;
+  if (prefix === "arxiv") return `arxiv-${rest.replace(/[/.]/g, "-")}`;
+  const hash = crypto.createHash("sha1").update(key).digest("hex").slice(0, 10);
+  return `${prefix === "doi" ? "doi" : "web"}-${hash}`;
+}
+
 function contentRoutes() {
   const notFound = [];
   const redirects = [];
 
-  for (const type of ["deep-dives", "builder-log"]) {
-    const typeDir = path.join(CONTENT_DIR, type);
-    const seriesSlugs = listDirs(typeDir).filter((slug) =>
-      readEntry(path.join(typeDir, slug, "index.mdx"))
-    );
-
-    if (seriesSlugs.length === 0) notFound.push(`/${type}`);
-
-    // Unknown series, with or without anything after it.
-    notFound.push(`/${type}/:series${anythingBut(seriesSlugs)}`);
-    notFound.push(`/${type}/:series${anythingBut(seriesSlugs)}/:rest*`);
-
-    for (const series of seriesSlugs) {
-      const episodes = slugsWithPrefix(path.join(typeDir, series), "episode_").map((e) => e.slug);
-      notFound.push(`/${type}/${series}/:episode${anythingBut([...episodes, ...RESERVED_SEGMENTS])}`);
-    }
-  }
-
-  const insightDir = path.join(CONTENT_DIR, "insight-cards");
-  const collections = listDirs(insightDir).filter((slug) =>
-    readEntry(path.join(insightDir, slug, "index.mdx"))
+  // ── v2: explorations, builds, resources ──
+  const exploreDir = path.join(CONTENT_DIR, "explorations");
+  const explorations = listDirs(exploreDir)
+    .map((slug) => ({ slug, data: readEntry(path.join(exploreDir, slug, "index.mdx")) }))
+    .filter((e) => e.data);
+  const builds = listDirs(path.join(CONTENT_DIR, "builds")).filter((slug) =>
+    readEntry(path.join(CONTENT_DIR, "builds", slug, "index.mdx"))
   );
-  if (collections.length === 0) notFound.push("/insight-cards");
-  notFound.push(`/insight-cards/:collection${anythingBut(collections)}`);
-  notFound.push(`/insight-cards/:collection${anythingBut(collections)}/:rest*`);
+  const resources = new Set();
+  for (const { slug } of explorations) {
+    const trailPath = path.join(exploreDir, slug, "trail.json");
+    if (!fs.existsSync(trailPath)) continue;
+    for (const r of JSON.parse(fs.readFileSync(trailPath, "utf-8")).resources || []) resources.add(resourceId(r.key));
+  }
 
-  for (const collection of collections) {
-    // Same order as getCollection() in src/lib/content.ts.
-    const cards = slugsWithPrefix(path.join(insightDir, collection), "card_").sort(
-      (a, b) => (a.data.order ?? 0) - (b.data.order ?? 0)
-    );
-    notFound.push(
-      `/insight-cards/${collection}/:card${anythingBut([
-        ...cards.map((c) => c.slug),
-        ...RESERVED_SEGMENTS,
-      ])}`
-    );
-    if (cards.length === 0) {
-      notFound.push(`/insight-cards/${collection}`);
-    } else {
-      redirects.push({
-        source: `/insight-cards/${collection}`,
-        destination: `/insight-cards/${collection}/${cards[0].slug}`,
-        permanent: true,
-      });
+  notFound.push(`/explore/:slug${anythingBut(explorations.map((e) => e.slug))}`);
+  notFound.push(`/explore/:slug${anythingBut(explorations.map((e) => e.slug))}/:rest*`);
+  for (const { slug } of explorations) notFound.push(`/explore/${slug}/:rest${anythingBut(RESERVED_SEGMENTS)}`);
+  notFound.push(`/builds/:slug${anythingBut(builds)}`);
+  notFound.push(`/builds/:slug${anythingBut(builds)}/:rest*`);
+  for (const slug of builds) notFound.push(`/builds/${slug}/:rest${anythingBut(RESERVED_SEGMENTS)}`);
+  notFound.push(`/resources`);
+  notFound.push(`/resources/:id${anythingBut([...resources])}`);
+  notFound.push(`/resources/:id/:rest*`);
+
+  // ── Old URLs (308). An exploration's redirectFrom wins; anything else
+  //    under a retired section goes to its new home. ──
+  for (const { slug, data } of explorations) {
+    for (const from of Array.isArray(data.redirectFrom) ? data.redirectFrom : []) {
+      const [source, anchor] = String(from).split("#");
+      redirects.push({ source, destination: `/explore/${slug}${anchor ? `#${anchor}` : ""}`, permanent: true });
     }
   }
+  redirects.push(
+    { source: "/deep-dives/:path*", destination: "/explore", permanent: true },
+    { source: "/builder-log/:path*", destination: "/builds", permanent: true },
+    { source: "/insight-cards/:path*", destination: "/explore", permanent: true }
+  );
 
   return {
     redirects,

@@ -1,5 +1,6 @@
 import { getRecentCommentsForUser, type RecentComment, type RecentCommentsCursor } from "@/lib/comments";
 import { getEpisode, getSeriesIndex } from "@/lib/content";
+import { getBuilds, getExplorations } from "@/lib/loaders";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { RecentCommentsList } from "./RecentCommentsList";
 import styles from "./ProfileHomeSection.module.css";
@@ -31,6 +32,18 @@ async function withContentTitle(
   item: RecentComment,
   titleCache: Map<string, string>
 ): Promise<CommentActivityItem> {
+  // v2: contentId is the exploration's or build's UUID; seriesId holds its slug.
+  if (item.contentType === "exploration" || item.contentType === "build") {
+    const isBuild = item.contentType === "build";
+    const list = isBuild ? await getBuilds() : await getExplorations();
+    const found = list.find((e) => e.meta.id === item.contentId);
+    const slug = found?.meta.slug ?? item.seriesId;
+    return {
+      ...item,
+      contentTitle: found?.meta.title ?? slug,
+      contentHref: `/${isBuild ? "builds" : "explore"}/${slug}`,
+    };
+  }
   // A Builder Log comment is titled with its log, read fresh like the rest.
   const [type, logSeries, logSlug] = item.contentId.split("/");
   if (type === "builder-log" && logSeries && logSlug) {
