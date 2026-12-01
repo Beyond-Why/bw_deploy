@@ -34,7 +34,8 @@ export interface ExplorationCardData {
   motif: MotifName;
   /** Thumbnail image URL; when absent the motif art is drawn on the tone. */
   thumbnail?: string | null;
-  summary: TrailSummary;
+  /** null when the exploration has no trail.json yet. */
+  summary: TrailSummary | null;
   /** The first steps after the question, for the hover card. */
   trailStart: TrailPreviewStep[];
   /** Steps after the question that trailStart doesn't show. */

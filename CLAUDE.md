@@ -12,6 +12,8 @@ code depends on them.
 - Never run migrations or data scripts against the production database.
 - Stop and report when something doesn't match what a prompt expects.
 - Every step ends with `npx tsc --noEmit` and `npm run build` passing.
+- Few commits, made at checkpoints, with short plain messages. Minimal code
+  comments: only where something isn't obvious, never tutorial-style.
 
 ## Repo and branches
 
@@ -65,7 +67,10 @@ code depends on them.
 
 ## Scope and deadline
 
-- This version is frozen on 31 January 2027.
+- Launch in December 2026 (moved up from 31 January 2027). Shipping beats
+  polishing: launch, then a short bug-fix window, no redesigns after launch.
+  The blue accent is final. Anything outside the December scope waits for
+  January.
 - On the site: Explorations and Builds only.
 - Not now, but nothing may block them later: readers adding references,
   member trails, AI lenses, sandboxes, missions. Concretely: steps and
@@ -133,12 +138,38 @@ code depends on them.
 ## Decided
 
 - Trail marks: icon counts (option A).
-- Scope for 31 Jan: everything in the design spec. The build prediction poll
-  and "guess first, then read" are built last and are the first things cut
-  if time runs short.
+- Scope: everything in the design spec, minus the December cut list under
+  "Open decisions" once Madhav approves it.
 - Most Popular: ranked by likes plus readers with reading progress; if the
   database is unreachable or fewer than 4 explorations have any engagement,
   fall back to the hand-picked list in `src/content/curation/homepage.mdx`.
+- The Deep Dive "The Field That Powers the World" (4 episodes) becomes ONE
+  exploration. It keeps the slug `the-field-that-powers-the-world`, so it
+  lives at `/explore/the-field-that-powers-the-world`. The series page and
+  all four episode URLs redirect there (each episode to the matching section
+  anchor of the story). Its interactive components (FieldSlider, LoopVideo)
+  and videos move with it. Madhav writes its `log.md` after the fact,
+  because it predates the trail format.
+- Quick Questions are authored by Madhav (`src/content/questions/`), live on
+  the home page only, and expand in place with a hook and "Find out in"
+  links to explorations, builds or trail steps. They never answer the
+  question. Off-site questions wait for the community feature.
+- "Tried it myself" (renamed, pending Madhav's pick; "On the bench"
+  suggested) is not a content type: it shows experiment steps from trails
+  and short build-log clips, often YouTube Shorts.
+- Madhav is starting a personal YouTube channel (drone build series,
+  Shorts from experiments). YouTube URLs can be used as experiment media
+  and build-log `video`.
+- Build 01 is the ESP32 phone-controlled drone. Milestones: board ordered
+  22 Nov 2026, board alive 7 Dec, first hover 20 Dec, design frozen 31 Dec,
+  beta kits 10 Jan 2027, kit on sale 20 Jan, version 1.1 on 28 Feb. Logs
+  stay sample text (draft) until Madhav's real ones arrive.
+- Light theme comes back (dark stays the default, a sun/moon toggle in the
+  nav, the choice remembered); in January if the December cut list is
+  approved. The live site is locked to dark in ThemeProvider and layout.tsx,
+  and v2 launches that way until then. Tokens already cover both themes.
+- Local development and Vercel previews will share one staging Supabase
+  project (no Docker needed). Production is never touched from v2.
 
 ## Build order
 
@@ -161,12 +192,16 @@ Each step is one branch, reviewed before the next starts.
 
 ## Open decisions
 
-- [ ] Deep Dive "The Field That Powers the World" (4 episodes): four
-      explorations, or one? Needed before step 3 moves it.
 - [ ] Engagement keys: re-key likes/bookmarks/progress/comments from path
       strings (`deep-dives/<series>/<episode>`) to the content UUID?
-      Needed before step 9.
-- [ ] Build 01 (the ESP32 drone): real status, dates and logs. Sample data
-      until then.
-- [ ] A staging Supabase project for Vercel previews (Madhav, in the
-      Supabase and Vercel dashboards).
+      Needed before step 9. Because four episodes become one exploration,
+      their rows merge: one like per reader, all comments kept (marked with
+      the episode they came from), and the furthest reading progress wins.
+- [ ] Build 01 (the drone): real logs from Madhav.
+- [ ] December cut list (proposed, waiting for Madhav's OK): the trail
+      canvas becomes a step list on every screen size for launch (React Flow
+      in January); polls and the light-theme toggle wait for January; every
+      home section hides itself when it doesn't have enough items.
+- [ ] A staging Supabase project for local dev and Vercel previews (Madhav
+      creates it; Claude Code then runs the migrations against it).
+- [ ] Node 22 on Madhav's machine (it has Node 20; engines says 22.x).

@@ -107,7 +107,7 @@
 }
 
 .results .me b {
-  color: var(--accent-strong);
+  color: var(--accent-text);
 }
 
 @media (max-width: 640px) {

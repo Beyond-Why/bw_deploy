@@ -23,7 +23,7 @@
 }
 
 .open {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .open .icon {

@@ -1,6 +1,6 @@
 .nav {
   position: sticky;
-  top: 64px;
+  top: var(--nav-height);
   z-index: 90;
   height: 44px;
   /* Thin, minimal weight */

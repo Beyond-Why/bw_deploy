@@ -163,7 +163,7 @@ export const NOW_TILES: NowTile[] = [
   { kind: "milestone", title: "First hover", href: "/builds/esp32-drone", target: "2026-12-20" },
   { kind: "trail", title: "How does a drone stay level?", href: "/explore/drone-level", date: "2026-12-06" },
   { kind: "vote", openQuestions: 4 },
-  { kind: "video", title: "The drone's first log, on film", href: "/builds/esp32-drone#log-02", date: "2026-12-06" },
+  { kind: "video", title: "The drone's first log, on film", href: "/builds/esp32-drone#log-02", date: "2026-12-13" },
 ];
 
 /** Same tiles but most are stale: the strip hides itself. */

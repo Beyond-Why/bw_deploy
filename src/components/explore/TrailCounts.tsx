@@ -5,12 +5,13 @@ import styles from "./TrailCounts.module.css";
 type Count = "sources" | "deadEnds" | "experiments" | "openThreads";
 
 interface TrailCountsProps {
-  summary: Pick<TrailSummary, Count>;
+  /** null or missing: the exploration has no trail yet, so nothing renders. */
+  summary: Pick<TrailSummary, Count> | null | undefined;
   /** "card": numbers with screen-reader-only words (under card titles).
    *  "header": the words are visible ("9 sources"), for the exploration page header. */
   variant?: "card" | "header";
   /** Restrict to some counts (e.g. a chip that only shows experiments).
-   *  Default: sources and open threads always, dead ends and experiments when > 0. */
+   *  Default: sources always, the rest only when > 0. */
   only?: Count[];
   size?: "md" | "sm";
   className?: string;
@@ -20,8 +21,9 @@ const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : ma
 
 /** Trail marks, option A: one line of icon counts under a card title. */
 export function TrailCounts({ summary, variant = "card", only, size = "md", className }: TrailCountsProps) {
+  if (!summary) return null;
   const show = (key: Count, n: number) =>
-    only ? only.includes(key) : key === "sources" || key === "openThreads" || n > 0;
+    only ? only.includes(key) : key === "sources" || n > 0;
   const visible = variant === "header";
   const iconSize = size === "sm" ? 12 : 14;
 

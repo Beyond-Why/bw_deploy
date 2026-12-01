@@ -41,8 +41,9 @@ The current hero stays exactly as it is.
 | `--ink` / `--ink2` / `--muted` | `--text-primary` / `--text-secondary` / `--text-muted` | |
 | `--line` / `--line2` | `--border-subtle` / `--border-medium` | |
 | `--accent` / `--accent-strong` | `--accent` / `--accent-strong` | don't change their values |
+| small accent text (kickers, open counts, labels) | **new: `--accent-text`** | dark = `--accent`, light = `--accent-hover`; passes 4.5:1 on cream |
 | `--accent-soft` | `--accent-light` | |
-| `--green` | `--status-complete` | "Active build" pill, "Build 01" label |
+| `--green` | `--status-complete` | "Active build" pill, "Build 01" label. The status tokens were swapped between themes; every status colour must reach 4.5:1 on `--bg-primary` and `--bg-band` |
 | `--band` | **new: `--bg-band`** | dark `#15140F`, light `#EFE6DA`; build banner only |
 | `--t-peri/sand/sage/clay` | **new: `--tone-peri` etc.** | thumbnail backgrounds for motif art; values in the reference files |
 
@@ -57,6 +58,9 @@ The current hero stays exactly as it is.
   `aria-hidden` unless `label` is given (then `role="img"` + `aria-label`).
 - Sizes: 14–16 in meta lines, 20 in buttons and the tab bar, 24+ beside headings.
 - Insight is a light bulb. The star means only "important" on a timeline.
+- Dead end is a line that stops at a wall (`M3 12h9.5` + `M16 5.5v13`).
+- Also in the set: `act-chevron` (dropdowns), `act-theme-light` (sun) and
+  `act-theme-dark` (moon) for the theme toggle.
 - Replace the old icons (`DeepDiveIcon`, `InsightCardIcon`, `BuilderLogIcon`)
   where they're used, once their pages are rebuilt.
 
@@ -66,8 +70,9 @@ Each one is built once, in the UI kit step, and reused everywhere.
 
 ### TrailCounts (option A)
 One line under a card title: `[source] 9  [dead end] 1  [experiment] 1  [open] 3 open`.
-- Data: `trail.summary`. Sources always shown; dead ends and experiments only
-  when > 0; open threads always, in `--accent` with the word "open".
+- Data: `trail.summary`. Sources always shown; dead ends, experiments and
+  open threads only when > 0. Open threads in `--accent-text` with the word
+  "open". No trail.json yet: render nothing.
 - Icons 14px in `--text-muted`, numbers 13px Inter 500 in `--text-secondary`.
 - Visually hidden words after each number ("sources", "dead end"...) for
   screen readers. On the exploration page header the words are visible
@@ -109,7 +114,7 @@ doesn't). If fewer than 3 tiles remain, the strip hides.
 A row of hairline pills: **All** first (selected: 1.5px `--text-primary`
 border), then one per topic from exploration frontmatter, then
 "Has an experiment". On the home feed and /explore it sticks under the nav
-(`top: var(--nav-height)`). Selecting one filters the rows below on the
+(`top: var(--nav-height)`, and `--nav-height` must equal the real nav height). Selecting one filters the rows below on the
 client and sets `?topic=`. Say "All", not "For you": there's no
 personalisation yet.
 
@@ -118,8 +123,8 @@ search (desktop nav, phone top bar).
 
 ### BuildBanner
 Full width, not a card. Background `--bg-band`, fading from and back to
-`--bg-primary` over 140px (desktop) / 56px (phone). At least 60vh tall on
-desktop.
+`--bg-primary` over 140px (desktop) / 56px (phone). Desktop height
+`clamp(560px, 60vh, 820px)`, so it doesn't get huge on tall screens.
 - Left: the build number as large outlined serif ("01"), kicker
   "Build · Robotics" + hairline status pill, serif title, a two-line
   description, the countdown ("13 days" large serif, then "To the next
@@ -129,6 +134,8 @@ desktop.
   split, then "Explorations behind this build" as chips.
 - Phone: one column; the timeline goes down, newest first; the description
   is dropped.
+- If the target date has passed and the milestone isn't done, say "N days
+  late" rather than 0. Honest beats tidy.
 - The countdown is computed in the browser (it depends on today's date);
   render nothing on the server to avoid a hydration mismatch, or pass the
   request date down.
@@ -152,17 +159,31 @@ Two halves side by side (stacked on phones): "What I expected" on
 `--bg-elevated`, "What happened" on `--accent-light` with an accent label.
 Serif text. Comes from the latest log's frontmatter.
 
-### QuickQuestions
-On a surface: up to 5 rows, each a serif question (21px desktop / 18px
-phone), TrailCounts under it, minutes on the right (desktop). Hairline
-between rows. For short explorations (under about 12 minutes).
+### QuickQuestions (authored, opens in place)
+Questions Madhav writes himself, one small file each:
+`src/content/questions/<slug>.md` with `id`, `question`, `hook` (2–3 lines
+that make the reader want the answer without giving it), `links` (1–3 of
+`{ type: exploration | build | step, slug, step? }`), `published`, `draft?`.
+Every link must point at content that exists (validated). Questions outside
+the site's content wait for the community feature (not in December).
+- On a surface: up to 5 rows, each a serif question (21px desktop / 18px
+  phone) with a small chevron. Hairline between rows.
+- Clicking a row expands it in place (an accordion, never a new page): the
+  hook in Lora, then "Find out in:" and the links as small cards (title +
+  type icon; a step link opens `/explore/<slug>#step-<n>`). One open at a time.
+- Each row has an anchor `#q-<slug>`; opening the page with that hash
+  expands it, so a single question can be shared.
+- `<button aria-expanded>` rows, keyboard accessible.
 
-### ExperimentCard ("Tried it myself")
-Portrait 3:5, radius 16. The experiment's first photo or video poster (else
-motif art on a tone). Duration chip top-left for video. Bottom: dark fade,
-the experiment title (serif, light text in both themes) and
-"Step 5 · <exploration title>". Links to `/explore/<slug>#step-<n>`.
-Data: every `experiment` step in every trail.
+### ExperimentCard ("On the bench", name pending Madhav's pick)
+Not a content type: it feeds on the others. Items come from every
+`experiment` step in every trail, plus build logs that have a short `video`.
+Media may be a YouTube Short URL (embedded on click) or a photo/clip.
+Portrait 3:5, radius 16. Poster image (YouTube thumbnail for Shorts) or
+motif art on a tone. Duration chip top-left for video. Bottom: dark fade,
+the title (serif, light text in both themes) and where it's from
+("Step 5 · <exploration>" or "Log 02 · <build>"). Links to
+`/explore/<slug>#step-<n>` or the build log.
 
 ### SourceCard ("Sources worth your time")
 On a surface: type tag (hairline pill), serif title, "Used in N trails".
@@ -194,8 +215,9 @@ rows. Each row is one of:
 
 1. A card grid row under a rotating heading ("Start anywhere",
    "Robots, and the ideas behind them", ...).
-2. QuickQuestions + "New this week" (a larger card) side by side.
-3. "Tried it myself" (ExperimentCards).
+2. QuickQuestions + "New this week" (a larger card) side by side. Quick
+   questions live on the home page only for now.
+3. "On the bench" (ExperimentCards).
 4. "Sources worth your time" (SourceCards).
 
 Rules: an exploration appears at most once in the whole feed, Most Popular

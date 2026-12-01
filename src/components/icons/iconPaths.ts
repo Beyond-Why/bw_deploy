@@ -6,7 +6,7 @@
 // Trusted, static markup: safe to render with dangerouslySetInnerHTML.
 
 export type IconName =
-  | "step-question" | "step-source" | "step-insight" | "step-dead-end" | "step-experiment" | "step-now" | "step-open" | "src-video" | "src-article" | "src-book" | "src-paper" | "src-podcast" | "src-conversation" | "src-tool" | "src-course" | "src-datasheet" | "build" | "build-log" | "build-milestone" | "build-kit" | "build-parts" | "build-files" | "build-broke" | "build-time" | "nav-home" | "nav-explore" | "act-save" | "act-search" | "act-topics" | "act-like" | "act-discuss" | "act-share" | "act-vote" | "act-story" | "act-trail" | "act-go" | "mark-star";
+  | "step-question" | "step-source" | "step-insight" | "step-dead-end" | "step-experiment" | "step-now" | "step-open" | "src-video" | "src-article" | "src-book" | "src-paper" | "src-podcast" | "src-conversation" | "src-tool" | "src-course" | "src-datasheet" | "build" | "build-log" | "build-milestone" | "build-kit" | "build-parts" | "build-files" | "build-broke" | "build-time" | "nav-home" | "nav-explore" | "act-save" | "act-search" | "act-topics" | "act-like" | "act-discuss" | "act-share" | "act-vote" | "act-story" | "act-trail" | "act-go" | "act-chevron" | "act-theme-light" | "act-theme-dark" | "mark-star";
 
 export interface IconDef {
   /** What the icon means, for aria-label when the icon stands alone. */
@@ -19,7 +19,7 @@ export const ICONS: Record<IconName, IconDef> = {
   "step-question": { label: "Question", body: `<circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.3-1.2 1-1.2 1.8v.5"></path><circle data-fill="" cx="12" cy="16.9" r="1"></circle>` },
   "step-source": { label: "Source", body: `<path d="M8 3h11v15H8z"></path><path d="M5 6v15h11"></path>` },
   "step-insight": { label: "Insight", body: `<path d="M9 17.5h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"></path>` },
-  "step-dead-end": { label: "Dead end", body: `<path d="M3 17c4 0 6-6 10-6"></path><path d="M16 6v10"></path>` },
+  "step-dead-end": { label: "Dead end", body: `<path d="M3 12h9.5"></path><path d="M16 5.5v13"></path>` },
   "step-experiment": { label: "Experiment", body: `<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"></path><path d="M7.4 15h9.2"></path>` },
   "step-now": { label: "What I think now", body: `<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"></path><circle cx="12" cy="10.5" r="2.3"></circle>` },
   "step-open": { label: "Open thread", body: `<path d="M3 12h10" stroke-dasharray="2.5 3"></path><path d="M14 7l5 5-5 5"></path>` },
@@ -52,6 +52,9 @@ export const ICONS: Record<IconName, IconDef> = {
   "act-story": { label: "Read the story", body: `<path d="M4 6h16M4 10h16M4 14h16M4 18h10"></path>` },
   "act-trail": { label: "Walk the trail", body: `<path d="M7 3.5c1.7 0 2.6 1.7 2.6 4.1S8.7 12.5 7 12.5 4.4 10 4.4 7.6 5.3 3.5 7 3.5z"></path><path d="M5 15h4"></path><path d="M17 8c1.7 0 2.6 1.7 2.6 4.1S18.7 17 17 17s-2.6-2.5-2.6-4.9S15.3 8 17 8z"></path><path d="M15 19.5h4"></path>` },
   "act-go": { label: "Go", body: `<path d="M5 12h14M13 6l6 6-6 6"></path>` },
+  "act-chevron": { label: "Open menu", body: `<path d="M6 9l6 6 6-6"></path>` },
+  "act-theme-light": { label: "Light theme", body: `<circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path>` },
+  "act-theme-dark": { label: "Dark theme", body: `<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>` },
   "mark-star": { label: "Important", body: `<path data-fill="" d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.1L12 16.85 6.5 19.75l1.05-6.1L3.1 9.3l6.15-.9z"></path>` },
 };
 

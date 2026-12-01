@@ -110,7 +110,7 @@ a.rowLink:hover .rowTitle {
 .next .date,
 .imp .rowDate,
 .next .rowDate {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .planned .title,

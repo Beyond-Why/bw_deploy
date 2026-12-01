@@ -89,7 +89,8 @@ const TOKEN_SWATCHES = [
   "--tone-peri", "--tone-sand", "--tone-sage", "--tone-clay",
   "--text-primary", "--text-secondary", "--text-muted",
   "--border-subtle", "--border-medium",
-  "--accent", "--accent-strong", "--accent-light", "--status-complete",
+  "--accent", "--accent-strong", "--accent-text", "--accent-light",
+  "--status-progress", "--status-complete", "--status-planned", "--status-paused",
 ];
 
 export default async function KitPage({ searchParams }: { searchParams: Promise<{ topic?: string; theme?: string }> }) {
@@ -188,7 +189,7 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
             <div className={styles.afterPills}>
               <CardGrid>
                 {all.map((c) => (
-                  <TopicScope key={c.slug} topic={c.topic} hasExperiment={c.summary.experiments > 0}>
+                  <TopicScope key={c.slug} topic={c.topic} hasExperiment={(c.summary?.experiments ?? 0) > 0}>
                     <ExplorationCard data={c} />
                   </TopicScope>
                 ))}
