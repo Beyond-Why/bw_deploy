@@ -6,16 +6,16 @@ import { MotifArt } from "./MotifArt";
 import styles from "./ExperimentCard.module.css";
 import tones from "./tones.module.css";
 
-/** "Tried it myself": a portrait card that opens the trail at the experiment's step. */
+/** "On the bench": a portrait card for an experiment step or a build-log clip. */
 export function ExperimentCard({ data }: { data: ExperimentCardData }) {
   return (
-    <Link href={`/explore/${data.slug}#step-${data.step}`} className={`${styles.card} ${tones[data.tone]}`}>
+    <Link href={data.href} className={`${styles.card} ${tones[data.tone]}`}>
       {data.poster ? (
         <Image src={data.poster} alt="" fill sizes="(min-width: 1000px) 20vw, 170px" className={styles.image} />
       ) : (
         <MotifArt motif={data.motif} shape="tall" />
       )}
-      {data.duration && (
+      {data.video && (
         <span className={styles.duration}>
           <Icon name="src-video" size={12} />
           {data.duration}
@@ -24,9 +24,7 @@ export function ExperimentCard({ data }: { data: ExperimentCardData }) {
       )}
       <span className={styles.bottom}>
         <span className={styles.title}>{data.title}</span>
-        <span className={styles.from}>
-          Step {data.step} · {data.explorationTitle}
-        </span>
+        <span className={styles.from}>{data.from}</span>
       </span>
     </Link>
   );

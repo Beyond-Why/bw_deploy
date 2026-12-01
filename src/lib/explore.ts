@@ -45,18 +45,30 @@ export interface ExplorationCardData {
 }
 
 export interface ExperimentCardData {
-  /** Exploration the experiment belongs to. */
-  slug: string;
-  explorationTitle: string;
-  /** Step number inside that trail; the card links to #step-<n>. */
-  step: number;
+  /** Stable key: "<exploration slug>#step-<n>" or "<build slug>#log-<NN>". */
+  key: string;
+  /** /explore/<slug>#step-<n>, or the build log. */
+  href: string;
   title: string;
+  /** "Step 5 · <exploration title>" or "Log 02 · <build title>". */
+  from: string;
   tone: Tone;
   motif: MotifName;
-  /** First photo, or a video's poster frame. */
+  /** Photo, video poster, or a YouTube thumbnail. */
   poster?: string | null;
-  /** "0:48" when the experiment's media is a video. */
+  /** "0:48" when the media is a video and its length is known. */
   duration?: string | null;
+  /** Set when the media is a video (YouTube or a clip), for the chip. */
+  video?: boolean;
+}
+
+/** One authored quick question (src/content/questions/<slug>.md). */
+export interface QuickQuestionData {
+  slug: string;
+  question: string;
+  /** 2-3 lines that make the reader want the answer without giving it. */
+  hook: string;
+  links: { type: "exploration" | "build" | "step"; title: string; href: string }[];
 }
 
 export interface SourceCardData {

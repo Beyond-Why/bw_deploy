@@ -21,6 +21,8 @@ function buildConfig(phase: string): NextConfig {
     // crawlers ignore rel=canonical; generateMetadata here only reads a
     // couple of small MDX files, so blocking on it costs next to nothing.
     htmlLimitedBots: /.*/,
+    // YouTube thumbnails: posters for experiment and build-log videos.
+    images: { remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }] },
     async redirects() {
       return routes?.redirects ?? [];
     },

@@ -168,7 +168,7 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
 
           <KitSection id="heading" title="SectionHeading" note="level='display' is new; the existing levels are unchanged.">
             <SectionHeading level="display" label="Start anywhere" subtitle="One question each. No order needed." action={{ href: "/explore", label: "See all" }} />
-            <SectionHeading level="display" label="Quick questions" subtitle="Short trails, one line each" />
+            <SectionHeading level="display" label="Quick questions" subtitle="Tap one. The answer is somewhere on the site." />
             <SectionHeading label="Existing 'section' level" meta="4" />
           </KitSection>
 
@@ -219,7 +219,7 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
           </KitSection>
 
           <KitSection id="expected" title="ExpectedHappened">
-            <ExpectedHappened expected={BUILD.latestLog.expected} happened={BUILD.latestLog.happened} note={BUILD.latestLog.note} />
+            <ExpectedHappened expected={BUILD_LOGS[1].expected} happened={BUILD_LOGS[1].happened} note={BUILD_LOGS[1].note} />
             <div className={styles.pills}>
               <StatusPill status="in-progress" kind="build" />
               <StatusPill status="complete" kind="build" />
@@ -228,10 +228,10 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
             </div>
           </KitSection>
 
-          <KitSection id="quick" title="QuickQuestions" note="With the 'New this week' card (ExplorationCard variant='feature').">
+          <KitSection id="quick" title="QuickQuestions" note="Authored questions that open in place (one at a time; #q-<slug> opens one). With the 'New this week' card.">
             <div className={styles.duo}>
               <div>
-                <SectionHeading level="display" label="Quick questions" subtitle="Short trails, one line each" />
+                <SectionHeading level="display" label="Quick questions" subtitle="Tap one. The answer is somewhere on the site." />
                 <QuickQuestions items={QUICK} />
               </div>
               <div>
@@ -241,11 +241,11 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
             </div>
           </KitSection>
 
-          <KitSection id="experiments" title="ExperimentCard" note="The last one has no video, so no duration chip.">
-            <SectionHeading level="display" label="Tried it myself" subtitle="Experiments from inside the trails. Each one opens at its step." />
+          <KitSection id="experiments" title="ExperimentCard" note="Trail experiments and a build-log clip (the third). The last one has no video, so no chip.">
+            <SectionHeading level="display" label="On the bench" subtitle="Experiments from the trails and clips from the build logs." />
             <ExperimentRow>
               {EXPERIMENTS.map((e) => (
-                <ExperimentCard key={`${e.slug}-${e.step}`} data={e} />
+                <ExperimentCard key={e.key} data={e} />
               ))}
             </ExperimentRow>
           </KitSection>

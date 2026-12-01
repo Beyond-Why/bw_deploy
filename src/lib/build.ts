@@ -44,7 +44,7 @@ export interface BuildData {
   status: SeriesStatus;
   description: string;
   milestones: Milestone[];
-  latestLog: BuildLog;
+  latestLog: BuildLog | null;
   explorations: { slug: string; title: string; summary?: TrailSummary }[];
 }
 

@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "explorationId": "188eced3-5860-47a5-97da-0951ffae929d",
+  "slug": "sample-trail",
+  "question": "Why does light, or a thrown ball, seem to know the best path in advance?",
+  "started": "2026-10-02",
+  "updated": "2026-12-01",
+  "summary": {
+    "sources": 3,
+    "deadEnds": 1,
+    "experiments": 1,
+    "openThreads": 1,
+    "text": "3 sources · 1 dead end · 1 experiment · 1 open thread"
+  },
+  "resources": [
+    {
+      "key": "youtube:qJZ1Ez28C-A",
+      "type": "video",
+      "title": "The Strangest Implication of Quantum Mechanics",
+      "url": "https://www.youtube.com/watch?v=qJZ1Ez28C-A",
+      "thumbnail": "https://i.ytimg.com/vi/qJZ1Ez28C-A/hqdefault.jpg"
+    },
+    {
+      "key": "url:feynmanlectures.caltech.edu/II_19.html",
+      "type": "book",
+      "title": "The Feynman Lectures on Physics, vol. 2",
+      "url": "https://www.feynmanlectures.caltech.edu/II_19.html"
+    },
+    {
+      "key": "note:the-all-possible-paths-claim-debunked",
+      "type": "video",
+      "title": "The \"all possible paths\" claim, debunked",
+      "url": null
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "question",
+      "text": "Why does light, or a thrown ball, seem to know the best path in advance?"
+    },
+    {
+      "n": 2,
+      "kind": "source",
+      "resource": "youtube:qJZ1Ez28C-A",
+      "locator": "3:10",
+      "at": 190,
+      "took": "nature can be written as picking the path that keeps the action smallest",
+      "led": "wanted the real derivation"
+    },
+    {
+      "n": 3,
+      "kind": "source",
+      "resource": "url:feynmanlectures.caltech.edu/II_19.html",
+      "locator": "ch.19",
+      "took": "same physics as Newton, written as one rule over the whole path",
+      "led": "is \"choosing\" the right word?"
+    },
+    {
+      "n": 4,
+      "kind": "deadEnd",
+      "resource": "note:the-all-possible-paths-claim-debunked",
+      "why": "it's a way of calculating, not a proven picture",
+      "led": "rewrote my explanation without \"tries\""
+    },
+    {
+      "n": 5,
+      "kind": "experiment",
+      "title": "A laser through a tank of water",
+      "media": [
+        "clip.mp4"
+      ],
+      "tried": "moved the crossing point",
+      "saw": "the bend sits where travel time is shortest"
+    },
+    {
+      "n": 6,
+      "kind": "now",
+      "text": "The rule describes the path; nothing has to choose it",
+      "from": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "n": 7,
+      "kind": "openThread",
+      "text": "Do ant colonies minimise in the same sense?",
+      "next": null
+    }
+  ],
+  "links": [
+    {
+      "from": 1,
+      "to": 2,
+      "label": "led me to"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "led me to"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "contradicted"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "label": "tested in"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "so I think"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "label": "opened"
+    }
+  ],
+  "layout": {}
+}

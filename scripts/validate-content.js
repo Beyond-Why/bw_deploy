@@ -1,11 +1,14 @@
 /* ──────────────────────────────────────────────────────────────
-   Content identity validation.
+   Content validation. Errors fail `next build`.
 
-   Every MDX content entity (Deep Dive series/episodes, Builder Log
-   series/episodes, Insight Card collections/cards) must carry a
-   permanent `id` (UUID) in its frontmatter, unique across all content.
-   Future database engagement records reference this id — never the
-   slug, which can change.
+   1. Identity: every content entity carries a permanent `id` (UUID) in
+      its frontmatter, unique across all content types. Database
+      engagement records reference this id, never the slug.
+   2. v2 content (explorations, builds, build logs, quick questions,
+      topics): required fields, enums, dates, trail.json shape, and every
+      cross-reference. Frontmatter is documented in CLAUDE.md
+      ("Content model"); the enums below mirror src/lib/explore.ts,
+      src/lib/build.ts and src/lib/trail.ts.
 
    Run standalone: node scripts/validate-content.js
    Also invoked from next.config.ts during `next build`.
@@ -20,21 +23,40 @@ const CONTENT_DIR = path.join(process.cwd(), "src", "content");
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const MOTIFS = ["path", "orbit", "arm", "swarm", "field", "fork", "spin", "level", "wave", "latch"];
+const TONES = ["peri", "sand", "sage", "clay"];
+const HIGHLIGHTS = ["breakthrough", "milestone"];
+const BUILD_STATUS = ["active", "paused", "shipped", "planned"];
+const KIT_STATUS = ["none", "planned", "notify", "on-sale"];
+const LINK_TYPES = ["exploration", "build", "step"];
+const STEP_KINDS = ["question", "source", "deadEnd", "insight", "experiment", "now", "openThread"];
+const LINK_LABELS = ["led me to", "went deeper", "contradicted", "tested in", "so I think", "opened", "reframed"];
+const SOURCE_TYPES = ["video", "article", "book", "paper", "podcast", "conversation", "tool", "course", "datasheet"];
+const LOG_FILE = /^(\d{2,})-[a-z0-9]+(?:-[a-z0-9]+)*\.mdx$/;
+
 function listDirs(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
-    .map((e) => e.name);
+    .map((e) => e.name)
+    .sort();
+}
+
+function listFiles(dir, re) {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && re.test(e.name))
+    .map((e) => e.name)
+    .sort();
 }
 
 /**
- * Every MDX file that represents a real, authored content entity.
- * Zero-byte placeholder files (scaffolding for content not yet
- * written) are skipped — they carry no title/content either, so
- * they aren't a content entity yet.
+ * Legacy MDX entities (Deep Dives, Builder Logs, Insight Cards). Zero-byte
+ * placeholder files are skipped: they aren't a content entity yet.
  */
-function collectRequiredFiles() {
+function collectLegacyFiles() {
   const files = [];
 
   for (const type of ["deep-dives", "builder-log"]) {
@@ -67,53 +89,426 @@ function collectRequiredFiles() {
 }
 
 function validateContent() {
-  const files = collectRequiredFiles();
   const errors = [];
+  const warnings = [];
   const idToFiles = new Map();
+  let fileCount = 0;
 
-  for (const filePath of files) {
-    const rel = path.relative(process.cwd(), filePath);
-    const raw = fs.readFileSync(filePath, "utf-8");
-    const { data } = matter(raw);
+  const rel = (p) => path.relative(process.cwd(), p);
+
+  function readFrontmatter(filePath) {
+    fileCount++;
+    let parsed;
+    try {
+      parsed = matter(fs.readFileSync(filePath, "utf-8"));
+    } catch (e) {
+      errors.push(`Can't parse frontmatter (${e.message.split("\n")[0]}): ${rel(filePath)}`);
+      return null;
+    }
+    // YAML turns 2026-11-31 into a Date that rolls over to 1 Dec, so
+    // impossible dates are caught in the raw text.
+    for (const m of (parsed.matter || "").matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) {
+      if (!isDay(m[0])) errors.push(`"${m[0]}" isn't a real date: ${rel(filePath)}`);
+    }
+    return parsed;
+  }
+
+  function checkId(data, filePath) {
     const id = data.id;
-
     if (!id || typeof id !== "string" || id.trim() === "") {
-      errors.push(`Missing "id" in frontmatter: ${rel}`);
-      continue;
+      errors.push(`Missing "id" in frontmatter: ${rel(filePath)}`);
+      return;
     }
     if (!UUID_RE.test(id)) {
-      errors.push(`Invalid UUID for "id" (${id}) in: ${rel}`);
-      continue;
+      errors.push(`Invalid UUID for "id" (${id}) in: ${rel(filePath)}`);
+      return;
     }
+    if (!idToFiles.has(id)) idToFiles.set(id, []);
+    idToFiles.get(id).push(rel(filePath));
+  }
 
+  /* ── Field helpers: each pushes an error naming the file and field. ── */
+  const isDay = (v) => {
+    if (v instanceof Date) return !isNaN(v.getTime());
+    if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const d = new Date(`${v}T00:00:00Z`);
+    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+  };
+  const dayString = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v));
+  const where = (filePath, field) => `"${field}" in ${rel(filePath)}`;
+
+  function reqString(data, field, filePath) {
+    const v = data[field];
+    if (typeof v !== "string" || v.trim() === "") {
+      errors.push(`Missing or empty ${where(filePath, field)}`);
+      return false;
+    }
+    return true;
+  }
+  function optString(data, field, filePath) {
+    if (data[field] !== undefined && (typeof data[field] !== "string" || data[field].trim() === "")) {
+      errors.push(`${where(filePath, field)} must be a non-empty string`);
+    }
+  }
+  function reqDay(data, field, filePath) {
+    if (data[field] === undefined) errors.push(`Missing ${where(filePath, field)}`);
+    else if (!isDay(data[field])) errors.push(`${where(filePath, field)} must be a real date, YYYY-MM-DD (got "${dayString(data[field])}")`);
+  }
+  function optDay(data, field, filePath) {
+    if (data[field] !== undefined) reqDay(data, field, filePath);
+  }
+  function oneOf(value, allowed, label) {
+    if (!allowed.includes(value)) errors.push(`${label} must be one of ${allowed.join(" | ")} (got "${value}")`);
+  }
+  function optOneOf(data, field, allowed, filePath) {
+    if (data[field] !== undefined) oneOf(data[field], allowed, where(filePath, field));
+  }
+  function optBool(data, field, filePath) {
+    if (data[field] !== undefined && typeof data[field] !== "boolean") errors.push(`${where(filePath, field)} must be true or false`);
+  }
+  function stringList(data, field, filePath, { required = false } = {}) {
+    const v = data[field];
+    if (v === undefined) {
+      if (required) errors.push(`Missing ${where(filePath, field)} (a list)`);
+      return [];
+    }
+    if (!Array.isArray(v) || v.some((x) => typeof x !== "string" || x.trim() === "")) {
+      errors.push(`${where(filePath, field)} must be a list of strings`);
+      return [];
+    }
+    return v;
+  }
+  function cardArt(data, filePath) {
+    optString(data, "thumbnail", filePath);
+    optString(data, "thumbnailAlt", filePath);
+    optOneOf(data, "motif", MOTIFS, filePath);
+    optOneOf(data, "tone", TONES, filePath);
+  }
+
+  /* ── 1. Legacy content: identity only, as before. ── */
+  for (const filePath of collectLegacyFiles()) {
+    const parsed = readFrontmatter(filePath);
+    if (!parsed) continue;
+    const { data } = parsed;
+    checkId(data, filePath);
     // A Builder Log's file name is its day (episode_40.mdx = day 40), and
     // the frontmatter episode number must say the same.
     const dayMatch = /builder-log[\\/][^\\/]+[\\/]episode_(\d+)\.mdx$/.exec(filePath);
     if (dayMatch && Number(data.episode) !== Number(dayMatch[1])) {
       errors.push(
-        `Builder Log "episode" (${data.episode}) must match its file's day (${dayMatch[1]}): ${rel}`
+        `Builder Log "episode" (${data.episode}) must match its file's day (${dayMatch[1]}): ${rel(filePath)}`
       );
     }
-
-    if (!idToFiles.has(id)) idToFiles.set(id, []);
-    idToFiles.get(id).push(rel);
   }
 
+  /* ── 2. Topics ── */
+  const topicsPath = path.join(CONTENT_DIR, "topics.json");
+  const topics = new Set();
+  if (fs.existsSync(topicsPath)) {
+    try {
+      const list = JSON.parse(fs.readFileSync(topicsPath, "utf-8"));
+      if (!Array.isArray(list)) throw new Error("expected a list");
+      for (const t of list) {
+        if (!t || typeof t.slug !== "string" || typeof t.label !== "string") {
+          errors.push(`Each topic needs "slug" and "label": ${rel(topicsPath)}`);
+        } else if (topics.has(t.slug)) {
+          errors.push(`Duplicate topic "${t.slug}": ${rel(topicsPath)}`);
+        } else topics.add(t.slug);
+      }
+    } catch (e) {
+      errors.push(`Can't read ${rel(topicsPath)}: ${e.message}`);
+    }
+  }
+  function checkTopic(data, filePath) {
+    if (!reqString(data, "topic", filePath)) return;
+    if (!topics.has(data.topic)) errors.push(`Unknown topic "${data.topic}" in ${rel(filePath)} (see src/content/topics.json)`);
+  }
+
+  /* ── 3. Explorations ── */
+  // slug → { draft, steps: Set<number> | null }
+  const explorations = new Map();
+  const explorationsDir = path.join(CONTENT_DIR, "explorations");
+  for (const slug of listDirs(explorationsDir)) {
+    const dir = path.join(explorationsDir, slug);
+    const indexPath = path.join(dir, "index.mdx");
+    if (!fs.existsSync(indexPath)) {
+      errors.push(`Missing index.mdx in ${rel(dir)}`);
+      continue;
+    }
+    const parsed = readFrontmatter(indexPath);
+    if (!parsed) continue;
+    const { data } = parsed;
+    checkId(data, indexPath);
+    reqString(data, "title", indexPath);
+    checkTopic(data, indexPath);
+    reqString(data, "teaser", indexPath);
+    reqDay(data, "published", indexPath);
+    optDay(data, "updated", indexPath);
+    optString(data, "description", indexPath);
+    optString(data, "seoTitle", indexPath);
+    optBool(data, "draft", indexPath);
+    cardArt(data, indexPath);
+    stringList(data, "keywords", indexPath);
+    for (const from of stringList(data, "redirectFrom", indexPath)) {
+      if (!from.startsWith("/")) errors.push(`"redirectFrom" paths must start with "/" (got "${from}") in ${rel(indexPath)}`);
+    }
+
+    const entry = { draft: data.draft === true, steps: null };
+    explorations.set(slug, entry);
+
+    const trailPath = path.join(dir, "trail.json");
+    if (!fs.existsSync(trailPath)) {
+      if (fs.existsSync(path.join(dir, "log.md"))) {
+        warnings.push(`${rel(dir)} has log.md but no trail.json (run: npm run trail -- ${rel(path.join(dir, "log.md"))})`);
+      }
+      continue;
+    }
+    fileCount++;
+    let trail;
+    try {
+      trail = JSON.parse(fs.readFileSync(trailPath, "utf-8"));
+    } catch (e) {
+      errors.push(`${rel(trailPath)} isn't valid JSON: ${e.message}`);
+      continue;
+    }
+    entry.steps = validateTrail(trail, { slug, id: data.id, file: rel(trailPath) });
+  }
+
+  function validateTrail(trail, { slug, id, file }) {
+    const bad = (msg) => errors.push(`${file}: ${msg}`);
+    if (trail.version !== 1) bad(`"version" must be 1 (got ${JSON.stringify(trail.version)})`);
+    if (trail.explorationId !== id) bad(`"explorationId" (${trail.explorationId}) must equal the id in index.mdx (${id})`);
+    if (trail.slug !== slug) bad(`"slug" (${trail.slug}) must equal the folder name (${slug})`);
+
+    const resources = new Map();
+    for (const r of Array.isArray(trail.resources) ? trail.resources : []) {
+      if (!r || typeof r.key !== "string") { bad("a resource has no key"); continue; }
+      if (resources.has(r.key)) bad(`resource "${r.key}" is listed twice`);
+      if (!/^(youtube|doi|isbn|arxiv|url|note):./.test(r.key)) bad(`resource key "${r.key}" has an unknown prefix`);
+      if (!SOURCE_TYPES.includes(r.type)) bad(`resource "${r.key}" has unknown type "${r.type}"`);
+      resources.set(r.key, r);
+    }
+    if (!Array.isArray(trail.resources)) bad(`"resources" must be a list`);
+
+    const steps = Array.isArray(trail.steps) ? trail.steps : [];
+    if (!Array.isArray(trail.steps) || steps.length === 0) bad(`"steps" must be a non-empty list`);
+    const numbers = new Set();
+    steps.forEach((s, i) => {
+      if (!s || s.n !== i + 1) bad(`steps must be numbered 1..N with no gaps: position ${i + 1} has n = ${s && s.n}`);
+      if (s) numbers.add(s.n);
+      if (!s || !STEP_KINDS.includes(s.kind)) { bad(`step ${i + 1} has unknown kind "${s && s.kind}"`); return; }
+      if ((s.kind === "source" || s.kind === "deadEnd") && !resources.has(s.resource)) {
+        bad(`step ${s.n} uses resource "${s.resource}", which isn't in "resources"`);
+      }
+      if (s.kind === "experiment" && !s.title) bad(`experiment step ${s.n} has no title`);
+    });
+    if (steps[0] && steps[0].kind !== "question") bad(`step 1 must be the question`);
+
+    for (const l of Array.isArray(trail.links) ? trail.links : []) {
+      if (!numbers.has(l.from) || !numbers.has(l.to)) bad(`link ${l.from} → ${l.to} points at a step that doesn't exist`);
+      if (!LINK_LABELS.includes(l.label)) bad(`link ${l.from} → ${l.to} has unknown label "${l.label}"`);
+    }
+    if (!Array.isArray(trail.links)) bad(`"links" must be a list`);
+
+    const count = (k) => steps.filter((s) => s && s.kind === k).length;
+    const expect = {
+      sources: count("source") + count("deadEnd"),
+      deadEnds: count("deadEnd"),
+      experiments: count("experiment"),
+      openThreads: count("openThread"),
+    };
+    for (const [k, v] of Object.entries(expect)) {
+      if (!trail.summary || trail.summary[k] !== v) bad(`summary.${k} should be ${v} (regenerate with npm run trail)`);
+    }
+    return numbers;
+  }
+
+  /* ── 4. Builds and build logs ── */
+  const builds = new Map(); // slug → { draft }
+  const buildNumbers = new Map();
+  const buildRefs = []; // exploration references, checked once all are known
+  const buildsDir = path.join(CONTENT_DIR, "builds");
+  for (const slug of listDirs(buildsDir)) {
+    const dir = path.join(buildsDir, slug);
+    const indexPath = path.join(dir, "index.mdx");
+    if (!fs.existsSync(indexPath)) {
+      errors.push(`Missing index.mdx in ${rel(dir)}`);
+      continue;
+    }
+    const parsed = readFrontmatter(indexPath);
+    if (!parsed) continue;
+    const { data } = parsed;
+    const draft = data.draft === true;
+    builds.set(slug, { draft });
+    checkId(data, indexPath);
+    if (!Number.isInteger(data.number) || data.number < 1) {
+      errors.push(`${where(indexPath, "number")} must be a whole number from 1`);
+    } else if (buildNumbers.has(data.number)) {
+      errors.push(`Build number ${data.number} is used by both ${buildNumbers.get(data.number)} and ${rel(indexPath)}`);
+    } else buildNumbers.set(data.number, rel(indexPath));
+    reqString(data, "title", indexPath);
+    checkTopic(data, indexPath);
+    if (reqString(data, "status", indexPath)) oneOf(data.status, BUILD_STATUS, where(indexPath, "status"));
+    reqString(data, "description", indexPath);
+    reqDay(data, "started", indexPath);
+    optBool(data, "draft", indexPath);
+    cardArt(data, indexPath);
+
+    if (!Array.isArray(data.milestones) || data.milestones.length === 0) {
+      errors.push(`${where(indexPath, "milestones")} must be a non-empty list`);
+    } else {
+      data.milestones.forEach((m, i) => {
+        const at = `milestone ${i + 1} in ${rel(indexPath)}`;
+        if (!m || typeof m.title !== "string" || !m.title.trim()) errors.push(`${at} has no title`);
+        if (!m || !isDay(m.date)) errors.push(`${at} needs a real "date" (YYYY-MM-DD)`);
+        if (!m || typeof m.done !== "boolean") errors.push(`${at} needs "done: true | false"`);
+        if (m && m.highlight !== undefined) oneOf(m.highlight, HIGHLIGHTS, `"highlight" of ${at}`);
+      });
+    }
+
+    for (const s of stringList(data, "explorations", indexPath, { required: true })) {
+      buildRefs.push({ slug: s, from: rel(indexPath), draft });
+    }
+
+    const kit = data.kit;
+    if (!kit || typeof kit !== "object") errors.push(`Missing ${where(indexPath, "kit")} ({ status, url? })`);
+    else {
+      oneOf(kit.status, KIT_STATUS, `"kit.status" in ${rel(indexPath)}`);
+      if (kit.url !== undefined && typeof kit.url !== "string") errors.push(`"kit.url" in ${rel(indexPath)} must be a string`);
+    }
+    if (data.parts !== undefined) {
+      if (!Array.isArray(data.parts)) errors.push(`${where(indexPath, "parts")} must be a list`);
+      else data.parts.forEach((p, i) => {
+        if (!p || typeof p.name !== "string" || !Number.isFinite(p.qty)) {
+          errors.push(`part ${i + 1} in ${rel(indexPath)} needs "name" and a numeric "qty"`);
+        }
+      });
+    }
+    if (data.files !== undefined) {
+      if (!Array.isArray(data.files)) errors.push(`${where(indexPath, "files")} must be a list`);
+      else data.files.forEach((f, i) => {
+        if (!f || typeof f.label !== "string" || typeof f.href !== "string") {
+          errors.push(`file ${i + 1} in ${rel(indexPath)} needs "label" and "href"`);
+        }
+      });
+    }
+
+    const logsDir = path.join(dir, "logs");
+    const logNumbers = new Map();
+    for (const name of listFiles(logsDir, /\.mdx?$/)) {
+      const logPath = path.join(logsDir, name);
+      const m = LOG_FILE.exec(name);
+      if (!m) {
+        errors.push(`Build log file names must look like NN-<slug>.mdx: ${rel(logPath)}`);
+        continue;
+      }
+      const n = Number(m[1]);
+      if (logNumbers.has(n)) errors.push(`Build log number ${m[1]} is used twice: ${logNumbers.get(n)} and ${rel(logPath)}`);
+      else logNumbers.set(n, rel(logPath));
+
+      const logParsed = readFrontmatter(logPath);
+      if (!logParsed) continue;
+      const ld = logParsed.data;
+      checkId(ld, logPath);
+      reqString(ld, "title", logPath);
+      reqDay(ld, "date", logPath);
+      reqString(ld, "expected", logPath);
+      reqString(ld, "happened", logPath);
+      optString(ld, "broke", logPath);
+      optString(ld, "video", logPath);
+      optOneOf(ld, "highlight", HIGHLIGHTS, logPath);
+      optBool(ld, "draft", logPath);
+      for (const s of stringList(ld, "explorations", logPath)) {
+        buildRefs.push({ slug: s, from: rel(logPath), draft: draft || ld.draft === true });
+      }
+    }
+  }
+
+  function checkPublishedRef(ref, target, label) {
+    if (!ref.draft && target.draft) {
+      errors.push(`${ref.from} is published but links to the draft ${label}; it would break in production`);
+    }
+  }
+
+  for (const ref of buildRefs) {
+    const e = explorations.get(ref.slug);
+    if (!e) errors.push(`${ref.from} lists exploration "${ref.slug}", which doesn't exist`);
+    else checkPublishedRef(ref, e, `exploration "${ref.slug}"`);
+  }
+
+  /* ── 5. Quick questions ── */
+  const questionsDir = path.join(CONTENT_DIR, "questions");
+  for (const name of listFiles(questionsDir, /\.mdx?$/)) {
+    const qPath = path.join(questionsDir, name);
+    if (!name.endsWith(".md")) {
+      errors.push(`Quick questions are .md files: ${rel(qPath)}`);
+      continue;
+    }
+    const parsed = readFrontmatter(qPath);
+    if (!parsed) continue;
+    const { data } = parsed;
+    checkId(data, qPath);
+    reqString(data, "question", qPath);
+    reqString(data, "hook", qPath);
+    reqDay(data, "published", qPath);
+    optBool(data, "draft", qPath);
+    const ref = { from: rel(qPath), draft: data.draft === true };
+
+    const links = data.links;
+    if (!Array.isArray(links) || links.length < 1 || links.length > 3) {
+      errors.push(`${where(qPath, "links")} must list 1 to 3 links`);
+      continue;
+    }
+    links.forEach((l, i) => {
+      const at = `link ${i + 1} in ${rel(qPath)}`;
+      if (!l || !LINK_TYPES.includes(l.type)) {
+        errors.push(`${at}: "type" must be one of ${LINK_TYPES.join(" | ")}`);
+        return;
+      }
+      if (typeof l.slug !== "string" || !l.slug) {
+        errors.push(`${at} has no "slug"`);
+        return;
+      }
+      if (l.type === "build") {
+        const b = builds.get(l.slug);
+        if (!b) errors.push(`${at} points at build "${l.slug}", which doesn't exist`);
+        else checkPublishedRef(ref, b, `build "${l.slug}"`);
+        return;
+      }
+      const e = explorations.get(l.slug);
+      if (!e) {
+        errors.push(`${at} points at exploration "${l.slug}", which doesn't exist`);
+        return;
+      }
+      checkPublishedRef(ref, e, `exploration "${l.slug}"`);
+      if (l.type === "step") {
+        if (!Number.isInteger(l.step)) errors.push(`${at} is a step link but has no "step" number`);
+        else if (!e.steps) errors.push(`${at} points at step ${l.step} of "${l.slug}", which has no trail.json`);
+        else if (!e.steps.has(l.step)) errors.push(`${at} points at step ${l.step} of "${l.slug}", which doesn't exist`);
+      } else if (l.step !== undefined) {
+        errors.push(`${at} has a "step" but its type is "${l.type}" (use type: step)`);
+      }
+    });
+  }
+
+  /* ── Ids are unique across every content type ── */
   for (const [id, filesWithId] of idToFiles) {
     if (filesWithId.length > 1) {
       errors.push(`Duplicate "id" (${id}) shared by: ${filesWithId.join(", ")}`);
     }
   }
 
+  for (const w of warnings) console.warn(`content warning: ${w}`);
+
   if (errors.length > 0) {
     const message = [
-      "Content identity validation failed:",
+      "Content validation failed:",
       ...errors.map((e) => `  - ${e}`),
     ].join("\n");
     throw new Error(message);
   }
 
-  return { fileCount: files.length, uniqueIds: idToFiles.size };
+  return { fileCount, uniqueIds: idToFiles.size };
 }
 
 module.exports = { validateContent };
@@ -122,7 +517,7 @@ if (require.main === module) {
   try {
     const { fileCount, uniqueIds } = validateContent();
     console.log(
-      `Content identity validation passed (${fileCount} files, ${uniqueIds} unique ids).`
+      `Content validation passed (${fileCount} files, ${uniqueIds} unique ids).`
     );
   } catch (err) {
     console.error(err instanceof Error ? err.message : err);

@@ -63,12 +63,14 @@ export function BuildBanner({ build }: { build: BuildData }) {
             <Timeline entries={entries} direction="down" compact />
           </div>
 
-          <div className={styles.group}>
-            <span className={styles.label}>
-              Log {buildNumber(log.n)} · {formatDayMonth(log.date)} · Latest
-            </span>
-            <ExpectedHappened expected={log.expected} happened={log.happened} note={log.note} />
-          </div>
+          {log && (
+            <div className={styles.group}>
+              <span className={styles.label}>
+                Log {buildNumber(log.n)} · {formatDayMonth(log.date)} · Latest
+              </span>
+              <ExpectedHappened expected={log.expected} happened={log.happened} note={log.note} />
+            </div>
+          )}
 
           {build.explorations.length > 0 && (
             <div className={styles.group}>

@@ -7,29 +7,27 @@
   border-radius: 16px;
 }
 
-.group li + li {
+.item + .item {
   border-top: 1px solid var(--border-subtle);
 }
 
+.item {
+  scroll-margin-top: calc(var(--nav-height) + 24px);
+}
+
 .row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 18px;
+  display: flex;
+  width: 100%;
   align-items: center;
+  justify-content: space-between;
+  gap: 18px;
   min-height: 44px;
   padding: 18px 0;
+  border: 0;
+  background: none;
   color: var(--text-primary);
-  text-decoration: none;
-}
-
-.row:hover {
-  text-decoration: none;
-}
-
-.main {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  text-align: left;
+  cursor: pointer;
 }
 
 .q {
@@ -42,9 +40,74 @@
   text-underline-offset: 4px;
 }
 
-.mins {
-  font: 400 13px var(--font-ui), "Inter", system-ui, sans-serif;
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.chevron {
+  flex: none;
   color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.up {
+  transform: rotate(180deg);
+}
+
+.panel {
+  padding: 0 0 20px;
+}
+
+.hook {
+  margin: 0 0 14px;
+  font: 400 16px/1.6 var(--font-body), "Lora", Georgia, serif;
+  color: var(--text-secondary);
+}
+
+.findLabel {
+  display: block;
+  margin-bottom: 8px;
+  font: 600 11px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: 500 14px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
+}
+
+.link:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.linkIcon {
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
 }
 
 @media (max-width: 640px) {

@@ -1,0 +1,8 @@
+[
+  { "slug": "robotics", "label": "Robotics" },
+  { "slug": "physics", "label": "Physics" },
+  { "slug": "control", "label": "Control" },
+  { "slug": "electronics", "label": "Electronics" },
+  { "slug": "mind", "label": "Mind" },
+  { "slug": "ai", "label": "AI" }
+]

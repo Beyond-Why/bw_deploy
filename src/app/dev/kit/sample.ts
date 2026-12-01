@@ -7,6 +7,7 @@ import {
   type ExperimentCardData,
   type ExplorationCardData,
   type OpenThreadData,
+  type QuickQuestionData,
   type SourceCardData,
 } from "@/lib/explore";
 import type { Trail } from "@/lib/trail";
@@ -101,19 +102,43 @@ export const NEW_THIS_WEEK: ExplorationCardData = card({
   tone: "clay", motif: "wave", summary: { sources: 6, deadEnds: 1, experiments: 0, openThreads: 1, text: "" },
 });
 
-export const QUICK: Pick<ExplorationCardData, "slug" | "title" | "minutes" | "summary">[] = [
-  { slug: "circuit-remember", title: "Can a circuit remember?", minutes: 12, summary: { sources: 4, deadEnds: 0, experiments: 1, openThreads: 0, text: "" } },
-  { slug: "four-propellers", title: "Why does a drone need four propellers?", minutes: 9, summary: { sources: 5, deadEnds: 0, experiments: 0, openThreads: 2, text: "" } },
-  { slug: "battery-work", title: "How does a battery actually work?", minutes: 15, summary: { sources: 6, deadEnds: 1, experiments: 0, openThreads: 0, text: "" } },
-  { slug: "energy-go", title: "Where does the energy actually go?", minutes: 13, summary: { sources: 5, deadEnds: 0, experiments: 0, openThreads: 2, text: "" } },
+export const QUICK: QuickQuestionData[] = [
+  {
+    slug: "circuit-remember", question: "Can a circuit remember?",
+    hook: "Switch it off and on again and it still knows. Two transistors, wired into each other, and something like memory appears.",
+    links: [
+      { type: "exploration", title: "Can a circuit remember?", href: "/explore/circuit-remember" },
+      { type: "step", title: "Step 3 · A two-transistor latch", href: "/explore/circuit-remember#step-3" },
+    ],
+  },
+  {
+    slug: "four-propellers", question: "Why does a drone need four propellers?",
+    hook: "Three would be lighter. Two would be cheaper. Somewhere in the spin of each blade is the reason it's four.",
+    links: [
+      { type: "build", title: "Build 01 · A drone you fly from your phone", href: "/builds/esp32-drone" },
+      { type: "exploration", title: "How does a drone stay level?", href: "/explore/drone-level" },
+    ],
+  },
+  {
+    slug: "battery-work", question: "How does a battery actually work?",
+    hook: "Nothing moves inside it, and yet it pushes. What is it pushing with, and why does it run out?",
+    links: [{ type: "exploration", title: "Where does the energy actually go?", href: "/explore/energy-go" }],
+  },
 ];
 
+const exp = (slug: string, step: number, explorationTitle: string, rest: Omit<ExperimentCardData, "key" | "href" | "from">): ExperimentCardData => ({
+  key: `${slug}#step-${step}`,
+  href: `/explore/${slug}#step-${step}`,
+  from: `Step ${step} · ${explorationTitle}`,
+  ...rest,
+});
+
 export const EXPERIMENTS: ExperimentCardData[] = [
-  { slug: SAMPLE_TRAIL.slug, explorationTitle: "Who told nature which path to take?", step: 5, title: "A laser through a tank of water", tone: "peri", motif: "path", duration: "0:48" },
-  { slug: "drone-level", explorationTitle: "How does a drone stay level?", step: 4, title: "Tuning the gains on my drone", tone: "sage", motif: "level", duration: "1:12" },
-  { slug: "circuit-remember", explorationTitle: "Can a circuit remember?", step: 3, title: "A two-transistor latch", tone: "clay", motif: "latch", duration: "0:35" },
-  { slug: "spinning-top", explorationTitle: "Why does a spinning top stay up?", step: 4, title: "A top on a phone's IMU", tone: "sand", motif: "spin", duration: "0:52" },
-  { slug: "thousand-robots", explorationTitle: "How do a thousand robots think as one?", step: 6, title: "Fifty agents in a sandbox", tone: "sage", motif: "swarm", duration: null },
+  exp(SAMPLE_TRAIL.slug, 5, "Who told nature which path to take?", { title: "A laser through a tank of water", tone: "peri", motif: "path", video: true, duration: "0:48" }),
+  exp("drone-level", 4, "How does a drone stay level?", { title: "Tuning the gains on my drone", tone: "sage", motif: "level", video: true, duration: "1:12" }),
+  { key: "esp32-drone#log-02", href: "/builds/esp32-drone#log-02", from: "Log 02 · A drone you fly from your phone", title: "First signs of life", tone: "clay", motif: "latch", video: true, duration: "0:35" },
+  exp("spinning-top", 4, "Why does a spinning top stay up?", { title: "A top on a phone's IMU", tone: "sand", motif: "spin", video: true, duration: "0:52" }),
+  exp("thousand-robots", 6, "How do a thousand robots think as one?", { title: "Fifty agents in a sandbox", tone: "sage", motif: "swarm" }),
 ];
 
 export const SOURCES: SourceCardData[] = [

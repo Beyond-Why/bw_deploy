@@ -104,6 +104,52 @@ code depends on them.
 - Every content entity keeps a permanent UUID `id` in frontmatter
   (`scripts/validate-content.js` enforces it).
 
+### Frontmatter (enforced by `scripts/validate-content.js`)
+
+Dates are `YYYY-MM-DD`. Any entity can set `draft: true`: shown in dev,
+missing in production. Published content may not link to a draft.
+
+- Exploration `src/content/explorations/<slug>/index.mdx` (+ `log.md`,
+  `trail.json`; a missing `trail.json` means story-only for now):
+  - required: `id` (UUID), `title` (the question), `topic` (a slug in
+    `src/content/topics.json`), `teaser` (one line for cards and the hover
+    card), `published`.
+  - optional: `description`, `updated`, `thumbnail` + `thumbnailAlt`,
+    `motif` (path|orbit|arm|swarm|field|fork|spin|level|wave|latch) +
+    `tone` (peri|sand|sage|clay), `draft`, `redirectFrom` (list of old
+    paths starting with `/`, anchors allowed), `seoTitle`, `keywords`.
+  - card art: `thumbnail` if set, else `motif` + `tone`, else both picked
+    from an FNV-1a hash of the slug (deterministic, never random).
+  - minutes: from the story's word count (200 words a minute).
+- Build `src/content/builds/<slug>/index.mdx`:
+  - required: `id`, `number` (1, 2, ...; unique), `title`, `topic`,
+    `status` (active|paused|shipped|planned), `description`, `started`,
+    `milestones: [{ title, date, done, highlight? (breakthrough|milestone) }]`,
+    `explorations: [slugs]`, `kit: { status (none|planned|notify|on-sale), url? }`.
+  - optional: `parts: [{ name, qty, note?, url? }]`,
+    `files: [{ label, href }]`, `thumbnail`/`motif`/`tone`, `draft`.
+- Build log `src/content/builds/<slug>/logs/NN-<slug>.mdx` (NN unique per
+  build; the MDX body is the full log):
+  - required: `id`, `title`, `date`, `expected`, `happened`.
+  - optional: `broke`, `highlight` (breakthrough|milestone), `video` (a
+    file path or a YouTube URL, Shorts included), `explorations`, `draft`.
+- Quick question `src/content/questions/<slug>.md`:
+  - required: `id`, `question`, `hook` (2-3 lines; must not answer the
+    question), `links` (1-3 of `{ type: exploration|build|step, slug, step? }`;
+    `step` only with type `step`), `published`.
+  - optional: `draft`.
+- `src/content/topics.json`: `[{ "slug", "label" }]`.
+
+### Loaders (`src/lib/loaders/`)
+
+`getExplorations`, `getExploration(slug)`, `getBuilds`, `getBuild(slug)`,
+`getQuestions`, `getTopics`, `getResources`, `getResource(id)`,
+`getExperiments` (experiment steps + build logs with a `video`),
+`getOpenThreads`. `adapters.ts` turns their output into the UI kit's prop
+types (`toExplorationCard`, `toQuickQuestions`, `toExperimentCard`,
+`toSourceCard`, `toOpenThread`, `toBuildData`). `/dev/content` shows all of
+it (dev only).
+
 ## Routes
 
 - `/explore`, `/explore/[slug]` (`?view=trail` for the canvas),
