@@ -10,6 +10,7 @@ import readerStyles from "@/components/reading/EpisodeReader.module.css";
 import { TableOfContents } from "@/components/reading/TableOfContents";
 import type { BookmarkMetadata } from "@/hooks/useBookmark";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
+import { openSidePanel, SidePanel } from "@/components/panel/SidePanel";
 import { DraftPill } from "@/components/ui/DraftPill";
 import { formatLongDate } from "@/lib/dates";
 import styles from "./StoryReader.module.css";
@@ -52,7 +53,7 @@ interface StoryReaderProps {
   rail?: ReactNode;
   /** After the body: "Where this leads". */
   after?: ReactNode;
-  /** Explore mode's sidebar "Explore" tab. */
+  /** The Explore tab: in the side panel, and in Full mode's sidebar. */
   sidebar: ReactNode;
   engagement: StoryEngagement;
   /** Story view shows the table of contents; the trail view doesn't. */
@@ -181,11 +182,7 @@ export function StoryReader({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onComment = useCallback(() => {
-    setTab("comments");
-    if (mode === "focus") switchMode("explore");
-    else sideRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-  }, [mode, switchMode]);
+  const onComment = useCallback(() => openSidePanel("discussion"), []);
 
   const article = (
     <article className={cx(readerStyles.article, styles.storyArticle)}>
@@ -292,6 +289,7 @@ export function StoryReader({
           </div>
         )}
       </div>
+      <SidePanel engagement={engagement} explore={sidebar} hideTab={mode === "explore"} />
     </div>
   );
 }

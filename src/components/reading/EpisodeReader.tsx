@@ -200,6 +200,7 @@ export function ActionBar({
           aria-label={commentLabel ? undefined : "Discussion"}
           title="Discussion"
           onClick={onCommentClick}
+          data-comment-button
         >
           <svg
             className={cx(styles.actionIcon, styles.iconRotateOnHover)}

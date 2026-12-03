@@ -576,3 +576,65 @@
     transition: none;
   }
 }
+
+/* ── Side panel variant ── */
+.panelSort {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  margin-bottom: 16px;
+  padding: 3px;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+}
+
+.panelSort button {
+  min-height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 500 13px var(--font-ui), "Inter", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.panelSort button[aria-pressed="true"] {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.panelSort button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.panelSignIn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  font: 400 14px var(--font-ui), "Inter", system-ui, sans-serif;
+  font-style: normal;
+}
+
+.panelSignIn:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panelSignInMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 12px;
+}

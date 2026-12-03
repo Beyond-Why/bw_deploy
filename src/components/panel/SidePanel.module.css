@@ -1,0 +1,209 @@
+/* docs/design/v2/reference/side-panel-overlay.html, side-panel-sizes.html */
+
+/* Closed: a tab on the right edge, halfway down. 768px and up. */
+.tab {
+  position: fixed;
+  right: 0;
+  top: calc(50% + var(--nav-height) / 2);
+  transform: translateY(-50%);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 40px;
+  padding: 14px 0;
+  border: 1px solid var(--border-medium);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: 500 12.5px/1 var(--font-ui), "Inter", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text-primary);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.04em;
+}
+
+.rule {
+  width: 20px;
+  height: 1px;
+  background: var(--border-medium);
+}
+
+.away {
+  visibility: hidden;
+}
+
+/* The tab hides while the photo lightbox is open. */
+:global(body:has([data-lightbox])) .tab {
+  visibility: hidden;
+}
+
+.dim {
+  position: fixed;
+  inset: var(--nav-height) 0 0 0;
+  z-index: 95;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.panel {
+  position: fixed;
+  top: var(--nav-height);
+  right: 0;
+  bottom: 0;
+  z-index: 96;
+  width: min(400px, calc(100vw - 48px));
+  border-left: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  box-shadow: -24px 0 60px -20px rgba(0, 0, 0, 0.85);
+}
+
+.dim[hidden],
+.panel[hidden] {
+  display: none;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.head {
+  flex: none;
+  padding: 18px 22px 12px;
+}
+
+.grab {
+  display: none;
+}
+
+.headRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font: 400 24px/1.2 var(--font-heading), "DM Serif Display", Georgia, serif;
+  color: var(--text-primary);
+}
+
+.count {
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font: 500 13.5px var(--font-ui), "Inter", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.pill[aria-selected="true"] {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--text-primary);
+}
+
+.pill:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 22px 32px;
+}
+
+/* Phones: a bottom sheet, about 85% of the screen. */
+@media (max-width: 767px) {
+  .tab {
+    display: none;
+  }
+
+  .dim {
+    inset: 0;
+    z-index: 110;
+  }
+
+  .panel {
+    top: auto;
+    left: 0;
+    width: auto;
+    height: 85dvh;
+    z-index: 111;
+    border-left: 0;
+    border-top: 1px solid var(--border-medium);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.8);
+  }
+
+  .head {
+    padding: 10px 18px 10px;
+    touch-action: none;
+  }
+
+  .grab {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 4px;
+    background: var(--border-medium);
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .scroll {
+    padding: 4px 18px 24px;
+  }
+}

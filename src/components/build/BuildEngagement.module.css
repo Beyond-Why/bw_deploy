@@ -45,10 +45,6 @@
   outline-offset: 2px;
 }
 
-.thread {
-  padding-top: 24px;
-}
-
 @media (max-width: 640px) {
   .box { padding: 16px; }
   .head { font-size: 19px; }

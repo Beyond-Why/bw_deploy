@@ -1,6 +1,7 @@
 import styles from "./Navigation.module.css";
 import { Logo } from "./Logo";
 import { ModeToggleBtn } from "./ModeToggleBtn";
+import { PanelNavButton } from "./panel/PanelNavButton";
 import { UserDropdown } from "./ui/UserDropdown";
 import { SignInButton } from "./auth/SignInButton";
 import { NotificationBell } from "./NotificationBell";
@@ -18,6 +19,7 @@ export async function Navigation() {
         <div className={styles.rightSection}>
           <div className={styles.tools}>
             <ModeToggleBtn />
+            <PanelNavButton />
             {profile ? (
               <>
                 <NotificationBell />

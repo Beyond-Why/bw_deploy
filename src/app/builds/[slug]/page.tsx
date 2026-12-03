@@ -5,6 +5,7 @@ import "@/components/mdx/katex";
 import { mdxComponents } from "@/components/mdx/MDXComponents";
 import { mdxOptions } from "@/components/mdx/mdxOptions";
 import { BuildActions, BuildDiscussion } from "@/components/build/BuildEngagement";
+import { SidePanel } from "@/components/panel/SidePanel";
 import { Countdown } from "@/components/build/Countdown";
 import { LiveDot } from "@/components/build/BuildBanner";
 import { LogList, type LogListRow } from "@/components/build/LogList";
@@ -254,7 +255,7 @@ export default async function BuildPage({ params, searchParams }: PageProps) {
           </h2>
           {rows.length === 0 && <p className={styles.muted}>No logs yet.</p>}
           <LogList rows={rows} className={styles.logs} moreClassName={styles.more} />
-          <div id="discussion" className={styles.discussion}>
+          <div className={styles.discussion}>
             <BuildDiscussion engagement={engagement} />
           </div>
         </section>
@@ -305,6 +306,7 @@ export default async function BuildPage({ params, searchParams }: PageProps) {
           </section>
         )}
       </div>
+      <SidePanel engagement={engagement} />
     </div>
   );
 }

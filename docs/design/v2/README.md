@@ -187,7 +187,7 @@ Used for builds. Decided 1 Dec 2026 (replaces the rings and dashed future):
 - Header: 01, grey kicker, live dot + "Updated N days ago" while active,
   h1, subtitle (the description); then like · "N comments" · save · share
   on the left and the countdown on the right. "N comments" scrolls to the
-  discussion box (step 3: opens the side panel).
+  discussion box (opens the side panel).
 - The milestone strip (Timeline across, between two rules), the overview,
   then "Build log" with no extra gap (40px).
 - The log: newest first on one rail (date column, a circle per log, a star
@@ -207,7 +207,7 @@ Used for builds. Decided 1 Dec 2026 (replaces the rings and dashed future):
 - The newest 5 logs; "Show N earlier logs" adds 5 more in place. Milestones
   always show. A link to a hidden `#log-NN` opens up to it.
 - After the log: a box "N people are talking about this build" + **Open
-  discussion** (until step 3 it opens the comments in place). "Questions
+  discussion · N**, which opens the side panel. "Questions
   this build raised" and the bottom comments section are gone. Parts and
   Files stay.
 
@@ -365,6 +365,23 @@ wins once the step that builds it lands.
   compass button in the navbar on explorations).
 - Later (January): on screens wide enough that nothing has to move, the
   panel may take its own space instead.
+- Built in v2-panel (`src/components/panel/SidePanel.tsx`): the tab is a
+  40px button (aria-expanded, aria-controls) from 768px; the panel grows
+  from the tab's box with a clip-path inset (250ms ease-out; tab content
+  out over the first 100ms, panel content in over the last 120ms);
+  reduced motion is a 150ms fade. The panel is a modal dialog (focus kept
+  inside, page scroll locked with a stable scrollbar gutter so nothing
+  moves). Phones: a sheet 85% of the screen with a grab handle; drag the
+  handle down or ✕ to close. Comments mount the first time the panel opens
+  (or the tab is hovered or focused). `openSidePanel(tab)` opens it from
+  anywhere: the build header's comment button, "Open discussion · N", an
+  exploration's comment button, the navbar compass (phones, explorations).
+  The tab hides while the photo lightbox is open and in an exploration's
+  Full mode (its own sidebar; step 4 removes Full mode).
+- Explore tab: "The build this feeds" (builds whose `explorations` lists
+  this slug), then "Keep exploring": up to 5 compact rows (120px thumbnail,
+  title, grey "Topic · N min · age"), same topic first, then newest; never
+  the current page; drafts only where drafts show.
 
 ### Exploration page
 - URL is `/<slug>`; `/explore/<slug>` redirects (308). Builds move to

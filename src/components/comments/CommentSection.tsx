@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useComments, type CommentContentType, type CommentWithReplies } from "@/hooks/useComments";
 import { useToastContext } from "@/components/ui/Toast";
 import { CommentInput } from "./CommentInput";
@@ -30,6 +30,10 @@ interface CommentSectionProps {
    *  view from running long; the episode sidebar omits it (shows all). */
   initialVisibleCount?: number;
   className?: string;
+  /** "panel": no count heading (the side panel shows it), a Newest | Top switch. */
+  variant?: "default" | "panel";
+  /** Called with the loaded comment count. */
+  onTotalChange?: (n: number) => void;
 }
 
 const AUTH_ERROR_MESSAGE = "__AUTH__";
@@ -67,6 +71,8 @@ export function CommentSection({
   showEpisodeTags = false,
   initialVisibleCount,
   className,
+  variant = "default",
+  onTotalChange,
 }: CommentSectionProps) {
   const composerId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -89,6 +95,10 @@ export function CommentSection({
     deleteComment,
     deleteThread,
   } = useComments(contentId ? { contentId } : { seriesId });
+
+  useEffect(() => {
+    if (!isLoading && !error) onTotalChange?.(totalCount);
+  }, [isLoading, error, totalCount, onTotalChange]);
 
   const handlePostTopLevel = (body: string) => {
     if (!postContentId || !seriesId) return Promise.resolve();
@@ -162,6 +172,16 @@ export function CommentSection({
 
   return (
     <div className={cx(styles.section, className)}>
+      {variant === "panel" ? (
+        <div className={styles.panelSort} role="group" aria-label="Sort comments">
+          <button type="button" aria-pressed={sort === "newest"} onClick={() => setSort("newest")}>
+            Newest
+          </button>
+          <button type="button" aria-pressed={sort === "top"} onClick={() => setSort("top")}>
+            Top
+          </button>
+        </div>
+      ) : (
       <div className={styles.header}>
         <h3 className={styles.countHeading}>
           {totalCount} {totalCount === 1 ? "Comment" : "Comments"}
@@ -184,6 +204,7 @@ export function CommentSection({
           </button>
         </div>
       </div>
+      )}
 
       {user ? (
         <CommentInput
@@ -193,7 +214,12 @@ export function CommentSection({
           onSubmit={handlePostTopLevel}
         />
       ) : (
-        <button type="button" className={styles.signInPrompt} onClick={onRequestAuth}>
+        <button type="button" className={cx(styles.signInPrompt, variant === "panel" && styles.panelSignIn)} onClick={onRequestAuth}>
+          {variant === "panel" && (
+            <span className={styles.panelSignInMark} aria-hidden="true">
+              ?
+            </span>
+          )}
           Log in to join the conversation
         </button>
       )}

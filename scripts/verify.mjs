@@ -14,6 +14,13 @@
 //              page; saves <name>-banner.png and <name>-banner-switched.png.
 // expands:     an element id the URL's #hash points at, hidden on first load
 //              ("Show earlier logs"): it must be shown and scrolled into view.
+// panel:       "build" | "exploration". 1440: the edge tab opens the side
+//              panel, Esc closes it and focus returns to the tab, again with
+//              reduced motion; explorations list a card in Explore and never
+//              the page itself. 390: the comment button opens the sheet.
+//              No overflow while open. Saves -tab, -mid (paused 120ms in),
+//              -open / -explore / -discussion and -sheet screenshots.
+// opens:       the side panel tab the URL's #hash must open on load.
 // draft:       true if the page must show a DRAFT pill (proves the check below
 //              can see one). In prod mode a DRAFT pill is always a failure.
 
@@ -27,7 +34,7 @@ const ROUTES = [
   { path: "/explore", mode: "prod", redirect: "/" },
   { path: "/builds", mode: "prod", redirect: "/#builds" },
   // v2-pages
-  { path: FIELD, mode: "prod" },
+  { path: FIELD, mode: "prod", panel: "exploration" },
   { path: `${FIELD}?view=trail`, mode: "prod" },
   { path: "/deep-dives", mode: "prod", redirect: "/" },
   { path: DD, mode: "prod", redirect: FIELD },
@@ -52,9 +59,11 @@ const ROUTES = [
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
   { path: "/", mode: "preview", hover: "#feed article", banner: "#builds", draft: true },
-  { path: "/explore/sample-trail", mode: "preview" },
-  { path: "/builds/esp32-drone", mode: "preview", lightbox: true },
+  { path: "/explore/sample-trail", mode: "preview", panel: "exploration" },
+  { path: "/builds/esp32-drone", mode: "preview", lightbox: true, panel: "build" },
   { path: "/builds/esp32-drone#log-01", mode: "preview", expands: "log-01" },
+  { path: "/builds/esp32-drone#discussion", mode: "preview", opens: "discussion" },
+  { path: "/explore/sample-trail#explore", mode: "preview", opens: "explore" },
   { path: "/explore/sample-trail", mode: "prod", status: 404, screenshot: false },
   { path: "/sitemap.xml", mode: "preview", screenshot: false, notContains: "sample" },
   { path: "/explore/sample-trail/opengraph-image/card", mode: "preview", status: 404, screenshot: false },
@@ -160,6 +169,71 @@ function audit() {
   return { overflow, noAlt, unnamed, h1, title, drafts, footerGap: gap > 1 ? gap : 0 };
 }
 
+const panelState = (page) => page.evaluate(() => document.querySelector("[data-side-panel]")?.getAttribute("data-side-panel") ?? null);
+const overflowNow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+async function checkPanel(page, route, width, shot, problems) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  if (width >= 768) {
+    const tab = page.locator("[data-panel-tab]");
+    await shot("tab");
+    // Mid-animation: freeze every running animation 120ms in.
+    await tab.click();
+    await page.evaluate(() =>
+      document.getAnimations().forEach((a) => {
+        a.pause();
+        a.currentTime = 120;
+      }),
+    );
+    await shot("mid");
+    await page.evaluate(() => document.getAnimations().forEach((a) => a.play()));
+    await page.waitForTimeout(500);
+    if ((await panelState(page)) !== "open") problems.push("the tab didn't open the panel");
+    const inside = await page.evaluate(() => !!document.activeElement?.closest("[data-side-panel]"));
+    if (!inside) problems.push("focus didn't move into the panel");
+    const over = await overflowNow(page);
+    if (over > 0) problems.push(`horizontal overflow with the panel open (${over}px)`);
+    if (route.panel === "exploration") {
+      const slug = route.path.split("/").pop();
+      const cards = await page.locator("[data-panel-explore] [data-compact-card]").evaluateAll((els) => els.map((e) => e.getAttribute("data-compact-card")));
+      // Production has one published exploration, so only previews must list one.
+      if (cards.length === 0 && route.mode !== "prod") problems.push("the Explore tab lists no cards");
+      if (cards.includes(slug)) problems.push("the Explore tab lists the current page");
+      await shot("explore");
+      await page.locator("#panel-tab-discussion").click();
+      await page.waitForTimeout(800);
+      await shot("discussion");
+    } else {
+      await page.waitForTimeout(500);
+      await shot("open");
+    }
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(500);
+    if ((await panelState(page)) !== null) problems.push("Esc didn't close the panel");
+    const back = await page.evaluate(() => document.activeElement?.hasAttribute("data-panel-tab") ?? false);
+    if (!back) problems.push("focus didn't return to the tab");
+  } else {
+    if (await page.locator("[data-panel-tab]").isVisible()) problems.push("the edge tab shows on a phone");
+    await page.locator("[data-comment-button]").first().click();
+    await page.waitForTimeout(700);
+    if ((await panelState(page)) !== "open") problems.push("the comment button didn't open the sheet");
+    const over = await overflowNow(page);
+    if (over > 0) problems.push(`horizontal overflow with the sheet open (${over}px)`);
+    await shot("sheet");
+    await page.locator("[data-side-panel] button[aria-label=Close]").click();
+    await page.waitForTimeout(600);
+    if ((await panelState(page)) !== null) problems.push("✕ didn't close the sheet");
+    if (route.panel === "exploration") {
+      await page.locator("[data-panel-compass]").click();
+      await page.waitForTimeout(700);
+      const tab = await page.evaluate(() => document.querySelector("[data-side-panel]")?.getAttribute("data-tab"));
+      if (tab !== "explore") problems.push("the navbar compass didn't open the sheet on Explore");
+      await shot("sheet-explore");
+    }
+  }
+}
+
 async function checkRoute(browser, base, route) {
   const results = [];
   const url = base + route.path;
@@ -173,6 +247,25 @@ async function checkRoute(browser, base, route) {
     return results;
   }
   const statusProblem = res.status === (route.status ?? 200) ? [] : [`status ${res.status}, expected ${route.status ?? 200}`];
+  if (route.opens) {
+    for (const width of WIDTHS) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const problems = [...statusProblem];
+      page.on("pageerror", (e) => problems.push(`page error: ${e.message.slice(0, 200)}`));
+      await page.goto(url, { waitUntil: "networkidle", timeout: 60_000 });
+      await page.waitForTimeout(800);
+      const r = await page.evaluate(() => {
+        const p = document.querySelector("[data-side-panel]");
+        return { state: p?.getAttribute("data-side-panel") ?? null, tab: p?.getAttribute("data-tab") ?? null };
+      });
+      if (r.state !== "open") problems.push(`the side panel didn't open on load (${r.state ?? "closed"})`);
+      else if (r.tab !== route.opens) problems.push(`the side panel opened on ${r.tab}, expected ${route.opens}`);
+      await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode)}` });
+      await page.close();
+      results.push({ route: `${route.path} (${route.mode})`, width, status: String(res.status), problems });
+    }
+    return results;
+  }
   if (route.expands) {
     for (const width of WIDTHS) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -297,7 +390,30 @@ async function checkRoute(browser, base, route) {
         problems.push(`banner: ${e.message.split("\n")[0]}`);
       }
     }
-    await page.close();
+    if (route.panel) {
+      try {
+        await checkPanel(page, route, width, shot, problems);
+      } catch (e) {
+        problems.push(`panel: ${e.message.split("\n")[0]}`);
+      }
+      await page.close();
+      if (width >= 768) {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+        const rm = await ctx.newPage();
+        try {
+          await rm.goto(url, { waitUntil: "networkidle", timeout: 60_000 });
+          await rm.locator("[data-panel-tab]").click();
+          await rm.waitForTimeout(400);
+          if ((await panelState(rm)) !== "open") problems.push("reduced motion: the tab didn't open the panel");
+          await rm.keyboard.press("Escape");
+          await rm.waitForTimeout(400);
+          if ((await panelState(rm)) !== null) problems.push("reduced motion: Esc didn't close the panel");
+        } catch (e) {
+          problems.push(`reduced motion: ${e.message.split("\n")[0]}`);
+        }
+        await ctx.close();
+      }
+    } else await page.close();
     results.push({ route: route.path + (route.mode === "prod" ? "" : ` (${route.mode})`), width, status: String(res.status), problems, ignored });
   }
   return results;

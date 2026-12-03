@@ -323,7 +323,9 @@ time", EdgeOfMap, rotating row headings. Dark theme only; no kit wording.
 
 ## Approved 3 Dec (later steps build these; details in docs/design/v2/README.md)
 
-Built in v2-build: the build page and the build banner (below). Answers to
+Built in v2-build: the build page and the build banner (below). Built in
+v2-panel: the side panel (Discussion on builds, Explore | Discussion on
+explorations, the phone sheet); comments live only there now. Answers to
 the v2-cards questions (3 Dec):
 - The hover card's "N questions still open" goes grey; motif art keeps its
   blue stroke; the "What happened" box is gone (ExpectedHappened removed).
