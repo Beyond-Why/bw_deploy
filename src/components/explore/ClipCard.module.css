@@ -32,13 +32,10 @@
 }
 
 .card {
-  position: relative;
-  display: block;
-  aspect-ratio: 3 / 5;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--tone, var(--bg-surface));
-  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
   text-decoration: none;
 }
 
@@ -46,16 +43,34 @@
   text-decoration: none;
 }
 
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--tone, var(--bg-surface));
+}
+
+.card:focus-visible {
+  outline: none;
+}
+
+.card:focus-visible .thumb {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
 .image {
   object-fit: cover;
 }
 
-/* The fade, chip and title sit on a photo or art in both themes, so they
-   keep the dark-theme values (text stays light in both themes, per spec). */
+/* The chip sits on a photo or art, so it keeps fixed light-on-dark values. */
 .duration {
   position: absolute;
-  left: 12px;
-  top: 12px;
+  left: 10px;
+  top: 10px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -66,21 +81,13 @@
   font: 500 12px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
 }
 
-.bottom {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 56px 16px 16px;
-  background: linear-gradient(180deg, rgba(13, 13, 13, 0) 0, rgba(13, 13, 13, 0.9) 46%);
-}
-
 .title {
-  font: 400 20px/1.22 var(--font-heading), "DM Serif Display", Georgia, serif;
-  color: #e8e0d6;
+  font: 400 16px/1.3 var(--font-heading), "DM Serif Display", Georgia, serif;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card:hover .title {
@@ -90,13 +97,11 @@
 }
 
 .from {
-  font: 400 12.5px/1.35 var(--font-ui), "Inter", system-ui, sans-serif;
-  color: #b0a89e;
+  font: 400 13px/1.4 var(--font-ui), "Inter", system-ui, sans-serif;
+  color: var(--text-muted);
 }
 
 @media (max-width: 640px) {
-  .bottom { padding: 44px 12px 12px; gap: 4px; }
-  .title { font-size: 17px; line-height: 1.25; }
-  .from { font-size: 12px; }
-  .duration { left: 10px; top: 10px; }
+  .title { font-size: 15px; }
+  .from { font-size: 12.5px; }
 }

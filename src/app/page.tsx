@@ -49,6 +49,8 @@ const NEW_DAYS = 7;
 const MIN_QUESTIONS = 2;
 /** Each Clips carousel takes the next this-many unused clips. */
 const CLIPS_PER_CAROUSEL = 10;
+/** A later carousel with fewer unused clips than this is skipped (no thin carousel). */
+const CLIPS_LATER_MIN = 5;
 
 /** The homepage, in a fixed order (CLAUDE.md, "Homepage"): hero; Quick
  *  questions + New this week; Most popular; the newest build; a row; Clips;
@@ -128,13 +130,17 @@ export default async function Home() {
     else rows.push(leftover);
   }
 
-  // Builds newest first; clips newest first in groups of 10.
+  // Builds newest first; clips newest first in groups of 10 (a later group needs 5).
   const buildQueue = [...builds].sort((a, b) => b.meta.number - a.meta.number);
   const clipsMin = showDrafts() ? 1 : CLIPS_MIN;
   const videoClips = clips.filter((c) => (c.source === "log" ? true : c.media?.kind === "youtube" || c.media?.kind === "video"));
   const clipGroups: ClipItem[][] = [];
   if (videoClips.length >= clipsMin) {
-    for (let i = 0; i < videoClips.length; i += CLIPS_PER_CAROUSEL) clipGroups.push(videoClips.slice(i, i + CLIPS_PER_CAROUSEL));
+    for (let i = 0; i < videoClips.length; i += CLIPS_PER_CAROUSEL) {
+      const group = videoClips.slice(i, i + CLIPS_PER_CAROUSEL);
+      if (i > 0 && group.length < CLIPS_LATER_MIN) break;
+      clipGroups.push(group);
+    }
   }
 
   // ── The sequence ──

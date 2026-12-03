@@ -38,7 +38,7 @@ function Meta({ data, children }: { data: ExplorationCardData; children?: React.
     <span className={styles.meta}>
       <span>
         {data.draft && <DraftPill className={styles.draft} />}
-        <b>{data.topic}</b> · {data.minutes} min read · {data.age}
+        {data.topic} · {data.minutes} min read · {data.age}
       </span>
       {children}
     </span>

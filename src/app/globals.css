@@ -207,6 +207,7 @@ html[data-log-pager] {
    scroll container, so position: sticky inside still works. */
 main {
   overflow-x: clip;
+  flex: 1 0 auto;
 }
 
 /* ── BODY ── */
@@ -218,6 +219,10 @@ body {
   background-color: var(--bg-primary);
   transition: var(--theme-transition);
   min-height: 100vh;
+  min-height: 100dvh;
+  /* A column, so <main> grows and the footer sits at the bottom of short pages. */
+  display: flex;
+  flex-direction: column;
   overscroll-behavior: none;
 }
 

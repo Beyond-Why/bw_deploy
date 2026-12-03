@@ -29,7 +29,11 @@ The current hero stays exactly as it is.
 5. Every tap target is at least 44 × 44px. No emoji anywhere.
 6. Both themes, always. Every colour comes from a token.
 7. Small labels (kickers, dates, "Next milestone") are 10.5–11.5px Inter 600,
-   uppercase, letter-spacing .12em.
+   uppercase, letter-spacing .12em, in `--text-muted`.
+8. **Accent rule (3 Dec).** The blue accent appears only on the milestone
+   star, links, focus rings and active/selected states. Topic labels and
+   kickers ("BUILD · ROBOTICS", "PHYSICS · 1 MIN") on cards, banners and page
+   headers are grey.
 
 ## Tokens: mock-up name → globals.css
 
@@ -41,7 +45,7 @@ The current hero stays exactly as it is.
 | `--ink` / `--ink2` / `--muted` | `--text-primary` / `--text-secondary` / `--text-muted` | |
 | `--line` / `--line2` | `--border-subtle` / `--border-medium` | |
 | `--accent` / `--accent-strong` | `--accent` / `--accent-strong` | don't change their values |
-| small accent text (kickers, open counts, labels) | **new: `--accent-text`** | dark = `--accent`, light = `--accent-hover`; passes 4.5:1 on cream |
+| small accent text (links, selected states) | **new: `--accent-text`** | dark = `--accent`, light = `--accent-hover`; passes 4.5:1 on cream. Not for kickers or topic labels (accent rule) |
 | `--accent-soft` | `--accent-light` | |
 | `--green` | `--status-complete` | "Active build" pill, "Build 01" label. The status tokens were swapped between themes; every status colour must reach 4.5:1 on `--bg-primary` and `--bg-band` |
 | `--band` | **new: `--bg-band`** | dark `#15140F`, light `#EFE6DA`; build banner only |
@@ -78,11 +82,12 @@ One line under a card title: `[source] 9  [dead end] 1  [experiment] 1  [open] 3
   screen readers. On the exploration page header the words are visible
   ("9 sources", "1 dead end").
 
-### ExplorationCard (reference/card.html, decided 1 Dec)
-- Resting: the 16:9 thumbnail with nothing on it (radius 12, 1px border;
-  the image, else motif art on its tone), the serif title (two lines at
-  most), and one meta line: TOPIC · N min read · relative date ("3 days
-  ago"). No trail counts on cards (they stay in the exploration header).
+### ExplorationCard (reference/card.html, decided 1 Dec, YouTube style 3 Dec)
+- Resting: no border or box; only the 16:9 thumbnail has rounded corners
+  (radius 12, no border; the image, else motif art on its tone). The serif
+  title at 18px (two lines at most), and one meta line, all in
+  `--text-muted`: "Electronics · 7 min read · 3 weeks ago" (the topic label
+  in sentence case, not blue). No trail counts on cards.
 - Grid: 3 per row from 900px, 2 from 560px, 1 on phones. Most Popular's
   four use a 4-up grid (4 across from 1200px, 2 × 2 below).
 - Hovered (pointer devices only, after 350ms; also on keyboard focus): the
@@ -185,11 +190,11 @@ the site's content wait for the community feature (not in December).
 Not a content type: it feeds on the others. Items come from every
 `experiment` step in every trail, plus build logs that have a short `video`.
 Media may be a YouTube Short URL (embedded on click) or a photo/clip.
-Portrait 3:5, radius 16. Poster image (YouTube thumbnail for Shorts) or
-motif art on a tone. Duration chip top-left for video. Bottom: dark fade,
-the title (serif, light text in both themes) and where it's from
-("Step 5 · <exploration>" or "Log 02 · <build>"). Links to
-`/explore/<slug>#step-<n>` or the build log.
+A tall 9:16 thumbnail (radius 12, no border): poster image (YouTube
+thumbnail for Shorts) or motif art on a tone, duration chip top-left for
+video. Underneath: the serif title (16px, two lines at most) and a grey
+meta line with where it's from ("Step 5 · <exploration>" or "Log 02 ·
+<build>"). Links to the trail step or the build log.
 
 ### SourceCard ("Sources worth your time")
 On a surface: type tag (hairline pill), serif title, "Used in N trails".
@@ -233,7 +238,8 @@ The top nav keeps only the logo, search and the topic picker on phones.
 8. The next build banner, if there is one.
 9. Then repeat: two rows, the next build banner, two rows, the next Clips
    carousel. Each carousel takes the next 10 unused clips, newest first, so
-   no clip appears twice. A slot whose builds or clips have run out is
+   no clip appears twice; a later carousel needs at least 5 unused clips,
+   otherwise its slot is skipped (no thin carousel at the end of the feed). A slot whose builds or clips have run out is
    skipped; when both have, only card rows continue, loading on scroll
    until every published exploration has appeared. Builds left over when
    the rows run out still appear, at the end.
@@ -247,6 +253,8 @@ leftovers join the last row.
 On every page: "© 2026 Beyond Why", then Privacy, Terms, YouTube, X,
 Instagram as links (social URLs from one config, `src/lib/social.ts`), on
 `--bg-primary` with a 1px `--border-subtle` line above, 13px muted text.
+On a page shorter than the screen it sits at the bottom edge (the body is a
+flex column and `<main>` grows); `npm run verify` checks this.
 
 ## Not now (designed, built later)
 
@@ -261,3 +269,89 @@ random placement were tried and dropped.
 - "Guess first, then read" on the exploration page (its own step, after the
   story view works).
 - Personalised "For you".
+
+## Approved 3 Dec (to build in later steps)
+
+Recorded now; not built yet. Where this differs from a section above, this
+wins once the step that builds it lands.
+
+### Build page
+- The build thumbnail spans the full page width at the top and fades into
+  the page at the bottom; the header overlaps the faded part.
+- No extra gap above "Build log".
+- Each log can have photos (frontmatter `photos:`). One photo sits beside
+  the text (never full column width); two side by side; three or more as a
+  row of three with "+N" on the last. Tap or click opens a lightbox.
+- "Expected / happened" is optional per log, shown as one quiet grey line
+  only when present.
+- Per-log references (frontmatter `refs:` with the trail keys `youtube:`,
+  `url:`, `isbn:`, `doi:`, plus exploration slugs) sit in a right margin
+  column aligned with their log. Below 1200px they drop under the log as a
+  row of small link pills. No kit or shop links.
+- "Questions this build raised" is removed; its explorations become refs.
+- The comments section at the bottom is removed; comments open in the side
+  panel. "Open discussion · N" sits at the end of the log.
+- The newest 5 logs show, then "Show earlier logs" adds 5 more in place.
+  Milestones always show.
+
+### Build banner (homepage)
+- Left: 01, kicker, live dot + "Updated N days ago" while active, title,
+  subtitle, countdown, Follow the build.
+- Right: a big photo with a caption (log number, date, title, first
+  sentence), starting on the newest log.
+- Below: a timeline line with the newest 4 logs that have photos, as small
+  photos each with a dot, plus milestones as a blue star on the line. The
+  current log has a white outline.
+- Hovering a small photo switches the big photo and caption to that log;
+  leaving goes back to the newest. On phones a tap switches it and the
+  timeline scrolls sideways. A click opens that log on the build page.
+- Fallback photo: the previous log's photo, then the build thumbnail.
+
+### Side panel (builds and explorations, identical)
+- Closed: a small vertical tab fixed to the right edge, halfway down
+  (Explore icon + label, comment icon + count). Builds show Discussion
+  only; explorations show Explore | Discussion tabs.
+- Opening: the tab morphs into the 400px panel (its box grows to full
+  height and 400px wide, anchored right, ~250ms ease-out; tab content fades
+  out, panel content fades in). The tab isn't shown while open. Closing
+  reverses it. `prefers-reduced-motion`: a plain fade.
+- The panel sits over the page (the page dims slightly, nothing reflows).
+  Close with ✕, Esc or a click on the dimmed page; focus returns to the
+  tab. The URL gets `#discussion` or `#explore`.
+- The comment button in a build's header opens the same panel.
+- Phones: no tab; a bottom sheet opened from the comment button (and a
+  compass button in the navbar on explorations).
+- Later (January): on screens wide enough that nothing has to move, the
+  panel may take its own space instead.
+
+### Exploration page
+- URL is `/<slug>`; `/explore/<slug>` redirects (308). Builds move to
+  `/<slug>` too; `/builds/<slug>` redirects. Slugs can't clash with each
+  other or with app routes (login, profile, resources, dev, privacy,
+  terms…); validation enforces this.
+- Substack-style single centred column (~680px): kicker, title, subtitle
+  (the teaser), author line (avatar, name, date · N min read), a thin bar
+  between two rules with like / comment / save / share on the left and a
+  "Research trail" button (trail icon) on the right, then the hero image
+  and the story.
+- The Full | Focus pill and the counts row ("3 sources · 1 dead end…") are
+  removed. The story never narrates the trail.
+- Explore tab: "The build this feeds", then "Keep exploring" as compact
+  cards (thumbnail left, title and grey meta right).
+
+### Research trail
+- "Research trail" opens a full-screen canvas over everything (navbar and
+  panel covered); ✕ or "Back to the story" returns to the same scroll
+  position. No page load: the trail data ships with the page, and the
+  canvas code preloads in the background once the story has rendered.
+- Drag and zoom, with zoom and fit controls bottom left. Nodes show kind
+  and title; edges carry the link labels. Dead ends have dashed borders;
+  "what I think now" has the accent border.
+- Clicking a node opens a details panel (top right on desktop, bottom sheet
+  on phones): kind, title, video preview for YouTube, "What I took", "Where
+  it led", and buttons to open the source and "Read this part of the story"
+  (jumps to the matching `<TrailStep n>`).
+- Open threads branch out as dashed accent edges to "Unexplored · your
+  turn" nodes. Ideas not chased are grey dashed stubs. Reader questions on
+  open threads need one optional addition to the trail format (proposed in
+  the v2-cards report; `log-to-trail.js` unchanged until approved).

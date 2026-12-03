@@ -7,6 +7,8 @@
 // mode "preview": built and served with VERCEL_ENV=preview (drafts shown).
 // redirect:    the expected Location (path + query + hash) of a 308.
 // hover:       a selector; at 1440 also saves <name>-hover.png with it hovered.
+// draft:       true if the page must show a DRAFT pill (proves the check below
+//              can see one). In prod mode a DRAFT pill is always a failure.
 
 const FIELD = "/explore/the-field-that-powers-the-world";
 const DD = "/deep-dives/the-field-that-powers-the-world";
@@ -42,7 +44,7 @@ const ROUTES = [
   { path: "/dev/kit", mode: "dev" },
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
-  { path: "/", mode: "preview", hover: "#feed article" },
+  { path: "/", mode: "preview", hover: "#feed article", draft: true },
   { path: "/explore/sample-trail", mode: "preview" },
   { path: "/builds/esp32-drone", mode: "preview" },
   { path: "/explore/sample-trail", mode: "prod", status: 404, screenshot: false },
@@ -62,7 +64,11 @@ import { chromium } from "playwright";
 const DB_DOWN = /127\.0\.0\.1:(5432|54321)|localhost:(5432|54321)|ECONNREFUSED/;
 
 // "preview" builds and serves as a Vercel preview would: drafts shown.
-const envFor = (mode) => (mode === "preview" ? { ...process.env, VERCEL_ENV: "preview" } : process.env);
+// "prod" builds and serves as Vercel production would.
+const envFor = (mode) =>
+  mode === "preview" ? { ...process.env, VERCEL_ENV: "preview" }
+  : mode === "prod" ? { ...process.env, VERCEL_ENV: "production" }
+  : process.env;
 
 function step(name, cmd, args, env = process.env) {
   process.stdout.write(`\n▶ ${name}\n`);
@@ -138,7 +144,12 @@ function audit() {
     .map(describe);
   const h1 = document.querySelectorAll("h1").length;
   const title = document.title.trim();
-  return { overflow, noAlt, unnamed, h1, title };
+  const drafts = document.querySelectorAll("[data-draft-pill]").length;
+  // On a page shorter than the screen, the footer sits at the bottom edge.
+  const footer = document.querySelector("body > footer");
+  const short = doc.scrollHeight <= window.innerHeight + 1;
+  const gap = footer && short ? Math.round(window.innerHeight - footer.getBoundingClientRect().bottom) : 0;
+  return { overflow, noAlt, unnamed, h1, title, drafts, footerGap: gap > 1 ? gap : 0 };
 }
 
 async function checkRoute(browser, base, route) {
@@ -202,6 +213,9 @@ async function checkRoute(browser, base, route) {
     if (a.unnamed.length) problems.push(`no accessible name: ${a.unnamed.slice(0, 4).join(", ")}${a.unnamed.length > 4 ? ` +${a.unnamed.length - 4}` : ""}`);
     if (a.h1 !== 1) problems.push(`${a.h1} h1 elements (expected 1)`);
     if (!a.title) problems.push("no <title> (the page's metadata failed)");
+    if (route.mode === "prod" && a.drafts) problems.push(`${a.drafts} DRAFT pill(s) in production`);
+    if (route.draft && !a.drafts) problems.push("expected a DRAFT pill, found none");
+    if (a.footerGap) problems.push(`footer floats ${a.footerGap}px above the bottom of a short page`);
     await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode)}`, fullPage: true });
     if (route.hover && width === 1440) {
       // The hovered card: pointer over the first card, past the 350ms delay.
@@ -221,7 +235,7 @@ async function checkRoute(browser, base, route) {
 async function main() {
   step("Content validation", "node", ["scripts/validate-content.js"]);
   step("Type check", "npx", ["tsc", "--noEmit"]);
-  step("Build", "npx", ["next", "build"]);
+  step("Build", "npx", ["next", "build"], envFor("prod"));
 
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });

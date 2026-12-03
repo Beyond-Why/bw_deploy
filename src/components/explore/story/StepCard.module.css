@@ -38,7 +38,7 @@
 
 .ins .label,
 .open .label {
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 
 .icon {

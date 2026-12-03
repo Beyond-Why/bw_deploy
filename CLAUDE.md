@@ -46,6 +46,9 @@ code depends on them.
 ## Visual rules (keep)
 
 - Dark theme only (decided 1 Dec). The existing blue accent stays as it is.
+- Accent rule (3 Dec): the blue accent appears only on the milestone star,
+  links, focus rings and active/selected states. Topic labels and kickers
+  on cards, banners and page headers are grey.
 - Interactive text underlines on hover.
 - Status pills are hairline (1px border, no fill).
 - Fonts: DM Serif Display (titles), Lora (reading), Inter (UI).
@@ -216,7 +219,8 @@ it (dev only).
    phones; 10 clips in production, 1 in dev and on previews).
 7. Two rows. 8. The next build.
 9. Repeat: two rows, next build, two rows, next Clips carousel (the next 10
-   unused clips, newest first). Empty slots are skipped; then card rows only,
+   unused clips, newest first; a later carousel needs 5 or more, else its
+   slot is skipped). Empty slots are skipped; then card rows only,
    loading on scroll until every published exploration has appeared.
    Builds left over when the rows run out go at the end.
 
@@ -228,7 +232,13 @@ fades; its timeline runs newest first; only its logs and "Follow the
 build" are links.
 
 Footer on every page: "© 2026 Beyond Why", Privacy, Terms, YouTube, X,
-Instagram (social URLs in `src/lib/social.ts`; "TODO" until given).
+Instagram (social URLs in `src/lib/social.ts`; "TODO" until given). On short
+pages it sits at the bottom of the screen.
+
+Cards (3 Dec): exploration cards are YouTube style: no border or box, only
+the thumbnail is rounded, 18px title (two lines), the whole meta line grey.
+Clip cards are tall 9:16 thumbnails, no border, title and a grey meta line
+underneath.
 
 Off the homepage for now (components and loaders kept, unused): the
 right-now strip (NowStrip), TopicPills and `?topic=`, "Sources worth your
@@ -297,6 +307,44 @@ time", EdgeOfMap, rotating row headings. Dark theme only; no kit wording.
     live Supabase project and there is no staging database. If something
     would need one, stop and report. Engagement tables store
     `content_type` as plain text, so new content types are fine.
+
+## Approved 3 Dec (later steps build these; details in docs/design/v2/README.md)
+
+- Build page: full-width thumbnail fading into the page under the header;
+  per-log `photos:` (1 beside the text, 2 side by side, 3+ as a row of three
+  with "+N"; lightbox); "expected / happened" optional, one grey line;
+  per-log `refs:` (trail keys + exploration slugs) in a right margin, pills
+  under the log below 1200px; no kit or shop links; "Questions this build
+  raised" removed (its explorations become refs); comments only in the side
+  panel ("Open discussion · N" ends each log); newest 5 logs, then "Show
+  earlier logs" (+5); milestones always show.
+- Build banner: left 01, kicker, live dot + "Updated N days ago", title,
+  subtitle, countdown, Follow the build; right a big photo with caption
+  (newest log); below, a timeline of the newest 4 logs with photos (small
+  photos with dots, milestones as blue stars, current log outlined white).
+  Hover (tap on phones) switches the big photo; click opens the log.
+  Fallback photo: the previous log's, then the build thumbnail.
+- Side panel (builds and explorations): a vertical tab on the right edge
+  that morphs into a 400px overlay panel (~250ms; plain fade with reduced
+  motion); page dims, nothing reflows; ✕ / Esc / click outside closes,
+  focus returns to the tab; URL `#discussion` / `#explore`. Builds:
+  Discussion only; explorations: Explore | Discussion. Phones: a bottom
+  sheet from the comment button (and a navbar compass on explorations).
+- URLs: explorations and builds both live at `/<slug>`; `/explore/<slug>`
+  and `/builds/<slug>` redirect (308). Validation stops slug clashes with
+  each other and with app routes.
+- Exploration page: a single ~680px column (kicker, title, teaser as
+  subtitle, author line, an action bar with like / comment / save / share
+  and "Research trail", hero image, story). The Full | Focus pill and the
+  counts row are removed; the story never narrates the trail. Explore tab:
+  "The build this feeds", then "Keep exploring" compact cards.
+- Research trail: a full-screen canvas over everything, no page load (data
+  ships with the page; canvas code preloads after the story renders); drag,
+  zoom, fit; labelled edges; dashed dead ends; accent border on "now"; a
+  node details panel with "Read this part of the story"; open threads
+  branch to "Unexplored · your turn" nodes; ideas not chased are grey
+  dashed stubs. One optional trail-format addition for reader questions
+  on open threads is proposed, not yet in `log-to-trail.js`.
 
 ## Build order
 

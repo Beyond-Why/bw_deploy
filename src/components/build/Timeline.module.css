@@ -84,7 +84,7 @@ a.rowLink:hover .rowTitle {
 
 .ms .date,
 .ms .rowDate {
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 
 /* ── Down ── */

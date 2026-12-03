@@ -211,7 +211,7 @@ export async function renderOgImage({ kind, title, context, thumbnail }: OgImage
               fontSize: 22,
               letterSpacing: "0.14em",
               textTransform: "uppercase",
-              color: COLORS.accent,
+              color: COLORS.secondary,
             }}
           >
             {kind}
@@ -378,7 +378,7 @@ export async function renderBuilderLogOgImage({
             border: `1px solid ${COLORS.border}`,
           }}
         >
-          <div style={{ display: "flex", fontFamily: "DM Serif Display", fontSize: 56, lineHeight: 1, color: COLORS.accent }}>
+          <div style={{ display: "flex", fontFamily: "DM Serif Display", fontSize: 56, lineHeight: 1, color: COLORS.text }}>
             {stamp}
           </div>
           <div

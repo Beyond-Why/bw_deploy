@@ -11,7 +11,7 @@
   font: 600 11.5px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 
 .list {
