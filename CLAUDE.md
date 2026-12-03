@@ -139,11 +139,21 @@ content may not link to a draft.
     `explorations: [slugs]`.
   - optional: `parts: [{ name, qty, note?, url? }]`,
     `files: [{ label, href }]`, `thumbnail`/`motif`/`tone`, `draft`.
+  - `explorations` feeds "The build this feeds" on exploration pages.
+  - media (thumbnail, log photos) lives in `public/builds/<slug>/`.
 - Build log `src/content/builds/<slug>/logs/NN-<slug>.mdx` (NN unique per
-  build; the MDX body is the full log):
-  - required: `id`, `title`, `date`, `expected`, `happened`.
-  - optional: `broke`, `video` (a
-    file path or a YouTube URL, Shorts included), `explorations`, `draft`.
+  build; the MDX body is the full log; its first sentence is the banner
+  caption, so don't open with a note):
+  - required: `id`, `title`, `date`.
+  - optional: `expected`, `happened`, `broke` (one quiet grey line), `video`
+    (a file path or a YouTube URL, Shorts included), `explorations`,
+    `draft`,
+    `photos` (a list of file names in `public/builds/<slug>/`, or
+    `{ src, alt }`; validation checks each file exists),
+    `refs` ("Worth a look": an exploration slug, a resource key that some
+    trail has, or `{ key, title, type?, url? }` for a resource no trail
+    has; keys `youtube: url: isbn: doi: arxiv: note:`; validation checks
+    slugs and trail keys exist).
 - Quick question `src/content/questions/<slug>.md`:
   - required: `id`, `question`, `hook` (2-3 lines; must not answer the
     question), `links` (1-3 of `{ type: exploration|build|step, slug, step? }`;
@@ -289,7 +299,10 @@ time", EdgeOfMap, rotating row headings. Dark theme only; no kit wording.
 - Build 01 is the ESP32 phone-controlled drone. Milestones: board ordered
   22 Nov 2026, board alive 7 Dec, first hover 20 Dec, design frozen 31 Dec,
   version 1.1 on 28 Feb 2027 (kit milestones removed 1 Dec). Logs
-  stay sample text (draft) until Madhav's real ones arrive.
+  stay sample text (draft) until Madhav's real ones arrive. Until then the
+  sample has 7 logs, Unsplash photos (credits in
+  `public/builds/esp32-drone/CREDITS.md`) and one extra milestone,
+  "SAMPLE: Firmware flashed" (30 Nov): remove both with the real logs.
 - Local development and Vercel previews will share one staging Supabase
   project (no Docker needed). Production is never touched from v2.
 - Decided 1 Dec 2026:
@@ -309,6 +322,23 @@ time", EdgeOfMap, rotating row headings. Dark theme only; no kit wording.
     `content_type` as plain text, so new content types are fine.
 
 ## Approved 3 Dec (later steps build these; details in docs/design/v2/README.md)
+
+Built in v2-build: the build page and the build banner (below). Answers to
+the v2-cards questions (3 Dec):
+- The hover card's "N questions still open" goes grey; motif art keeps its
+  blue stroke; the "What happened" box is gone (ExpectedHappened removed).
+- The trail canvas is in December scope. React Flow is never in the initial
+  bundle: it loads after the story has rendered (idle) or on hover/focus of
+  the Research trail button (step 5).
+- Step links become `/<slug>#trail-step-N` and open the overlay on that
+  node; the reserved slug list is generated from `src/app` (step 4).
+- `<TrailStep n>` stays in the story as an invisible anchor; the visible
+  trail rail beside the story goes (step 4). A node with no anchor in the
+  story hides "Read this part of the story".
+- Build logs: `expected` / `happened` optional; the build-level
+  `explorations` field stays; per-log `refs:` are extra and validated.
+- One discussion per build for now (per-log tagging in January).
+- A link to a hidden `#log-NN` opens "Show earlier logs" up to it.
 
 - Build page: full-width thumbnail fading into the page under the header;
   per-log `photos:` (1 beside the text, 2 side by side, 3+ as a row of three
@@ -373,10 +403,10 @@ Each step is one branch, reviewed before the next starts.
       their rows merge: one like per reader, all comments kept (marked with
       the episode they came from), and the furthest reading progress wins.
 - [ ] Build 01 (the drone): real logs from Madhav.
-- [ ] December cut list (proposed, waiting for Madhav's OK): the trail
-      canvas becomes a step list on every screen size for launch (React Flow
-      in January); polls wait for January; every
-      home section hides itself when it doesn't have enough items.
+- [ ] December cut list (proposed; the trail part decided 3 Dec): the trail
+      canvas (React Flow) IS in December scope, loaded off the initial
+      bundle; polls wait for January; every home section hides itself when
+      it doesn't have enough items.
 - [ ] A staging Supabase project for local dev and Vercel previews (Madhav
       creates it; Claude Code then runs the migrations against it).
 - [ ] Node 22 on Madhav's machine (it has Node 20; engines says 22.x).

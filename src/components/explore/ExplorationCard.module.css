@@ -302,7 +302,7 @@
 }
 
 .open {
-  color: var(--accent-text);
+  color: var(--text-secondary);
 }
 
 /* ── "New this week" ── */

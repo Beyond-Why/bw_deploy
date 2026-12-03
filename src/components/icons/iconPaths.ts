@@ -6,7 +6,7 @@
 // Trusted, static markup: safe to render with dangerouslySetInnerHTML.
 
 export type IconName =
-  | "step-question" | "step-source" | "step-insight" | "step-dead-end" | "step-experiment" | "step-now" | "step-open" | "src-video" | "src-article" | "src-book" | "src-paper" | "src-podcast" | "src-conversation" | "src-tool" | "src-course" | "src-datasheet" | "build" | "build-log" | "build-milestone" | "build-kit" | "build-parts" | "build-files" | "build-broke" | "build-time" | "nav-home" | "nav-explore" | "act-save" | "act-search" | "act-topics" | "act-like" | "act-discuss" | "act-share" | "act-vote" | "act-story" | "act-trail" | "act-go" | "act-chevron" | "act-theme-light" | "act-theme-dark" | "mark-star";
+  | "step-question" | "step-source" | "step-insight" | "step-dead-end" | "step-experiment" | "step-now" | "step-open" | "src-video" | "src-article" | "src-book" | "src-paper" | "src-podcast" | "src-conversation" | "src-tool" | "src-course" | "src-datasheet" | "build" | "build-log" | "build-milestone" | "build-kit" | "build-parts" | "build-files" | "build-broke" | "build-time" | "nav-home" | "nav-explore" | "act-save" | "act-search" | "act-topics" | "act-like" | "act-discuss" | "act-share" | "act-vote" | "act-story" | "act-trail" | "act-go" | "act-chevron" | "act-close" | "act-theme-light" | "act-theme-dark" | "mark-star";
 
 export interface IconDef {
   /** What the icon means, for aria-label when the icon stands alone. */
@@ -53,6 +53,7 @@ export const ICONS: Record<IconName, IconDef> = {
   "act-trail": { label: "Walk the trail", body: `<path d="M7 3.5c1.7 0 2.6 1.7 2.6 4.1S8.7 12.5 7 12.5 4.4 10 4.4 7.6 5.3 3.5 7 3.5z"></path><path d="M5 15h4"></path><path d="M17 8c1.7 0 2.6 1.7 2.6 4.1S18.7 17 17 17s-2.6-2.5-2.6-4.9S15.3 8 17 8z"></path><path d="M15 19.5h4"></path>` },
   "act-go": { label: "Go", body: `<path d="M5 12h14M13 6l6 6-6 6"></path>` },
   "act-chevron": { label: "Open menu", body: `<path d="M6 9l6 6 6-6"></path>` },
+  "act-close": { label: "Close", body: `<path d="M6 6l12 12M18 6L6 18"></path>` },
   "act-theme-light": { label: "Light theme", body: `<circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path>` },
   "act-theme-dark": { label: "Dark theme", body: `<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>` },
   "mark-star": { label: "Important", body: `<path data-fill="" d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.1L12 16.85 6.5 19.75l1.05-6.1L3.1 9.3l6.15-.9z"></path>` },

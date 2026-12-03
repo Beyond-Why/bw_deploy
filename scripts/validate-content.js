@@ -30,6 +30,7 @@ const BUILD_STATUS = ["active", "paused", "shipped", "planned"];
 const LINK_TYPES = ["exploration", "build", "step"];
 const STEP_KINDS = ["question", "source", "deadEnd", "insight", "experiment", "now", "openThread"];
 const LINK_LABELS = ["led me to", "went deeper", "contradicted", "tested in", "so I think", "opened", "reframed"];
+const REF_PREFIXES = ["youtube", "url", "isbn", "doi", "arxiv", "note"];
 const SOURCE_TYPES = ["video", "article", "book", "paper", "podcast", "conversation", "tool", "course", "datasheet"];
 const LOG_FILE = /^(\d{2,})-[a-z0-9]+(?:-[a-z0-9]+)*\.mdx$/;
 
@@ -226,6 +227,8 @@ function validateContent() {
   /* ── 3. Explorations ── */
   // slug → { draft, steps: Set<number> | null }
   const explorations = new Map();
+  // resource key → true, from every trail (build log refs may point at them)
+  const resourceKeys = new Set();
   const explorationsDir = path.join(CONTENT_DIR, "explorations");
   for (const slug of listDirs(explorationsDir)) {
     const dir = path.join(explorationsDir, slug);
@@ -279,6 +282,7 @@ function validateContent() {
       continue;
     }
     entry.steps = validateTrail(trail, { slug, id: data.id, file: rel(trailPath) });
+    for (const r of Array.isArray(trail.resources) ? trail.resources : []) if (r && r.key) resourceKeys.add(r.key);
     checkTrailMatchesLog(trail, path.join(dir, "log.md"), rel(trailPath));
     checkStoryTags(parsed.content, trail, rel(indexPath));
   }
@@ -458,9 +462,12 @@ function validateContent() {
       checkId(ld, logPath);
       reqString(ld, "title", logPath);
       reqDay(ld, "date", logPath);
-      reqString(ld, "expected", logPath);
-      reqString(ld, "happened", logPath);
+      // Decided 3 Dec: expected / happened are optional (one quiet line when present).
+      optString(ld, "expected", logPath);
+      optString(ld, "happened", logPath);
       optString(ld, "broke", logPath);
+      checkPhotos(ld.photos, slug, logPath);
+      checkRefs(ld.refs, logPath, draft || ld.draft === true);
       optString(ld, "video", logPath);
       if (ld.duration !== undefined) {
         if (ld.video === undefined) errors.push(`"duration" without "video" in ${rel(logPath)}`);
@@ -471,6 +478,47 @@ function validateContent() {
         buildRefs.push({ slug: s, from: rel(logPath), draft: draft || ld.draft === true });
       }
     }
+  }
+
+  /** `photos:` a list of file names in public/builds/<slug>/ (or /absolute
+   *  public paths), each a string or { src, alt }. */
+  function checkPhotos(list, build, file) {
+    if (list === undefined) return;
+    if (!Array.isArray(list)) return void errors.push(`${where(file, "photos")} must be a list`);
+    list.forEach((p, i) => {
+      const src = typeof p === "string" ? p : p && p.src;
+      if (typeof src !== "string" || !src.trim()) return void errors.push(`photo ${i + 1} in ${rel(file)} needs "src"`);
+      if (p && typeof p === "object" && p.alt !== undefined && (typeof p.alt !== "string" || !p.alt.trim())) {
+        errors.push(`photo ${i + 1} in ${rel(file)}: "alt" must be a non-empty string`);
+      }
+      const url = src.startsWith("/") ? src : `/builds/${build}/${src}`;
+      if (!fs.existsSync(path.join(process.cwd(), "public", url))) errors.push(`photo ${i + 1} in ${rel(file)}: public${url} doesn't exist`);
+    });
+  }
+
+  /** `refs:` exploration slugs, resource keys from a trail, or
+   *  { key, title, type?, url? } for a resource no trail has. */
+  function checkRefs(list, file, draft) {
+    if (list === undefined) return;
+    if (!Array.isArray(list)) return void errors.push(`${where(file, "refs")} must be a list`);
+    list.forEach((r, i) => {
+      const at = `ref ${i + 1} in ${rel(file)}`;
+      if (typeof r === "string") {
+        if (r.includes(":")) {
+          if (!resourceKeys.has(r)) errors.push(`${at}: "${r}" isn't a resource in any trail (give it a title: { key, title })`);
+        } else buildRefs.push({ slug: r, from: rel(file), draft });
+        return;
+      }
+      if (!r || typeof r.key !== "string" || typeof r.title !== "string" || !r.title.trim()) {
+        return void errors.push(`${at} must be an exploration slug, a trail resource key, or { key, title }`);
+      }
+      const prefix = r.key.slice(0, r.key.indexOf(":"));
+      if (!REF_PREFIXES.includes(prefix) || r.key.length <= prefix.length + 1) {
+        errors.push(`${at}: "${r.key}" needs one of ${REF_PREFIXES.map((x) => x + ":").join(" ")}`);
+      }
+      if (r.type !== undefined) oneOf(r.type, SOURCE_TYPES, `${at} "type"`);
+      if (r.url !== undefined && !/^https?:\/\//.test(r.url)) errors.push(`${at}: "url" must start with http(s)://`);
+    });
   }
 
   function checkPublishedRef(ref, target, label) {

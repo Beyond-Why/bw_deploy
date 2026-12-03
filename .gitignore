@@ -10,3 +10,4 @@ next-env.d.ts
 # npm run verify output
 .verify/
 .verify-before/
+.photo-originals/

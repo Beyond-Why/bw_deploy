@@ -1,0 +1,64 @@
+.grid {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One photo: about 300px beside the text (the log row sets the column). */
+.n1 { grid-template-columns: minmax(0, 1fr); }
+.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  cursor: zoom-in;
+}
+
+.photo:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.photo:hover .image {
+  transform: scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image { transition: none; }
+  .photo:hover .image { transform: none; }
+}
+
+/* On a photo: fixed dark wash, light numeral. */
+.more {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 13, 13, 0.6);
+  font: 400 30px var(--font-heading), "DM Serif Display", Georgia, serif;
+  color: #e8e0d6;
+}
+
+/* Phones: square photos; one photo takes half the width, never the column. */
+@media (max-width: 640px) {
+  .grid { gap: 8px; }
+  .n1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo { aspect-ratio: 1 / 1; }
+  .more { font-size: 24px; }
+}

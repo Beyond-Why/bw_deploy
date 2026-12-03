@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 3 · build banner</title>
+
+</head>
+<body>
+
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Inter:wght@400;500;600&amp;family=Lora:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bw{--serif:'DM Serif Display',Georgia,serif;--read:'Lora',Georgia,serif;--ui:'Inter',system-ui,sans-serif;--bg:#0D0D0D;--surface:#121212;--raised:#1A1A1A;--ink:#E8E0D6;--ink2:#B0A89E;--muted:#8F887F;--line:#2A2A2A;--line2:#3A3A3A;--accent:#7BA4E0;--accent-strong:#5B9CF6;--accent-soft:rgba(91,156,246,.12);--green:#86B36B;--motif:rgba(232,224,214,.5);--t-peri:#121722;--t-sand:#1A1813;--t-sage:#131915;--t-clay:#1C1512;background:var(--bg);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.bw *{box-sizing:border-box}
+.bw a{color:inherit;text-decoration:none}
+.bw h1,.bw h2,.bw h3,.bw p,.bw ol,.bw ul{margin:0}
+.board{padding:56px 48px 64px;display:flex;flex-direction:column;gap:28px}
+.bt{font:400 36px/1.15 var(--serif)}
+.bsub{color:var(--ink2);font:400 16px/1.6 var(--read);max-width:980px}
+.frames{display:flex;gap:44px;align-items:flex-start}
+.fr{flex:none;display:flex;flex-direction:column;gap:12px}
+.lab{font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lab b{color:var(--ink);font-weight:600}
+.scr{position:relative;background:var(--bg);border:1px solid var(--line2);border-radius:16px;overflow:hidden}
+.cap{font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;border-top:1px solid var(--line);padding-top:24px}
+.note{font:400 14.5px/1.6 var(--ui);color:var(--ink2)}
+.note b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+.rec{display:inline-block;font:600 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#0D0D0D;background:var(--ink);border-radius:999px;padding:4px 10px;margin-left:10px;vertical-align:middle}
+/* nav */
+.nav{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:4}
+.logo{display:flex;gap:10px;align-items:center;font:400 22px var(--serif)}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.logo i:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-strong)}
+.navr{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;font:500 14px var(--ui);color:var(--ink);background:transparent;white-space:nowrap}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.solid{background:var(--ink);color:#0D0D0D;border-color:var(--ink)}
+.btn.ghost{border-color:transparent;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:2px}
+.seg span{padding:6px 14px;border-radius:999px;font:500 13px var(--ui);color:var(--muted)}
+.seg span.on{background:var(--ink);color:#0D0D0D}
+.chips{display:flex;gap:8px}
+.chip{padding:7px 14px;border-radius:10px;background:var(--raised);font:500 13.5px var(--ui);color:var(--ink)}
+.chip.on{background:var(--ink);color:#0D0D0D}
+.ico{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.meta{font:400 13.5px var(--ui);color:var(--muted)}
+.meta b{font-weight:500;color:var(--ink2)}
+/* photos */
+.ph{position:relative;border-radius:12px;overflow:hidden;background:#1a1612}
+.ph .tag{position:absolute;left:10px;bottom:10px;font:600 10px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(232,224,214,.7);background:rgba(13,13,13,.55);padding:4px 8px;border-radius:6px}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.p1{background:radial-gradient(90% 80% at 35% 35%,#6a5136 0,#2a2016 55%,#141110 100%)}
+.p2{background:radial-gradient(90% 80% at 60% 40%,#35573d 0,#18261b 55%,#0f1410 100%)}
+.p3{background:radial-gradient(90% 80% at 40% 30%,#3a4558 0,#1a2029 55%,#0f1115 100%)}
+.p4{background:radial-gradient(90% 80% at 55% 45%,#74502c 0,#2b1d12 55%,#130e0b 100%)}
+.p5{background:radial-gradient(90% 80% at 30% 60%,#4b4b44 0,#22221e 55%,#111110 100%)}
+.pl{fill:none;stroke:rgba(232,224,214,.28);stroke-width:1.5}
+/* exploration thumbs */
+.th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--tone);border:1px solid var(--line)}
+.th svg{position:absolute;inset:0;width:100%;height:100%}
+.tone-peri{--tone:var(--t-peri)}.tone-sand{--tone:var(--t-sand)}.tone-sage{--tone:var(--t-sage)}.tone-clay{--tone:var(--t-clay)}
+.m-l{fill:none;stroke:var(--motif);stroke-width:1.2}
+.m-f{fill:none;stroke:var(--motif);stroke-width:1.2;stroke-dasharray:4 5}
+.m-a{fill:none;stroke:var(--accent-strong);stroke-width:2.4;stroke-linecap:round}
+.m-d{fill:var(--ink)}
+.ctitle{font:400 19px/1.28 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.scard{display:flex;flex-direction:column;gap:10px}
+.rowcard{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}
+.rowcard .ctitle{font-size:16.5px}
+/* comments */
+.cm{display:grid;grid-template-columns:32px 1fr;gap:12px}
+.av{width:32px;height:32px;border-radius:50%;background:#2b2b2b;display:flex;align-items:center;justify-content:center;font:600 13px var(--ui);color:var(--ink2)}
+.cm .who{font:600 13px var(--ui)}
+.cm .who span{font-weight:400;color:var(--muted);margin-left:6px}
+.cm p{font:400 14.5px/1.55 var(--ui);color:var(--ink2);margin-top:3px}
+.cm .act{display:flex;gap:16px;margin-top:8px;font:500 12.5px var(--ui);color:var(--muted)}
+.composer{display:flex;gap:12px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--muted);font:400 14px var(--ui)}
+
+.live{display:inline-flex;align-items:center;gap:7px;font:500 13px var(--ui);color:var(--ink2)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(134,179,107,.18)}
+.num{font:400 120px/0.9 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(232,224,214,.35)}
+.kick{font:600 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.btitle{font:400 60px/1.05 var(--serif)}
+.bsubt{font:400 18px/1.55 var(--read);color:var(--ink2)}
+.cd{display:flex;align-items:flex-end;gap:16px}
+.cd .d{font:400 76px/0.85 var(--serif)}
+.cd .d small{font-size:28px;color:var(--ink2);margin-left:6px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.mk{display:flex;flex-direction:column;gap:8px;padding-right:16px}
+.mk .ln{display:flex;align-items:center;gap:10px}
+.mk .ln i{width:10px;height:10px;border-radius:50%;background:var(--ink2);flex:none}
+.mk .ln b{flex:1;height:1px;background:rgba(232,224,214,.3)}
+.mk .dt{font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mk .lt{font:400 16px/1.3 var(--serif)}
+.star{color:var(--accent-strong);font-size:15px;line-height:10px}
+.film{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.film .f{display:flex;flex-direction:column;gap:8px}
+.film .ph{aspect-ratio:4/3}
+.film .dt{display:flex;gap:6px;align-items:center;font:600 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.film .lt{font:400 14.5px/1.3 var(--serif)}
+
+.bb{display:grid;grid-template-columns:520px 1fr;gap:64px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden}
+.stage .layer{position:absolute;inset:0;opacity:0;transition:opacity .35s ease}
+.stage .layer .ph{position:absolute;inset:0;border-radius:0}
+.stage .cap2{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(13,13,13,.74);backdrop-filter:blur(6px);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;max-width:520px}
+.stage .cap2 .t{font:400 19px/1.25 var(--serif)}
+.stage .cap2 p{font:400 14px/1.5 var(--read);color:var(--ink2)}
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-top:30px}
+.tl:before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:rgba(232,224,214,.28)}
+.tl .ms{position:absolute;top:0;display:flex;align-items:center;gap:6px;font:600 10.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:#100f0e;padding:0 8px 0 4px;transform:translateX(-50%)}
+.tl .ms .star{font-size:16px}
+.tl .it{position:relative;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.tl .it .dot{position:absolute;top:-25px;left:12px;width:10px;height:10px;border-radius:50%;background:var(--ink2);transition:transform .2s}
+.tl .it .ph{aspect-ratio:4/3;outline:2px solid transparent;outline-offset:2px;transition:outline-color .2s}
+.tl .it .dt{font:600 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tl .it .lt{font:400 14.5px/1.3 var(--serif);color:var(--ink2)}
+/* default: latest is active */
+.bb .L0{opacity:1}
+.bb .it.i0 .ph{outline-color:var(--ink)}
+.bb .it.i0 .dot{background:var(--ink);transform:scale(1.35)}
+.bb .it.i0 .lt{color:var(--ink)}
+
+.bb:has(.it.i1:hover) .L0{opacity:0}
+.bb:has(.it.i1:hover) .L1{opacity:1}
+.bb:has(.it.i1:hover) .it.i0 .ph{outline-color:transparent}
+.bb:has(.it.i1:hover) .it.i0 .dot{background:var(--ink2);transform:none}
+.bb:has(.it.i1:hover) .it.i0 .lt{color:var(--ink2)}
+.bb .it.i1:hover .ph{outline-color:var(--ink)}
+.bb .it.i1:hover .dot{background:var(--ink);transform:scale(1.35)}
+.bb .it.i1:hover .lt{color:var(--ink)}
+
+.bb:has(.it.i2:hover) .L0{opacity:0}
+.bb:has(.it.i2:hover) .L2{opacity:1}
+.bb:has(.it.i2:hover) .it.i0 .ph{outline-color:transparent}
+.bb:has(.it.i2:hover) .it.i0 .dot{background:var(--ink2);transform:none}
+.bb:has(.it.i2:hover) .it.i0 .lt{color:var(--ink2)}
+.bb .it.i2:hover .ph{outline-color:var(--ink)}
+.bb .it.i2:hover .dot{background:var(--ink);transform:scale(1.35)}
+.bb .it.i2:hover .lt{color:var(--ink)}
+
+.bb:has(.it.i3:hover) .L0{opacity:0}
+.bb:has(.it.i3:hover) .L3{opacity:1}
+.bb:has(.it.i3:hover) .it.i0 .ph{outline-color:transparent}
+.bb:has(.it.i3:hover) .it.i0 .dot{background:var(--ink2);transform:none}
+.bb:has(.it.i3:hover) .it.i0 .lt{color:var(--ink2)}
+.bb .it.i3:hover .ph{outline-color:var(--ink)}
+.bb .it.i3:hover .dot{background:var(--ink);transform:scale(1.35)}
+.bb .it.i3:hover .lt{color:var(--ink)}
+
+.ptl{display:flex;gap:10px;overflow:hidden;position:relative;padding-top:26px}
+.ptl:before{content:"";position:absolute;left:0;right:-20px;top:7px;height:1px;background:rgba(232,224,214,.28)}
+.ptl .it{flex:none;width:104px;display:flex;flex-direction:column;gap:6px;position:relative}
+.ptl .it .dot{position:absolute;top:-23px;left:8px;width:9px;height:9px;border-radius:50%;background:var(--ink2)}
+.ptl .it.on .dot{background:var(--ink);transform:scale(1.3)}
+.ptl .it .ph{aspect-ratio:4/3}
+.ptl .it.on .ph{outline:2px solid var(--ink);outline-offset:2px}
+.ptl .dt{font:600 10px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+</style>
+
+<div class="bw">
+<div class="board">
+<h1 class="bt">Build banner · B with your hover idea and A's timeline <span class="rec">Hover the photos</span></h1>
+<p class="bsub">The big photo and its caption start on the newest log, outlined in white. Hover any older log on the timeline and the photo, title and log text switch to that log; move away and it returns to the newest. The small photos now sit on a timeline line like option A: a dot per log, and milestones as a blue star on the line between logs.</p>
+<div class="frames"><div class="fr"><span class="lab"><b>Desktop 1440</b> · try hovering the small photos</span><div class="scr bb" style="width:1440px;height:760px;padding:60px 96px;background:linear-gradient(180deg,#141310,#0D0D0D)">
+<div style="display:flex;flex-direction:column;gap:18px">
+<span class="num" style="">01</span>
+<div style="display:flex;gap:16px;align-items:center"><span class="kick">Build · Robotics</span><span class="live"><i></i>Updated 2 days ago</span></div>
+<h2 class="btitle" style="font-size:60px">A drone you fly from your phone</h2>
+<p class="bsubt">An ESP32 quadcopter on a flight board I designed, flown over Wi-Fi from a phone.</p>
+<div class="cd"><span class="d">6<small>days</small></span><div style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px"><span class="kick">To the next milestone</span><span style="font:400 20px var(--serif)">Board alive</span></div></div>
+<div><span class="btn solid">Follow the build</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px"><div class="stage"><div class="layer L0"><div class="ph p2" style=""><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><rect class="pl" x="120" y="70" width="160" height="120" rx="8"/><rect class="pl" x="175" y="105" width="50" height="50" rx="3"/><path class="pl" d="M130 85h30M130 175h40M240 85h30M250 175h20"/></svg></div><div class="cap2"><span class="kick" style="font-size:10.5px">Log 03 · 5 Dec · Latest</span><span class="t">First power-up: one LED, no smoke</span><p>Fed it 3.3 V with the current limit at 100 mA. The LED came on and the ESP32 showed up on USB first try.</p></div></div><div class="layer L1"><div class="ph p1" style=""><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><path class="pl" d="M40 200h320"/><rect class="pl" x="80" y="140" width="90" height="60" rx="4"/><circle class="pl" cx="260" cy="170" r="28"/><path class="pl" d="M300 120 q 30 -40 60 -20"/></svg></div><div class="cap2"><span class="kick" style="font-size:10.5px">Log 02 · 29 Nov</span><span class="t">Parts on the bench</span><p>Everything arrived in one box, except the motors came with a connector I hadn't planned for.</p></div></div><div class="layer L2"><div class="ph p3" style=""><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><rect class="pl" x="120" y="70" width="160" height="120" rx="8"/><rect class="pl" x="175" y="105" width="50" height="50" rx="3"/><path class="pl" d="M130 85h30M130 175h40M240 85h30M250 175h20"/></svg></div><div class="cap2"><span class="kick" style="font-size:10.5px">Log 01 · 22 Nov</span><span class="t">The board is ordered</span><p>Two clearance errors near the USB connector. Fixed them and sent the files to the fab.</p></div></div><div class="layer L3"><div class="ph p5" style=""><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><circle class="pl" cx="200" cy="130" r="60"/><circle class="pl" cx="200" cy="130" r="20"/><path class="pl" d="M260 130h80M340 130l-10-8M340 130l-10 8"/></svg></div><div class="cap2"><span class="kick" style="font-size:10.5px">Log 00 · 15 Nov</span><span class="t">Picking the motors</span><p>8520 coreless motors: cheap, light, and enough thrust for a 60 g frame if I keep the board small.</p></div></div></div><div class="tl"><span class="ms" style="left:62.3%"><span class="star">★</span>Board ordered</span><div class="it i0"><span class="dot"></span><div class="ph p2" style=""></div><span class="dt">5 Dec</span><span class="lt">First power-up: one LED, no smoke</span></div><div class="it i1"><span class="dot"></span><div class="ph p1" style=""></div><span class="dt">29 Nov</span><span class="lt">Parts on the bench</span></div><div class="it i2"><span class="dot"></span><div class="ph p3" style=""></div><span class="dt">22 Nov</span><span class="lt">The board is ordered</span></div><div class="it i3"><span class="dot"></span><div class="ph p5" style=""></div><span class="dt">15 Nov</span><span class="lt">Picking the motors</span></div></div></div></div></div><div class="fr"><span class="lab"><b>Phone 390</b> · tap instead of hover</span><div class="scr" style="width:390px;height:760px;padding:28px 20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:12px;align-items:center"><span class="kick">Build 01 · Robotics</span><span class="live"><i></i>2 days ago</span></div>
+<h2 class="btitle" style="font-size:34px">A drone you fly from your phone</h2>
+<div class="stage" style="aspect-ratio:4/3"><div class="layer" style="opacity:1"><div class="ph p2" style=""><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><rect class="pl" x="120" y="70" width="160" height="120" rx="8"/><rect class="pl" x="175" y="105" width="50" height="50" rx="3"/><path class="pl" d="M130 85h30M130 175h40M240 85h30M250 175h20"/></svg></div><div class="cap2" style="left:10px;right:10px;bottom:10px;padding:9px 12px"><span class="kick" style="font-size:9.5px">Log 03 · 5 Dec · Latest</span><span class="t" style="font-size:16px">First power-up: one LED, no smoke</span><p style="font-size:13px">Fed it 3.3 V with the current limit at 100 mA. The LED came on and the ESP32 showed up on USB first try.</p></div></div></div>
+<div class="ptl"><div class="it on"><span class="dot"></span><div class="ph p2" style=""></div><span class="dt">5 Dec</span></div><div class="it "><span class="dot"></span><div class="ph p1" style=""></div><span class="dt">29 Nov</span></div><div class="it "><span class="dot"></span><div class="ph p3" style=""></div><span class="dt">22 Nov</span></div><div class="it "><span class="dot"></span><div class="ph p5" style=""></div><span class="dt">15 Nov</span></div></div>
+<div class="cd"><span class="d" style="font-size:56px">6<small>days</small></span><div style="display:flex;flex-direction:column;gap:3px;padding-bottom:4px"><span class="kick" style="font-size:10px">Next milestone</span><span style="font:400 17px var(--serif)">Board alive</span></div></div>
+<span class="btn solid" style="justify-content:center">Follow the build</span></div></div></div>
+<div class="notes"><p class="note"><b>Phone</b>No hover, so tapping a small photo switches the big one. The timeline scrolls sideways if there are more logs than fit; the newest is always first.</p><p class="note"><b>Which logs</b>The newest 4 logs that have a photo, newest on the left. Milestones in that date range sit on the line as stars. The caption shows the log's title and its first sentence.</p><p class="note"><b>Clicks</b>Clicking the big photo or a small one opens that log on the build page (it scrolls to it). Follow the build opens the page at the top.</p></div>
+</div>
+</div>
+
+
+</body>
+</html>
+

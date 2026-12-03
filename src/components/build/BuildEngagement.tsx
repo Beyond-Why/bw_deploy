@@ -6,6 +6,8 @@ import { CommentSection } from "@/components/comments/CommentSection";
 import type { StoryEngagement } from "@/components/explore/story/StoryReader";
 import { ActionBar } from "@/components/reading/EpisodeReader";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
+import { Icon } from "@/components/icons/Icon";
+import styles from "./BuildEngagement.module.css";
 
 function useScrollProgress() {
   const [p, setP] = useState(0);
@@ -29,7 +31,9 @@ function useScrollProgress() {
   return p;
 }
 
-/** Like, discuss, save and share for a build; also records reading progress. */
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Like, "N comments", save and share for a build; also records reading progress. */
 export function BuildActions({ engagement, title }: { engagement: StoryEngagement; title: string }) {
   const scrollPercent = useScrollProgress();
   useReadingProgress({
@@ -51,21 +55,45 @@ export function BuildActions({ engagement, title }: { engagement: StoryEngagemen
       bookmarkMetadata={engagement.bookmarkMetadata}
       isAuthenticated={engagement.isAuthenticated}
       scrollPercent={scrollPercent}
-      onCommentClick={() => document.getElementById("discussion")?.scrollIntoView({ behavior: "smooth" })}
+      commentLabel={plural(engagement.commentCount, "comment")}
+      // Step 3 opens the side panel here; until then it goes to the box after the log.
+      onCommentClick={() => document.getElementById("discussion")?.scrollIntoView({ behavior: "smooth", block: "center" })}
     />
   );
 }
 
+/** After the log: "N people are talking about this build" and Open
+ *  discussion. Until the side panel (step 3) the comments open in place. */
 export function BuildDiscussion({ engagement }: { engagement: StoryEngagement }) {
   const router = useRouter();
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const n = engagement.commenters;
   return (
-    <CommentSection
-      contentId={engagement.contentId}
-      seriesId={engagement.seriesId}
-      contentType={engagement.contentType}
-      user={engagement.user}
-      onRequestAuth={() => router.push(`/signin?next=${encodeURIComponent(pathname)}`)}
-    />
+    <>
+      <div className={styles.box}>
+        <div className={styles.text}>
+          <span className={styles.head}>
+            {n === 0 ? "Nobody has said anything yet" : `${n} ${n === 1 ? "person is" : "people are"} talking about this build`}
+          </span>
+          <span className={styles.sub}>Ask a question or tell me what you&apos;d do differently.</span>
+        </div>
+        <button type="button" className={styles.open} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <Icon name="act-discuss" size={18} />
+          {open ? "Hide discussion" : "Open discussion"}
+        </button>
+      </div>
+      {open && (
+        <div className={styles.thread}>
+          <CommentSection
+            contentId={engagement.contentId}
+            seriesId={engagement.seriesId}
+            contentType={engagement.contentType}
+            user={engagement.user}
+            onRequestAuth={() => router.push(`/signin?next=${encodeURIComponent(pathname)}`)}
+          />
+        </div>
+      )}
+    </>
   );
 }

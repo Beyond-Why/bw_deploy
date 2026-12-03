@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, asc, count, countDistinct, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { comments } from "@/lib/db/schema";
 import { getCommentLikeData } from "@/lib/commentLikes";
@@ -143,6 +143,15 @@ export async function getCommentCountsByContentIds(
     )
     .groupBy(comments.contentId);
   return new Map(rows.map((r) => [r.contentId, r.value]));
+}
+
+/** Comments (soft-deleted excluded) and the number of people who wrote them, for one item. */
+export async function getCommentStats(contentId: string, contentType: string): Promise<{ comments: number; people: number }> {
+  const [row] = await db
+    .select({ comments: count(), people: countDistinct(comments.userId) })
+    .from(comments)
+    .where(and(eq(comments.contentId, contentId), eq(comments.contentType, contentType), eq(comments.isDeleted, false)));
+  return { comments: row?.comments ?? 0, people: row?.people ?? 0 };
 }
 
 /** Episode/hub thread — every comment (top-level + replies) for one contentId. */

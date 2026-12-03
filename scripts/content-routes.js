@@ -102,7 +102,8 @@ function contentRoutes() {
   for (const { slug } of explorations) notFound.push(`/explore/${slug}/:rest${anythingBut(RESERVED_SEGMENTS)}`);
   notFound.push(`/builds/:slug${anythingBut(builds)}`);
   notFound.push(`/builds/:slug${anythingBut(builds)}/:rest*`);
-  for (const slug of builds) notFound.push(`/builds/${slug}/:rest${anythingBut(RESERVED_SEGMENTS)}`);
+  // Names with a dot are files (log photos in public/builds/<slug>/), so they reach the filesystem.
+  for (const slug of builds) notFound.push(`/builds/${slug}/:rest${anythingBut(RESERVED_SEGMENTS).replace("[^/]+", "[^/.]+")}`);
   notFound.push(`/resources`);
   notFound.push(`/resources/:id${anythingBut([...resources])}`);
   notFound.push(`/resources/:id/:rest+`);

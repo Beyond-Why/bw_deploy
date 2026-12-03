@@ -2,6 +2,7 @@ import type { CurrentUser } from "@/components/comments/CommentSection";
 import type { StoryEngagement } from "@/components/explore/story/StoryReader";
 import { getCurrentUser } from "@/lib/auth/getUser";
 import { getBookmarkState } from "@/lib/bookmarks";
+import { getCommentStats } from "@/lib/comments";
 import { getLikeState } from "@/lib/likes";
 import { getProfileById } from "@/lib/profile";
 import { getReadingProgress } from "@/lib/readingProgress";
@@ -43,6 +44,8 @@ export async function getEngagement(input: EngagementInput): Promise<StoryEngage
     isAuthenticated: false,
     user: null,
     resumeScrollPercent: null,
+    commentCount: 0,
+    commenters: 0,
   };
 
   try {
@@ -56,10 +59,11 @@ export async function getEngagement(input: EngagementInput): Promise<StoryEngage
           avatarUrl: profile.avatarUrl,
         }
       : null;
-    const [like, bookmark, progress] = await Promise.all([
+    const [like, bookmark, progress, talk] = await Promise.all([
       getLikeState(user?.id ?? null, input.contentId, input.contentType),
       getBookmarkState(user?.id ?? null, input.contentId, input.contentType),
       input.resume && user ? getReadingProgress(user.id, input.contentId, input.contentType) : Promise.resolve(null),
+      getCommentStats(input.contentId, input.contentType),
     ]);
     return {
       ...base,
@@ -70,6 +74,8 @@ export async function getEngagement(input: EngagementInput): Promise<StoryEngage
       isAuthenticated: !!user,
       user: currentUser,
       resumeScrollPercent: progress ? progress.scrollPercent : null,
+      commentCount: talk.comments,
+      commenters: talk.people,
     };
   } catch (err) {
     console.warn(`Engagement for ${input.contentType} ${input.slug} unavailable; rendering without counts:`, err instanceof Error ? err.message : err);

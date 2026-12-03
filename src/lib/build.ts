@@ -2,7 +2,7 @@
 // src/content/builds/<slug>/ by the loaders (src/lib/loaders/adapters.ts).
 
 import type { SeriesStatus } from "@/components/library/StatusPill";
-import type { TrailSummary } from "./explore";
+import type { MotifName, Tone, TrailSummary } from "./explore";
 
 export interface Milestone {
   title: string;
@@ -18,9 +18,13 @@ export interface BuildLog {
   slug: string;
   title: string;
   date: string;
-  expected: string;
-  happened: string;
+  expected?: string;
+  happened?: string;
   broke?: string;
+  /** The log's first photo (the banner uses it). */
+  photo?: { src: string; alt: string };
+  /** The first sentence of the log (the banner caption). */
+  excerpt?: string;
   /** A short line under "What happened", e.g. "That's the next log." */
   note?: string;
   href?: string;
@@ -39,6 +43,11 @@ export interface BuildData {
   /** Newest first. */
   logs: BuildLog[];
   explorations: { slug: string; title: string; summary?: TrailSummary | null }[];
+  /** Card art: the thumbnail, else motif art on its tone. */
+  thumbnail?: string | null;
+  thumbnailAlt?: string | null;
+  motif?: MotifName;
+  tone?: Tone;
   /** Shown with a DRAFT pill (dev and previews only). */
   draft?: boolean;
 }

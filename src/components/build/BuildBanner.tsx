@@ -1,91 +1,121 @@
-import { TrailCounts } from "@/components/explore/TrailCounts";
 import { StatusPill } from "@/components/library/StatusPill";
 import { DraftPill } from "@/components/ui/DraftPill";
 import { ButtonLink } from "@/components/ui/Button";
 import { buildNumber, nextMilestone, type BuildData } from "@/lib/build";
-import { formatDayMonth } from "@/lib/dates";
+import { formatDayMonth, relativeAge } from "@/lib/dates";
+import { todayIso } from "@/lib/today";
+import { BannerStage, type StageItem, type StageStar } from "./BannerStage";
 import { Countdown } from "./Countdown";
-import { ExpectedHappened } from "./ExpectedHappened";
-import { Timeline, buildTimeline } from "./Timeline";
 import styles from "./BuildBanner.module.css";
 
-/** One build as a full-width band (not a card) that fades in and out of
- *  the page background. Only the logs (in the timeline) and "Follow the
- *  build" are links; everything else is plain text. Desktop: text left, timeline and latest log right.
- *  Phone: one column, the timeline runs down (newest first), no description. */
+/** How many logs with photos sit on the banner's timeline. */
+const FILM = 4;
+
+/** "Updated 2 days ago" with a live dot, while the build is active. */
+export function LiveDot({ date, today, short = false }: { date: string; today: string; short?: boolean }) {
+  const age = relativeAge(date, today);
+  const text = short ? age : `Updated ${age === "Today" || age === "Yesterday" ? age.toLowerCase() : age}`;
+  return (
+    <span className={styles.live}>
+      <i aria-hidden="true" />
+      {text}
+    </span>
+  );
+}
+
+/** The newest 4 logs with photos, and the done milestones in their date
+ *  range as stars on the line. `pos` counts columns from the left: a whole
+ *  number sits between two logs, .5 beside a log from the same day. */
+export function bannerFilm(build: BuildData): { items: StageItem[]; stars: StageStar[]; current: StageItem | null } {
+  const toItem = (i: number): StageItem => {
+    const l = build.logs[i];
+    // Fallback photo: the previous (older) log's, then the build thumbnail.
+    const photo = l.photo ?? build.logs.slice(i + 1).find((o) => o.photo)?.photo ?? null;
+    return {
+      key: l.slug,
+      label: `Log ${buildNumber(l.n)} · ${formatDayMonth(l.date)}${i === 0 ? " · Latest" : ""}`,
+      date: formatDayMonth(l.date),
+      title: l.title,
+      excerpt: l.excerpt ?? "",
+      href: l.href ?? `/builds/${build.slug}#log-${buildNumber(l.n)}`,
+      photo,
+    };
+  };
+  const withPhotos = build.logs.flatMap((l, i) => (l.photo ? [i] : [])).slice(0, FILM);
+  const items = withPhotos.map(toItem);
+  const dates = withPhotos.map((i) => build.logs[i].date);
+  const oldest = dates[dates.length - 1];
+  const stars = oldest
+    ? build.milestones
+        .filter((m) => m.done && m.date >= oldest)
+        .map((m) => {
+          const newer = dates.filter((d) => d > m.date).length;
+          return { key: `${m.date}-${m.title}`, title: m.title, pos: dates.includes(m.date) ? newer + 0.5 : newer };
+        })
+    : [];
+  return { items, stars, current: build.logs.length ? toItem(0) : null };
+}
+
+/** One build as a full-width band (not a card) that fades in and out of the
+ *  page background (docs/design/v2/reference/build-banner.html). Left: the
+ *  text. Right: the newest log's photo and caption, and a timeline of small
+ *  photos that switch it (hover on desktop, tap on phones). */
 export function BuildBanner({ build }: { build: BuildData }) {
   const num = buildNumber(build.number);
   const next = nextMilestone(build.milestones);
-  const entries = buildTimeline(build.milestones, build.logs);
-  const log = build.logs[0] ?? null;
   const headingId = `build-${build.slug}-title`;
+  const today = todayIso();
+  const latest = build.logs[0];
+  const film = bannerFilm(build);
 
   return (
     <section className={styles.band} aria-labelledby={headingId}>
       <div className={styles.inner}>
-        <div className={styles.text}>
-          <span className={styles.number} aria-hidden="true">
-            {num}
+        <span className={styles.number} aria-hidden="true">
+          {num}
+        </span>
+        <div className={styles.kickerRow}>
+          <span className={styles.kicker}>
+            Build<span className={styles.kickerNum}> {num}</span> · {build.topic}
           </span>
-          <div className={styles.kickerRow}>
-            <span className={styles.kicker}>Build · {build.topic}</span>
+          {build.status === "in-progress" && latest ? (
+            <LiveDot date={latest.date} today={today} />
+          ) : (
             <StatusPill status={build.status} kind="build" />
-            {build.draft && <DraftPill />}
-          </div>
-          <h2 id={headingId} className={styles.title}>
-            <span className="visually-hidden">Build {num}: </span>
-            {build.title}
-          </h2>
-          <p className={styles.description}>{build.description}</p>
-          {next && (
-            <div className={styles.count}>
-              <Countdown target={next.date} />
-              <div className={styles.countText}>
-                <span className={styles.label}>To the next milestone</span>
-                <span className={styles.countName}>{next.title}</span>
-                <span className={styles.countDate}>Target {formatDayMonth(next.date)}</span>
-              </div>
-            </div>
           )}
-          <div className={styles.actions}>
-            <ButtonLink href={`/builds/${build.slug}`} variant="solid">
-              Follow the build
-            </ButtonLink>
-          </div>
+          {build.draft && <DraftPill />}
         </div>
-
-        <div className={styles.side}>
-          <div className={styles.across}>
-            <Timeline entries={entries} direction="across" />
-          </div>
-          <div className={styles.downward}>
-            <Timeline entries={entries} direction="down" compact max={4} />
-          </div>
-
-          {log && (
-            <div className={styles.group}>
-              <span className={styles.label}>
-                Log {buildNumber(log.n)} · {formatDayMonth(log.date)} · Latest
-              </span>
-              <ExpectedHappened expected={log.expected} happened={log.happened} note={log.note} />
+        <h2 id={headingId} className={styles.title}>
+          <span className="visually-hidden">Build {num}: </span>
+          {build.title}
+        </h2>
+        <p className={styles.description}>{build.description}</p>
+        {next && (
+          <div className={styles.count}>
+            <Countdown target={next.date} />
+            <div className={styles.countText}>
+              <span className={styles.label}>To the next milestone</span>
+              <span className={styles.countName}>{next.title}</span>
             </div>
-          )}
-
-          {build.explorations.length > 0 && (
-            <div className={styles.group}>
-              <span className={styles.label}>Explorations behind this build</span>
-              <ul className={styles.chips}>
-                {build.explorations.map((e) => (
-                  <li key={e.slug} className={styles.chip}>
-                    <span className={styles.chipTitle}>{e.title}</span>
-                    {e.summary && e.summary.experiments > 0 && (
-                      <TrailCounts summary={e.summary} only={["experiments"]} size="sm" />
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          </div>
+        )}
+        <div className={styles.actions}>
+          <ButtonLink href={`/builds/${build.slug}`} variant="solid">
+            Follow the build
+          </ButtonLink>
+        </div>
+        <div className={styles.media}>
+          <BannerStage
+            items={film.items}
+            stars={film.stars}
+            current={film.current}
+            fallback={{
+              thumbnail: build.thumbnail ?? null,
+              thumbnailAlt: build.thumbnailAlt ?? null,
+              motif: build.motif ?? "level",
+              tone: build.tone ?? "peri",
+            }}
+          />
         </div>
       </div>
     </section>

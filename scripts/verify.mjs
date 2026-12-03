@@ -7,6 +7,13 @@
 // mode "preview": built and served with VERCEL_ENV=preview (drafts shown).
 // redirect:    the expected Location (path + query + hash) of a 308.
 // hover:       a selector; at 1440 also saves <name>-hover.png with it hovered.
+// lightbox:    open the first log photo: no overflow with it open, Esc closes
+//              it; also saves <name>-top.png, -log.png and -lightbox.png.
+// banner:      the build banner's selector: hovering (1440) / tapping (390) a
+//              small photo must switch the big one, without leaving the
+//              page; saves <name>-banner.png and <name>-banner-switched.png.
+// expands:     an element id the URL's #hash points at, hidden on first load
+//              ("Show earlier logs"): it must be shown and scrolled into view.
 // draft:       true if the page must show a DRAFT pill (proves the check below
 //              can see one). In prod mode a DRAFT pill is always a failure.
 
@@ -16,7 +23,7 @@ const DD = "/deep-dives/the-field-that-powers-the-world";
 const ROUTES = [
   // v2-home: production shows only what's published; dev adds the SAMPLE drafts.
   { path: "/", mode: "prod" },
-  { path: "/", mode: "dev", hover: "#feed article" },
+  { path: "/", mode: "dev", hover: "#feed article", banner: "#builds" },
   { path: "/explore", mode: "prod", redirect: "/" },
   { path: "/builds", mode: "prod", redirect: "/#builds" },
   // v2-pages
@@ -38,15 +45,16 @@ const ROUTES = [
   // Drafts (the samples) only exist in dev.
   { path: "/explore/sample-trail", mode: "dev" },
   { path: "/explore/sample-trail?view=trail", mode: "dev" },
-  { path: "/builds/esp32-drone", mode: "dev" },
+  { path: "/builds/esp32-drone", mode: "dev", lightbox: true },
   { path: "/resources/youtube-qJZ1Ez28C-A", mode: "dev" },
   // v2-ui-kit / v2-content-model
   { path: "/dev/kit", mode: "dev" },
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
-  { path: "/", mode: "preview", hover: "#feed article", draft: true },
+  { path: "/", mode: "preview", hover: "#feed article", banner: "#builds", draft: true },
   { path: "/explore/sample-trail", mode: "preview" },
-  { path: "/builds/esp32-drone", mode: "preview" },
+  { path: "/builds/esp32-drone", mode: "preview", lightbox: true },
+  { path: "/builds/esp32-drone#log-01", mode: "preview", expands: "log-01" },
   { path: "/explore/sample-trail", mode: "prod", status: 404, screenshot: false },
   { path: "/sitemap.xml", mode: "preview", screenshot: false, notContains: "sample" },
   { path: "/explore/sample-trail/opengraph-image/card", mode: "preview", status: 404, screenshot: false },
@@ -165,6 +173,28 @@ async function checkRoute(browser, base, route) {
     return results;
   }
   const statusProblem = res.status === (route.status ?? 200) ? [] : [`status ${res.status}, expected ${route.status ?? 200}`];
+  if (route.expands) {
+    for (const width of WIDTHS) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const problems = [...statusProblem];
+      page.on("pageerror", (e) => problems.push(`page error: ${e.message.slice(0, 200)}`));
+      await page.goto(url, { waitUntil: "networkidle", timeout: 60_000 });
+      await page.waitForTimeout(1200);
+      const r = await page.evaluate((id) => {
+        const el = document.getElementById(id);
+        if (!el) return { found: false };
+        const box = el.getBoundingClientRect();
+        return { found: true, hidden: el.hidden || box.height === 0, top: Math.round(box.top), vh: window.innerHeight };
+      }, route.expands);
+      if (!r.found) problems.push(`#${route.expands} isn't on the page`);
+      else if (r.hidden) problems.push(`#${route.expands} is still hidden`);
+      else if (r.top < 0 || r.top > r.vh / 2) problems.push(`#${route.expands} wasn't scrolled into view (top ${r.top}px)`);
+      await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode)}` });
+      await page.close();
+      results.push({ route: `${route.path} (${route.mode})`, width, status: String(res.status), problems });
+    }
+    return results;
+  }
   if (route.screenshot === false) {
     const problems = [...statusProblem];
     if (route.notContains && (await res.text()).includes(route.notContains)) problems.push(`contains "${route.notContains}"`);
@@ -173,7 +203,7 @@ async function checkRoute(browser, base, route) {
   }
 
   for (const width of WIDTHS) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: !!route.banner && width < 600 });
     const problems = [...statusProblem];
     let ignored = 0;
     page.on("console", (msg) => {
@@ -225,6 +255,47 @@ async function checkRoute(browser, base, route) {
       await card.hover();
       await page.waitForTimeout(900);
       await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode).replace(/\.png$/, "-hover.png")}` });
+    }
+    const shot = (suffix, opts = {}) =>
+      page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode).replace(/\.png$/, `-${suffix}.png`)}`, ...opts });
+    if (route.lightbox) {
+      try {
+        await shot("top");
+        await page.locator("#logs-heading").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(400);
+        await shot("log");
+        await page.locator("[data-log-photos] button").first().click();
+        await page.locator("[data-lightbox]").waitFor({ timeout: 5000 });
+        await page.waitForTimeout(800);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (over > 0) problems.push(`horizontal overflow with the lightbox open (${over}px)`);
+        await shot("lightbox");
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(300);
+        if (await page.locator("[data-lightbox]").count()) problems.push("Esc didn't close the lightbox");
+      } catch (e) {
+        problems.push(`lightbox: ${e.message.split("\n")[0]}`);
+      }
+    }
+    if (route.banner) {
+      try {
+        const stage = page.locator(`${route.banner} [data-banner-stage]`);
+        await stage.scrollIntoViewIfNeeded();
+        if (width >= 600) await page.mouse.move(0, 0); // away from the timeline (earlier hovers left it anywhere)
+        await page.waitForTimeout(800);
+        const before = await stage.getAttribute("data-shown");
+        await shot("banner");
+        const item = page.locator(`${route.banner} [data-film-item="1"]`);
+        if (width < 600) await item.tap();
+        else await item.hover();
+        await page.waitForTimeout(700);
+        const after = await stage.getAttribute("data-shown");
+        if (new URL(page.url()).pathname !== route.path) problems.push(`banner: the ${width < 600 ? "tap" : "hover"} left the page`);
+        else if (!after || after === before) problems.push(`banner: ${width < 600 ? "tap" : "hover"} didn't switch the photo`);
+        await shot("banner-switched");
+      } catch (e) {
+        problems.push(`banner: ${e.message.split("\n")[0]}`);
+      }
     }
     await page.close();
     results.push({ route: route.path + (route.mode === "prod" ? "" : ` (${route.mode})`), width, status: String(res.status), problems, ignored });

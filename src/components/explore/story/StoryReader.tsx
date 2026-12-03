@@ -30,6 +30,9 @@ export interface StoryEngagement {
   isAuthenticated: boolean;
   user: CurrentUser | null;
   resumeScrollPercent: number | null;
+  /** Comments and the people who wrote them (0 when the database is down). */
+  commentCount: number;
+  commenters: number;
 }
 
 interface StoryReaderProps {

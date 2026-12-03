@@ -162,6 +162,8 @@ interface ActionBarProps {
   isAuthenticated: boolean;
   scrollPercent: number;
   onCommentClick: () => void;
+  /** Shown beside the comment icon, e.g. "12 comments". */
+  commentLabel?: string;
 }
 
 export function ActionBar({
@@ -176,6 +178,7 @@ export function ActionBar({
   isAuthenticated,
   scrollPercent,
   onCommentClick,
+  commentLabel,
 }: ActionBarProps) {
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -194,7 +197,7 @@ export function ActionBar({
         <button
           type="button"
           className={styles.actionBtn}
-          aria-label="Discussion"
+          aria-label={commentLabel ? undefined : "Discussion"}
           title="Discussion"
           onClick={onCommentClick}
         >
@@ -211,6 +214,7 @@ export function ActionBar({
           >
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
           </svg>
+          {commentLabel && <span>{commentLabel}</span>}
         </button>
 
         <BookmarkButton

@@ -129,9 +129,11 @@ export function toBuildLog(log: BuildLogMeta): BuildLog {
     slug: log.slug,
     title: log.title,
     date: log.date,
-    expected: log.expected,
-    happened: log.happened,
+    expected: log.expected ?? undefined,
+    happened: log.happened ?? undefined,
     broke: log.broke ?? undefined,
+    photo: log.photos[0],
+    excerpt: log.excerpt || undefined,
     href: hrefs.log(log.build, log.n),
   };
 }
@@ -151,9 +153,79 @@ export function toBuildData(
     milestones: meta.milestones.map((m) => ({ title: m.title, date: m.date, done: m.done })),
     logs: logs.map(toBuildLog),
     draft: meta.draft,
+    thumbnail: meta.thumbnail,
+    thumbnailAlt: meta.thumbnailAlt,
+    motif: meta.motif,
+    tone: meta.tone,
     explorations: meta.explorations.flatMap((slug) => {
       const e = exp.get(slug);
       return e ? [{ slug, title: e.meta.title, summary: e.trail?.summary }] : [];
     }),
   };
+}
+
+/** A log's "Worth a look" entry, ready to render. */
+export type LogRef =
+  | { kind: "exploration"; key: string; href: string; title: string; meta: string; card: ExplorationCardData }
+  | { kind: "resource"; key: string; href: string | null; title: string; source: string; icon: string };
+
+const KEY_TYPE: Record<string, string> = { youtube: "video", isbn: "book", doi: "paper", arxiv: "paper", url: "article", note: "article" };
+
+/** The public URL for a resource key, when the key alone says where it lives. */
+export function keyUrl(key: string): string | null {
+  const i = key.indexOf(":");
+  const prefix = key.slice(0, i);
+  const rest = key.slice(i + 1);
+  switch (prefix) {
+    case "youtube":
+      return `https://www.youtube.com/watch?v=${rest}`;
+    case "url":
+      return /^https?:\/\//.test(rest) ? rest : `https://${rest}`;
+    case "isbn":
+      return `https://openlibrary.org/isbn/${rest}`;
+    case "doi":
+      return `https://doi.org/${rest}`;
+    case "arxiv":
+      return `https://arxiv.org/abs/${rest}`;
+    default:
+      return null;
+  }
+}
+
+/** "YouTube", "espressif.com", "Book", "doi.org". */
+function sourceLine(key: string, url: string | null): string {
+  const prefix = key.slice(0, key.indexOf(":"));
+  if (prefix === "youtube") return "YouTube";
+  if (prefix === "isbn") return "Book";
+  if (prefix === "note") return "A note";
+  if (!url) return typeLabel(KEY_TYPE[prefix] as never) ?? "";
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+/** A log's `refs:` resolved against trail resources and explorations
+ *  (validation guarantees they exist; anything missing is dropped). */
+export function toLogRefs(
+  refs: BuildLogMeta["refs"],
+  ctx: { resources: ResourceEntry[]; explorations: ExplorationEntry[]; topics: Topic[]; today: string },
+): LogRef[] {
+  const res = new Map(ctx.resources.map((r) => [r.key, r]));
+  const exp = new Map(ctx.explorations.map((e) => [e.meta.slug, e]));
+  return refs.flatMap((r): LogRef[] => {
+    if (r.kind === "exploration") {
+      const e = exp.get(r.slug);
+      if (!e) return [];
+      const card = toExplorationCard(e, ctx.topics, ctx.today);
+      return [{ kind: "exploration", key: r.slug, href: hrefs.exploration(r.slug), title: e.meta.title, meta: `Exploration · ${card.minutes} min`, card }];
+    }
+    const known = r.kind === "key" ? res.get(r.key) : null;
+    if (r.kind === "key" && !known) return [];
+    const title = known?.title ?? (r.kind === "inline" ? r.title : r.key);
+    const url = known?.url ?? (r.kind === "inline" ? r.url : null) ?? keyUrl(r.key);
+    const type = known?.type ?? (r.kind === "inline" ? r.type : null) ?? KEY_TYPE[r.key.slice(0, r.key.indexOf(":"))] ?? "article";
+    return [{ kind: "resource", key: r.key, href: url, title, source: sourceLine(r.key, url), icon: `src-${type}` }];
+  });
 }

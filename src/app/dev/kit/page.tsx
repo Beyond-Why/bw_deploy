@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BuildBanner } from "@/components/build/BuildBanner";
-import { ExpectedHappened } from "@/components/build/ExpectedHappened";
 import { Timeline, buildTimeline } from "@/components/build/Timeline";
 import { ClipCard, ClipRow } from "@/components/explore/ClipCard";
 import { CardGrid, ExplorationCard } from "@/components/explore/ExplorationCard";
@@ -25,7 +24,6 @@ import { Poll } from "@/components/ui/Poll";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
   BUILD,
-  BUILD_LOGS,
   EXPERIMENTS,
   GUESS,
   NEW_THIS_WEEK,
@@ -60,7 +58,7 @@ const SECTIONS = [
   ["topics", "TopicPills and the topic picker"],
   ["banner", "BuildBanner"],
   ["timeline", "Timeline"],
-  ["expected", "ExpectedHappened"],
+  ["expected", "Status pills"],
   ["quick", "QuickQuestions"],
   ["clips", "ClipCard"],
   ["sources", "SourceCard"],
@@ -201,7 +199,7 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
             <h2 id="kit-banner" className={styles.kitTitle}>
               BuildBanner
             </h2>
-            <p className={styles.kitNote}>Full width. Under 640px: one column, timeline down, no description.</p>
+            <p className={styles.kitNote}>Full width. Hover (tap on phones) a small photo to switch the big one. Under 900px: one column.</p>
           </header>
         </div>
         <BuildBanner build={BUILD} />
@@ -216,8 +214,7 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
             </div>
           </KitSection>
 
-          <KitSection id="expected" title="ExpectedHappened">
-            <ExpectedHappened expected={BUILD_LOGS[0].expected} happened={BUILD_LOGS[0].happened} note={BUILD_LOGS[0].note} />
+          <KitSection id="expected" title="Status pills">
             <div className={styles.pills}>
               <StatusPill status="in-progress" kind="build" />
               <StatusPill status="complete" kind="build" />

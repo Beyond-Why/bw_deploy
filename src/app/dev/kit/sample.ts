@@ -164,8 +164,8 @@ export const OPEN_THREADS: OpenThreadData[] = [
 ];
 
 export const BUILD_LOGS: BuildLog[] = [
-  { n: 2, slug: "02-first-signs-of-life", title: "First signs of life", date: "2026-12-07", expected: "The board powers up and the motors spin.", happened: "The IMU answers and the phone connects. The motors stay silent.", broke: "The motors don't spin yet.", note: "That's the next log.", href: "/builds/esp32-drone#log-02" },
-  { n: 1, slug: "01-board-ordered", title: "The board is ordered", date: "2026-11-22", expected: "The design passes the fab's checks.", happened: "The flight board design went out for manufacturing.", href: "/builds/esp32-drone#log-01" },
+  { n: 2, slug: "02-first-signs-of-life", title: "First signs of life", date: "2026-12-07", expected: "The board powers up and the motors spin.", happened: "The IMU answers and the phone connects. The motors stay silent.", broke: "The motors don't spin yet.", note: "That's the next log.", href: "/builds/esp32-drone#log-02", photo: { src: "/builds/esp32-drone/sample-pcb.webp", alt: "The flight board on the bench" }, excerpt: "The IMU answers and the phone connects, but the motors stay silent." },
+  { n: 1, slug: "01-board-ordered", title: "The board is ordered", date: "2026-11-22", expected: "The design passes the fab's checks.", happened: "The flight board design went out for manufacturing.", href: "/builds/esp32-drone#log-01", photo: { src: "/builds/esp32-drone/sample-soldering.webp", alt: "Soldering the first parts" }, excerpt: "Two clearance errors near the USB connector, fixed, and the files went to the fab." },
 ];
 
 export const BUILD: BuildData = {

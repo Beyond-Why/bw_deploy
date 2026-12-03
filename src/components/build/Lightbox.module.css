@@ -1,0 +1,89 @@
+/* Over a photo in both themes: fixed dark backdrop, light controls. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 88px;
+  background: rgba(8, 8, 8, 0.94);
+  touch-action: pan-y;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+}
+
+.frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.image {
+  object-fit: contain;
+}
+
+.caption {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font: 400 14px/1.5 var(--font-ui), "Inter", system-ui, sans-serif;
+  color: #b0a89e;
+  text-align: center;
+}
+
+.count {
+  color: #8f887f;
+  white-space: nowrap;
+}
+
+.btn {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(232, 224, 214, 0.25);
+  border-radius: 999px;
+  background: rgba(13, 13, 13, 0.6);
+  color: #e8e0d6;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: rgba(40, 40, 40, 0.9);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.close { top: 12px; right: 12px; }
+.prev { left: 20px; top: 50%; transform: translateY(-50%); }
+.next { right: 20px; top: 50%; transform: translateY(-50%); }
+
+.back {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 640px) {
+  .backdrop { padding: 64px 0 24px; }
+  .caption { padding: 0 16px; }
+  /* Swipe instead; the arrows sit at the bottom corners. */
+  .prev, .next { top: auto; bottom: 12px; transform: none; width: 44px; height: 44px; }
+  .prev { left: 12px; }
+  .next { right: 12px; }
+  .figure { padding-bottom: 48px; }
+}

@@ -131,21 +131,35 @@ personalisation yet.
 The nav gets the same filter as a pill-shaped "All topics ▾" picker beside
 search (desktop nav, phone top bar).
 
-### BuildBanner
+### BuildBanner (reference/build-banner.html, built 3 Dec)
 Full width, not a card. Background `--bg-band`, fading from and back to
 `--bg-primary` over 64px. No forced height: vertical padding 64px (desktop)
-/ 40px (phone). Only the logs in its timeline (to `/builds/<slug>#log-NN`)
-and the "Follow the build" button are links; milestones, the explorations
-behind it and everything else are plain text.
-- Left: the build number as large outlined serif ("01"), kicker
-  "Build · Robotics" + hairline status pill, serif title, a two-line
-  description, the countdown ("13 days" large serif, then "To the next
-  milestone" / name / target date), **Follow the build** and
-  ~~Kit · get notified~~ (removed 1 Dec: no kit until the marketplace).
-- Right: the Timeline (across), the latest log as an Expected | Happened
-  split, then "Explorations behind this build" as chips.
-- Phone: one column; the timeline goes down, newest first; the description
-  is dropped.
+/ 40px (phone).
+- Left: the build number as large outlined serif ("01"); kicker
+  "Build · Robotics" in grey; while active a green live dot + "Updated N
+  days ago" (from the newest log; other statuses show the hairline status
+  pill); serif title; description; the countdown ("6 days", "To the next
+  milestone", name); **Follow the build** (opens the build page at the top).
+- Right: the big photo (16:9, radius 16) with a caption box on it (log
+  number · date · "Latest", title, the log's first sentence), starting on
+  the newest log. The whole photo links to that log (`/builds/<slug>#log-NN`).
+- Under it, a timeline line with the newest 4 logs that have photos, newest
+  on the left: a small 4:3 photo each with a dot on the line, date and title
+  under it. The current one has a white outline and a bigger white dot.
+  Done milestones in that date range sit on the line as a blue star with a
+  grey uppercase label: between two logs, or beside a log from the same day.
+- Hover (pointer) or keyboard focus on a small photo switches the big photo
+  and caption; leaving the timeline goes back to the newest. Touch: the
+  first tap switches, a second tap (or tapping the big photo) opens the log.
+  A click opens that log on the build page.
+- Photo for a log without one: the previous log's photo, then the build
+  thumbnail, then the motif art on its tone.
+- Only the first big photo is preloaded; the other big photos mount when the
+  timeline is first hovered, focused or tapped; small photos lazy-load.
+- Under 900px: one column (kicker with "Build 01", title, description,
+  photo, timeline, countdown, Follow the build); no big number. Under 640px
+  the photo is 4:3, the timeline scrolls sideways with 104px photos and no
+  titles, and the description is dropped.
 - If the target date has passed and the milestone isn't done, say "N days
   late" rather than 0. Honest beats tidy.
 - The countdown is computed in the browser (it depends on today's date);
@@ -165,10 +179,37 @@ Used for builds. Decided 1 Dec 2026 (replaces the rings and dashed future):
 - Down: date column, rail, then title and the Expected / Happened / Broke
   notes. Newest at the top on the build page.
 
-### ExpectedHappened
-Two halves side by side (stacked on phones): "What I expected" on
-`--bg-elevated`, "What happened" on `--accent-light` with an accent label.
-Serif text. Comes from the latest log's frontmatter.
+### Build page (reference/build-page.html, built 3 Dec)
+- Hero: the build's `thumbnail` across the full page width, 600px tall
+  (300px on phones), fading into `--bg-primary` at the bottom. No thumbnail:
+  the newest log photo, then the motif art. The header overlaps the fade
+  (230px; 70px on phones).
+- Header: 01, grey kicker, live dot + "Updated N days ago" while active,
+  h1, subtitle (the description); then like · "N comments" · save · share
+  on the left and the countdown on the right. "N comments" scrolls to the
+  discussion box (step 3: opens the side panel).
+- The milestone strip (Timeline across, between two rules), the overview,
+  then "Build log" with no extra gap (40px).
+- The log: newest first on one rail (date column, a circle per log, a star
+  per done milestone). Each log: title, text, photos, then one quiet grey
+  line "EXPECTED … HAPPENED … BROKE …" with whichever are present.
+- Photos (`photos:`): one sits beside the text (300px, 4:3); two side by
+  side under it; three or more as a row of three with "+N" over the third.
+  Phones: square, one photo takes half the width. Any photo opens a
+  lightbox with all of that log's photos (arrows, Esc, swipe, focus kept
+  inside and returned). `next/image` everywhere; the full-size image loads
+  only when the lightbox opens.
+- "Worth a look" (`refs:`): from 1200px a 300px right column (80px gap)
+  aligned with the top of its log: small cards on `--bg-surface` with an
+  icon by kind, title and source line with ↗ (explorations show their small
+  thumbnail and "Exploration · N min"). Below 1200px, a row of pills under
+  the log.
+- The newest 5 logs; "Show N earlier logs" adds 5 more in place. Milestones
+  always show. A link to a hidden `#log-NN` opens up to it.
+- After the log: a box "N people are talking about this build" + **Open
+  discussion** (until step 3 it opens the comments in place). "Questions
+  this build raised" and the bottom comments section are gone. Parts and
+  Files stay.
 
 ### QuickQuestions (authored, opens in place)
 Questions Madhav writes himself, one small file each:
@@ -272,7 +313,8 @@ random placement were tried and dropped.
 
 ## Approved 3 Dec (to build in later steps)
 
-Recorded now; not built yet. Where this differs from a section above, this
+The build page and the build banner are built (v2-build; see their sections
+above). The rest is recorded, not built yet. Where this differs from a section above, this
 wins once the step that builds it lands.
 
 ### Build page

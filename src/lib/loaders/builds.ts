@@ -1,7 +1,7 @@
 import path from "path";
 import { cache } from "react";
 import { CONTENT_DIR, cardArt, day, isHiddenDraft, listDir, opt, parseVideo, readMatter, req, strings } from "./read";
-import type { Build, BuildLogMeta, BuildMeta, BuildEntry, BuildStatus } from "./types";
+import type { Build, BuildLogMeta, BuildMeta, BuildEntry, BuildPhoto, BuildRefInput, BuildStatus } from "./types";
 
 const DIR = path.join(CONTENT_DIR, "builds");
 const LOG_FILE = /^(\d+)-[a-z0-9-]+\.mdx$/;
@@ -12,6 +12,50 @@ function asRecord(v: unknown): Record<string, unknown> {
 
 function records(v: unknown): Record<string, unknown>[] {
   return Array.isArray(v) ? v.map(asRecord) : [];
+}
+
+/** A photo path relative to the build's media folder (public/builds/<slug>/), or absolute. */
+function photos(v: unknown, build: string, label: string): BuildPhoto[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((p, i) => {
+    const rec = typeof p === "string" ? { src: p } : asRecord(p);
+    if (typeof rec.src !== "string" || !rec.src.trim()) return [];
+    const src = rec.src.startsWith("/") ? rec.src : `/builds/${build}/${rec.src}`;
+    const alt = typeof rec.alt === "string" && rec.alt.trim() ? rec.alt.trim() : `Photo ${i + 1} from ${label}`;
+    return [{ src, alt }];
+  });
+}
+
+function refs(v: unknown): BuildRefInput[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((r): BuildRefInput[] => {
+    if (typeof r === "string") return [r.includes(":") ? { kind: "key", key: r } : { kind: "exploration", slug: r }];
+    const rec = asRecord(r);
+    if (typeof rec.key !== "string" || typeof rec.title !== "string") return [];
+    return [
+      {
+        kind: "inline",
+        key: rec.key,
+        title: rec.title,
+        type: typeof rec.type === "string" ? rec.type : null,
+        url: typeof rec.url === "string" ? rec.url : null,
+      },
+    ];
+  });
+}
+
+/** The first sentence of a log's text, without markdown or tags. */
+export function firstSentence(mdx: string): string {
+  const text = mdx
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/^\s*(import|export)\s.*$/gm, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const m = /^.+?[.!?](?=\s|$)/.exec(text);
+  return (m ? m[0] : text).trim();
 }
 
 async function loadLogs(build: string): Promise<{ meta: BuildLogMeta; source: string }[]> {
@@ -32,11 +76,14 @@ async function loadLogs(build: string): Promise<{ meta: BuildLogMeta; source: st
           slug: f.replace(/\.mdx$/, ""),
           title: req(data, "title", file),
           date: req(data, "date", file),
-          expected: req(data, "expected", file),
-          happened: req(data, "happened", file),
+          expected: opt(data, "expected"),
+          happened: opt(data, "happened"),
           broke: opt(data, "broke"),
           video: video ? parseVideo(video, data.duration) : null,
           explorations: strings(data.explorations),
+          photos: photos(data.photos, build, `log ${String(LOG_FILE.exec(f)![1]).padStart(2, "0")}`),
+          refs: refs(data.refs),
+          excerpt: firstSentence(content),
           draft: data.draft === true,
         };
         return { meta, source: content };

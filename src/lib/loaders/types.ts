@@ -94,13 +94,30 @@ export interface BuildLogMeta {
   slug: string;
   title: string;
   date: string;
-  expected: string;
-  happened: string;
+  expected: string | null;
+  happened: string | null;
   broke: string | null;
   video: Video | null;
   explorations: string[];
+  /** In frontmatter order; `src` is a public URL. */
+  photos: BuildPhoto[];
+  refs: BuildRefInput[];
+  /** The first sentence of the log's text (the banner caption). */
+  excerpt: string;
   draft: boolean;
 }
+
+export interface BuildPhoto {
+  src: string;
+  alt: string;
+}
+
+/** A log's `refs:` entry. A string is an exploration slug or a resource key
+ *  from a trail; an object declares a resource that no trail has. */
+export type BuildRefInput =
+  | { kind: "exploration"; slug: string }
+  | { kind: "key"; key: string }
+  | { kind: "inline"; key: string; title: string; type: string | null; url: string | null };
 
 export interface BuildEntry {
   meta: BuildMeta;
