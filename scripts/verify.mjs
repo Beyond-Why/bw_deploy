@@ -20,7 +20,12 @@
 //              the page itself. 390: the comment button opens the sheet.
 //              No overflow while open. Saves -tab, -mid (paused 120ms in),
 //              -open / -explore / -discussion and -sheet screenshots.
+//              Closing must leave every heading, image and button where it was
+//              before opening (no layout shift).
 // opens:       the side panel tab the URL's #hash must open on load.
+// question:    open the first quick question; saves <name>-question.png.
+// films:       /dev/kit's banner timeline fixtures: 2, 3 and 4 photos spread
+//              evenly across the full width.
 // draft:       true if the page must show a DRAFT pill (proves the check below
 //              can see one). In prod mode a DRAFT pill is always a failure.
 
@@ -30,7 +35,7 @@ const DD = "/deep-dives/the-field-that-powers-the-world";
 const ROUTES = [
   // v2-home: production shows only what's published; dev adds the SAMPLE drafts.
   { path: "/", mode: "prod" },
-  { path: "/", mode: "dev", hover: "#feed article", banner: "#builds" },
+  { path: "/", mode: "dev", hover: "#feed article:has([data-pop])", banner: "#builds", question: true },
   { path: "/explore", mode: "prod", redirect: "/" },
   { path: "/builds", mode: "prod", redirect: "/#builds" },
   // v2-pages
@@ -55,10 +60,10 @@ const ROUTES = [
   { path: "/builds/esp32-drone", mode: "dev", lightbox: true },
   { path: "/resources/youtube-qJZ1Ez28C-A", mode: "dev" },
   // v2-ui-kit / v2-content-model
-  { path: "/dev/kit", mode: "dev" },
+  { path: "/dev/kit", mode: "dev", films: true },
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
-  { path: "/", mode: "preview", hover: "#feed article", banner: "#builds", draft: true },
+  { path: "/", mode: "preview", hover: "#feed article:has([data-pop])", banner: "#builds", question: true, draft: true },
   { path: "/explore/sample-trail", mode: "preview", panel: "exploration" },
   { path: "/builds/esp32-drone", mode: "preview", lightbox: true, panel: "build" },
   { path: "/builds/esp32-drone#log-01", mode: "preview", expands: "log-01" },
@@ -169,6 +174,51 @@ function audit() {
   return { overflow, noAlt, unnamed, h1, title, drafts, footerGap: gap > 1 ? gap : 0 };
 }
 
+// Where the page's landmarks sit (viewport coordinates), to catch layout shift.
+const layoutMarks = (page) =>
+  page.evaluate(() => {
+    // The panel's own content (mounted on first open) isn't part of the page.
+    const els = [...document.querySelectorAll("main h1, main h2, main h3, main img, main button, nav, footer")]
+      .filter((e) => !e.closest("[data-side-panel], #side-panel"))
+      .slice(0, 80);
+    return JSON.stringify([window.scrollY, document.documentElement.clientWidth, ...els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })]);
+  });
+const shifted = (a, b) => {
+  const x = JSON.parse(a), y = JSON.parse(b);
+  if (x[0] !== y[0]) return `scroll ${x[0]} → ${y[0]}`;
+  if (x[1] !== y[1]) return `page width ${x[1]} → ${y[1]}`;
+  const i = x.findIndex((v, k) => k > 1 && JSON.stringify(v) !== JSON.stringify(y[k]));
+  return i > 1 ? `element ${i - 2} moved ${JSON.stringify(x[i])} → ${JSON.stringify(y[i])}` : null;
+};
+
+async function checkFilms(page, problems) {
+  const r = await page.evaluate(() =>
+    [2, 3, 4].map((n) => {
+      const film = document.querySelector(`[data-film-fixture="${n}"] ol`);
+      if (!film) return { n, missing: true };
+      const f = film.getBoundingClientRect();
+      const boxes = [...film.querySelectorAll("[data-film-item]")].map((a) => a.getBoundingClientRect());
+      const widths = boxes.map((b) => b.width);
+      const gaps = boxes.slice(1).map((b, i) => b.left - boxes[i].right);
+      return {
+        n,
+        count: boxes.length,
+        widthSpread: Math.max(...widths) - Math.min(...widths),
+        gapSpread: gaps.length ? Math.max(...gaps) - Math.min(...gaps) : 0,
+        leftGap: boxes.length ? boxes[0].left - f.left : 0,
+        rightGap: boxes.length ? f.right - boxes[boxes.length - 1].right : 0,
+        scrolls: film.parentElement.scrollWidth > film.parentElement.clientWidth + 1,
+      };
+    }),
+  );
+  for (const f of r) {
+    if (f.missing) problems.push(`films: no ${f.n}-photo fixture`);
+    else if (f.count !== f.n) problems.push(`films: ${f.count} photos in the ${f.n}-photo fixture`);
+    else if (f.widthSpread > 1 || f.gapSpread > 1) problems.push(`films: ${f.n} photos unevenly spaced (widths ±${f.widthSpread.toFixed(1)}, gaps ±${f.gapSpread.toFixed(1)})`);
+    else if (!f.scrolls && f.rightGap > 6) problems.push(`films: ${f.n} photos leave ${Math.round(f.rightGap)}px empty on the right`);
+  }
+}
+
 const panelState = (page) => page.evaluate(() => document.querySelector("[data-side-panel]")?.getAttribute("data-side-panel") ?? null);
 const overflowNow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -178,6 +228,7 @@ async function checkPanel(page, route, width, shot, problems) {
   if (width >= 768) {
     const tab = page.locator("[data-panel-tab]");
     await shot("tab");
+    const marks = await layoutMarks(page);
     // Mid-animation: freeze every running animation 120ms in.
     await tab.click();
     await page.evaluate(() =>
@@ -196,6 +247,12 @@ async function checkPanel(page, route, width, shot, problems) {
     if (over > 0) problems.push(`horizontal overflow with the panel open (${over}px)`);
     if (route.panel === "exploration") {
       const slug = route.path.split("/").pop();
+      const first = await page.evaluate(() => document.querySelector("[data-side-panel]")?.getAttribute("data-tab"));
+      const items = await page.locator("[data-panel-explore] [data-compact-card]").count();
+      if (items < 2 && first !== "discussion") problems.push(`Explore has ${items} item(s) but the panel opened on ${first}`);
+      if (items >= 2 && first !== "explore") problems.push(`the panel opened on ${first}, expected explore`);
+      await page.locator("#panel-tab-explore").click();
+      await page.waitForTimeout(300);
       const cards = await page.locator("[data-panel-explore] [data-compact-card]").evaluateAll((els) => els.map((e) => e.getAttribute("data-compact-card")));
       // Production has one published exploration, so only previews must list one.
       if (cards.length === 0 && route.mode !== "prod") problems.push("the Explore tab lists no cards");
@@ -213,8 +270,12 @@ async function checkPanel(page, route, width, shot, problems) {
     if ((await panelState(page)) !== null) problems.push("Esc didn't close the panel");
     const back = await page.evaluate(() => document.activeElement?.hasAttribute("data-panel-tab") ?? false);
     if (!back) problems.push("focus didn't return to the tab");
+    const moved = shifted(marks, await layoutMarks(page));
+    if (moved) problems.push(`layout shift after closing the panel: ${moved}`);
   } else {
     if (await page.locator("[data-panel-tab]").isVisible()) problems.push("the edge tab shows on a phone");
+    await page.locator("[data-comment-button]").first().scrollIntoViewIfNeeded();
+    const marks = await layoutMarks(page);
     await page.locator("[data-comment-button]").first().click();
     await page.waitForTimeout(700);
     if ((await panelState(page)) !== "open") problems.push("the comment button didn't open the sheet");
@@ -224,6 +285,8 @@ async function checkPanel(page, route, width, shot, problems) {
     await page.locator("[data-side-panel] button[aria-label=Close]").click();
     await page.waitForTimeout(600);
     if ((await panelState(page)) !== null) problems.push("✕ didn't close the sheet");
+    const moved = shifted(marks, await layoutMarks(page));
+    if (moved) problems.push(`layout shift after closing the sheet: ${moved}`);
     if (route.panel === "exploration") {
       await page.locator("[data-panel-compass]").click();
       await page.waitForTimeout(700);
@@ -388,6 +451,20 @@ async function checkRoute(browser, base, route) {
         await shot("banner-switched");
       } catch (e) {
         problems.push(`banner: ${e.message.split("\n")[0]}`);
+      }
+    }
+    if (route.films) await checkFilms(page, problems);
+    if (route.question) {
+      try {
+        const q = page.locator("button[aria-controls^=q-]").first();
+        await q.scrollIntoViewIfNeeded();
+        await q.click();
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(400);
+        if ((await q.getAttribute("aria-expanded")) !== "true") problems.push("the quick question didn't open");
+        await page.locator(`[id="${(await q.getAttribute("aria-controls")).replace(/-panel$/, "")}"]`).locator("xpath=..").screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode).replace(/\.png$/, "-question.png")}` });
+      } catch (e) {
+        problems.push(`question: ${e.message.split("\n")[0]}`);
       }
     }
     if (route.panel) {

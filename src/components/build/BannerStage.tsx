@@ -34,6 +34,14 @@ interface Fallback {
   tone: Tone;
 }
 
+/** A star between two logs sits halfway between their dots; one on the same
+ *  day as a log (or newer than every log shown) sits just right of its dot. */
+function starPlace(pos: number): React.CSSProperties {
+  const k = Math.floor(pos);
+  const beside = pos !== k || k === 0;
+  return { "--at": beside ? k : k - 0.5, "--nudge": beside ? "24px" : "0px" } as React.CSSProperties;
+}
+
 const BIG_SIZES = "(min-width: 1100px) 680px, (min-width: 900px) 55vw, 100vw";
 
 function Layer({ item, fallback, on, priority }: { item: StageItem | null; fallback: Fallback; on: boolean; priority?: boolean }) {
@@ -102,6 +110,7 @@ export function BannerStage({
         <div className={styles.scroller}>
           <ol
             className={styles.film}
+            style={{ "--n": Math.max(items.length, 2) } as React.CSSProperties}
             aria-label="Latest logs"
             onPointerLeave={(e) => {
               if (e.pointerType === "mouse") setActive(null);
@@ -111,8 +120,8 @@ export function BannerStage({
             }}
           >
             {stars.map((s) => (
-              <li key={s.key} className={styles.star} style={{ "--pos": s.pos } as React.CSSProperties}>
-                <Icon name="mark-star" size={16} />
+              <li key={s.key} className={styles.star} style={starPlace(s.pos)}>
+                <Icon name="mark-star" size={14} />
                 <span className={styles.starText}>
                   <span className="visually-hidden">Milestone: </span>
                   {s.title}
@@ -124,6 +133,7 @@ export function BannerStage({
               return (
                 <li key={it.key} className={`${styles.item} ${on ? styles.current : ""}`}>
                   <span className={styles.dot} aria-hidden="true" />
+                  <span className={styles.tick} aria-hidden="true" />
                   <Link
                     href={it.href}
                     className={styles.itemLink}

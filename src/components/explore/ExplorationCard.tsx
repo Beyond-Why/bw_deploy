@@ -106,7 +106,7 @@ export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3"
         </Meta>
       </div>
 
-      <div className={styles.pop}>
+      <div className={`${styles.pop} ${tones[data.tone]}`} data-pop>
         <Thumbnail data={data}>
           <SaveButton
             id={data.id}
@@ -129,7 +129,8 @@ export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3"
                 <li key={t.n} className={`${styles.turn} ${TURN_CLASS[t.kind]}`}>
                   {t.kind === "deadEnd" && <span className="visually-hidden">Dead end: </span>}
                   {t.kind === "experiment" && <span className="visually-hidden">Experiment: </span>}
-                  {t.text}
+                  <span>{t.text}</span>
+                  {t.hint && <span className={styles.hint}>{t.hint}</span>}
                 </li>
               ))}
             </ol>

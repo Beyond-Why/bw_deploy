@@ -57,6 +57,16 @@ export function stepLabel(trail: Trail, n: number): string | null {
 
 /** Resolves each link's title and href; links to missing content (a draft
  *  in production) are dropped, and so is a question left with none. */
+const STEP_KIND: Record<Trail["steps"][number]["kind"], string> = {
+  question: "A question",
+  source: "A source",
+  deadEnd: "A dead end",
+  insight: "An insight",
+  experiment: "Experiment",
+  now: "Where I landed",
+  openThread: "An open thread",
+};
+
 export function toQuickQuestions(
   questions: QuickQuestion[],
   ctx: { explorations: ExplorationEntry[]; builds: BuildEntry[] },
@@ -67,13 +77,18 @@ export function toQuickQuestions(
     const links = q.links.flatMap((l): QuickQuestionData["links"] => {
       if (l.type === "build") {
         const b = builds.get(l.slug);
-        return b ? [{ type: "build", title: `Build ${pad(b.meta.number)} · ${b.meta.title}`, href: hrefs.build(l.slug) }] : [];
+        if (!b) return [];
+        const art = { thumbnail: b.meta.thumbnail, motif: b.meta.motif, tone: b.meta.tone };
+        return [{ type: "build", title: b.meta.title, href: hrefs.build(l.slug), meta: `Build ${pad(b.meta.number)}`, art }];
       }
       const e = exp.get(l.slug);
       if (!e) return [];
-      if (l.type === "exploration") return [{ type: "exploration", title: e.meta.title, href: hrefs.exploration(l.slug) }];
-      const label = e.trail && l.step !== null ? stepLabel(e.trail, l.step) : null;
-      return label ? [{ type: "step", title: `Step ${l.step} · ${label}`, href: hrefs.step(l.slug, l.step!) }] : [];
+      const art = { thumbnail: e.meta.thumbnail, motif: e.meta.motif, tone: e.meta.tone };
+      if (l.type === "exploration") return [{ type: "exploration", title: e.meta.title, href: hrefs.exploration(l.slug), meta: `Exploration · ${e.meta.minutes} min`, art }];
+      const step = e.trail && l.step !== null ? e.trail.steps.find((x) => x.n === l.step) : null;
+      const label = e.trail && step ? stepLabel(e.trail, step.n) : null;
+      if (!step || !label) return [];
+      return [{ type: "step", title: `Step ${step.n} · ${label}`, href: hrefs.step(l.slug, step.n), meta: `${STEP_KIND[step.kind]} in that trail`, art }];
     });
     return links.length ? [{ slug: q.slug, question: q.question, hook: q.hook, links }] : [];
   });

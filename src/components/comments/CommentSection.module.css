@@ -638,3 +638,16 @@
   color: var(--text-muted);
   font-size: 12px;
 }
+
+/* Readable at panel size: body 15px, names 14px. */
+.panelVariant .commentText {
+  font-size: 15px;
+}
+
+.panelVariant .commentAuthor {
+  font-size: 14px;
+}
+
+.panelVariant .commentTime {
+  font-size: 13px;
+}

@@ -135,10 +135,16 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px 14px 18px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-medium);
+  /* Takes the thumbnail's tone and fades to dark: no grey box, a soft
+     shadow and a very faint outline. */
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tone, var(--bg-elevated)) 94%, white) 0%,
+    var(--tone, var(--bg-elevated)) 45%,
+    color-mix(in srgb, var(--tone, var(--bg-elevated)) 45%, var(--bg-primary)) 100%
+  );
   border-radius: 18px;
-  box-shadow: 0 28px 64px -12px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent);
   opacity: 0;
   visibility: hidden;
   transform: scale(0.97);
@@ -238,36 +244,40 @@
 }
 
 .taste {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 2px 0 0;
+  list-style: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 60%, rgba(0, 0, 0, 0.3) 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 60%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+/* Each step: a mark on a thin line that joins them, the title, a grey hint. */
+.turn {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  margin: 0;
-  padding: 2px 0 0 22px;
-  list-style: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 55%, rgba(0, 0, 0, 0.25) 100%);
-  mask-image: linear-gradient(180deg, #000 0, #000 55%, rgba(0, 0, 0, 0.25) 100%);
+  gap: 2px;
+  padding: 0 0 12px 24px;
+  font: 400 15px/1.35 var(--font-heading), "DM Serif Display", Georgia, serif;
+  color: var(--text-primary);
 }
 
-.taste::before {
+.turn:not(:last-child)::after {
   content: "";
   position: absolute;
-  left: 5px;
-  top: 10px;
-  bottom: 4px;
-  border-left: 1.5px solid var(--border-medium);
-}
-
-.turn {
-  position: relative;
-  font: 400 14.5px/1.4 var(--font-body), "Lora", Georgia, serif;
-  color: var(--text-secondary);
+  left: 4px;
+  top: calc(0.42em + 11px);
+  bottom: 0;
+  width: 1px;
+  background: var(--border-medium);
 }
 
 .turn::before {
   content: "";
   position: absolute;
-  left: -21px;
+  left: 0;
   top: 0.42em;
   width: 9px;
   height: 9px;
@@ -276,23 +286,22 @@
   background: var(--text-secondary);
 }
 
-.dead {
+.hint {
+  font: 400 12px/1.35 var(--font-ui), "Inter", system-ui, sans-serif;
   color: var(--text-muted);
-  text-decoration: line-through;
-  text-decoration-color: var(--text-muted);
 }
 
+.dead {
+  color: var(--text-secondary);
+}
+
+/* Dead end: a dashed circle. Experiment: a small square. */
 .dead::before {
-  background: var(--bg-elevated);
-  border: 1.5px solid var(--text-muted);
-}
-
-.exp {
-  color: var(--text-primary);
+  background: transparent;
+  border: 1.5px dashed var(--text-secondary);
 }
 
 .exp::before {
-  background: var(--accent-strong);
   border-radius: 2px;
 }
 

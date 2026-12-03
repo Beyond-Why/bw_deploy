@@ -325,7 +325,11 @@ time", EdgeOfMap, rotating row headings. Dark theme only; no kit wording.
 
 Built in v2-build: the build page and the build banner (below). Built in
 v2-panel: the side panel (Discussion on builds, Explore | Discussion on
-explorations, the phone sheet); comments live only there now. Answers to
+explorations, the phone sheet); comments live only there now. Built in
+v2-polish (reference/polish-options.html, option A in all three): the
+banner timeline (photos hang from their dots), the tinted hover card, the
+open quick question; the panel is 440px with YouTube-sized content and
+opens on Discussion when Explore has fewer than 2 items. Answers to
 the v2-cards questions (3 Dec):
 - The hover card's "N questions still open" goes grey; motif art keeps its
   blue stroke; the "What happened" box is gone (ExpectedHappened removed).

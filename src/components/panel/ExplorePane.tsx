@@ -16,12 +16,28 @@ export interface CompactItem {
   draft?: boolean;
 }
 
+/** "The build this feeds": a full-width 16:9 photo card. */
+function BuildCard({ item }: { item: CompactItem }) {
+  return (
+    <li>
+      <Link href={item.href} className={styles.card} data-compact-card={item.key}>
+        <Thumbnail data={item} sizes="(max-width: 767px) 100vw, 400px" />
+        <span className={styles.cardTitle}>{item.title}</span>
+        <span className={styles.meta}>
+          {item.draft && <DraftPill className={styles.draft} />}
+          {item.meta}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function Row({ item }: { item: CompactItem }) {
   return (
     <li>
       <Link href={item.href} className={styles.row} data-compact-card={item.key}>
-        <span className={styles.thumb}>
-          <Thumbnail data={item} sizes="120px" />
+        <span>
+          <Thumbnail data={item} sizes="168px" />
         </span>
         <span className={styles.text}>
           <span className={styles.title}>{item.title}</span>
@@ -47,7 +63,7 @@ export function ExplorePane({ builds, explorations }: { builds: CompactItem[]; e
           </h2>
           <ul className={styles.list}>
             {builds.map((b) => (
-              <Row key={b.key} item={b} />
+              <BuildCard key={b.key} item={b} />
             ))}
           </ul>
         </section>

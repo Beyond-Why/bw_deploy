@@ -20,6 +20,8 @@ export interface TasteTurn {
   n: number;
   kind: "deadEnd" | "experiment" | "source";
   text: string;
+  /** A small grey line under it: "book · went deeper", "dead end", "experiment". */
+  hint?: string;
 }
 
 /** The hovered card's taste of the trail. */
@@ -86,7 +88,17 @@ export interface QuickQuestionData {
   question: string;
   /** 2-3 lines that make the reader want the answer without giving it. */
   hook: string;
-  links: { type: "exploration" | "build" | "step"; title: string; href: string }[];
+  links: QuickLink[];
+}
+
+/** A "Find out in" destination: a small card with art and a grey line. */
+export interface QuickLink {
+  type: "exploration" | "build" | "step";
+  title: string;
+  href: string;
+  /** "Exploration · 9 min", "Experiment in that trail", "Build 01 · Robotics". */
+  meta?: string;
+  art?: { thumbnail: string | null; motif: MotifName; tone: Tone };
 }
 
 export interface SourceCardData {
@@ -122,11 +134,20 @@ const TASTE_ORDER = { deadEnd: 0, experiment: 1, source: 2 } as const;
 /** Up to `count` turns for the card: dead ends first, then experiments, then
  *  sources (never the question, an insight, "now" or an open thread), shown
  *  in trail order. */
-export function trailTaste(trail: Pick<Trail, "steps" | "resources" | "summary">, heading: string, count = 3): TrailTaste {
+export function trailTaste(trail: Pick<Trail, "steps" | "resources" | "summary"> & Partial<Pick<Trail, "links">>, heading: string, count = 3): TrailTaste {
   const byKey = new Map<string, Resource>(trail.resources.map((r) => [r.key, r]));
+  // The label of the link into a step, when it's short enough for a hint.
+  const via = (n: number) => {
+    const label = trail.links?.find((l) => l.to === n)?.label;
+    return label && label.length <= 12 ? ` · ${label}` : "";
+  };
   const candidates = trail.steps.flatMap((s): TasteTurn[] => {
-    if (s.kind === "deadEnd" || s.kind === "source") return [{ n: s.n, kind: s.kind, text: byKey.get(s.resource)?.title ?? s.resource }];
-    if (s.kind === "experiment") return [{ n: s.n, kind: s.kind, text: s.title }];
+    if (s.kind === "source") {
+      const r = byKey.get(s.resource);
+      return [{ n: s.n, kind: s.kind, text: r?.title ?? s.resource, hint: `${typeLabel(r?.type).toLowerCase()}${via(s.n)}` }];
+    }
+    if (s.kind === "deadEnd") return [{ n: s.n, kind: s.kind, text: byKey.get(s.resource)?.title ?? s.resource, hint: "dead end" }];
+    if (s.kind === "experiment") return [{ n: s.n, kind: s.kind, text: s.title, hint: "experiment" }];
     return [];
   });
   const turns = [...candidates]

@@ -91,17 +91,21 @@ One line under a card title: `[source] 9  [dead end] 1  [experiment] 1  [open] 3
 - Grid: 3 per row from 900px, 2 from 560px, 1 on phones. Most Popular's
   four use a 4-up grid (4 across from 1200px, 2 × 2 below).
 - Hovered (pointer devices only, after 350ms; also on keyboard focus): the
-  card lifts into a taller card on `--bg-elevated`: the same thumbnail with
+  card lifts into a taller card whose background takes the thumbnail's
+  tone and fades to dark (no grey border: a soft shadow and a 1px very
+  faint outline; reference/polish-options.html, option A): the same thumbnail with
   a square save button on its top-right corner, the title, the meta line,
   the teaser (about 4 clear lines, then a fade), then the trail taste.
 - The whole card, resting and hovered, is one link to the story. The save
   button is the only other control.
 - Trail taste: a heading (the topic's `trailHeading` in topics.json, or the
-  exploration's own `trailHeading`), then up to 3 turns on a thin line with
-  plain dots: dead ends first, then experiments, then sources (never the
-  question, an insight, "now" or an open thread), shown in trail order. A
-  dead end is struck through with a hollow dot; an experiment gets an
-  accent square dot. Then "+ N more steps · M questions still open"
+  exploration's own `trailHeading`), then up to 3 turns joined by a thin
+  line: dead ends first, then experiments, then sources (never the
+  question, an insight, "now" or an open thread), shown in trail order.
+  Marks: dead end a dashed circle, experiment a small square, others a
+  dot, all grey. Each turn has a small grey hint under its title ("book ·
+  went deeper", "dead end", "experiment"; the link label only when it's 12
+  characters or fewer). Then "+ N more steps · M questions still open"
   (N = steps not shown). No trail.json: the section is left out.
 
 ### SectionHeading
@@ -144,10 +148,13 @@ Full width, not a card. Background `--bg-band`, fading from and back to
   number · date · "Latest", title, the log's first sentence), starting on
   the newest log. The whole photo links to that log (`/builds/<slug>#log-NN`).
 - Under it, a timeline line with the newest 4 logs that have photos, newest
-  on the left: a small 4:3 photo each with a dot on the line, date and title
-  under it. The current one has a white outline and a bigger white dot.
-  Done milestones in that date range sit on the line as a blue star with a
-  grey uppercase label: between two logs, or beside a log from the same day.
+  on the left (reference/polish-options.html, option A): each small 4:3
+  photo hangs from its own dot on the line by a short 12px tick; date and
+  title under it. 2, 3 or 4 photos spread evenly across the full width.
+  The current log's dot, tick and outline turn white together. Done
+  milestones in that date range sit on the line as a blue star with a small
+  grey uppercase label above the line: halfway between the two logs' dots,
+  or just right of a log's dot from the same day.
 - Hover (pointer) or keyboard focus on a small photo switches the big photo
   and caption; leaving the timeline goes back to the newest. Touch: the
   first tap switches, a second tap (or tapping the big photo) opens the log.
@@ -220,9 +227,13 @@ Every link must point at content that exists (validated). Questions outside
 the site's content wait for the community feature (not in December).
 - On a surface: up to 5 rows, each a serif question (21px desktop / 18px
   phone) with a small chevron. Hairline between rows.
-- Clicking a row expands it in place (an accordion, never a new page): the
-  hook in Lora, then "Find out in:" and the links as small cards (title +
-  type icon; a step link opens `/explore/<slug>#step-<n>`). One open at a time.
+- Clicking a row expands it in place (an accordion, never a new page). One
+  open at a time. The open row (reference/polish-options.html, option A)
+  gets a 3px accent bar on its left edge and a faint accent wash fading to
+  the right; its chevron turns white; the other rows dim slightly. The hook
+  shows as a quote in white Lora italic, then "Find out in" and the links
+  as small cards in a 2-column grid (1 on phones): thumbnail, title and a
+  grey line ("Exploration · 9 min", "Experiment in that trail", "Build 01").
 - Each row has an anchor `#q-<slug>`; opening the page with that hash
   expands it, so a single question can be shared.
 - `<button aria-expanded>` rows, keyboard accessible.
@@ -377,11 +388,21 @@ wins once the step that builds it lands.
   anywhere: the build header's comment button, "Open discussion · N", an
   exploration's comment button, the navbar compass (phones, explorations).
   The tab hides while the photo lightbox is open and in an exploration's
-  Full mode (its own sidebar; step 4 removes Full mode).
-- Explore tab: "The build this feeds" (builds whose `explorations` lists
-  this slug), then "Keep exploring": up to 5 compact rows (120px thumbnail,
-  title, grey "Topic · N min · age"), same topic first, then newest; never
-  the current page; drafts only where drafts show.
+  Full mode (its own sidebar; step 5 removes Full mode).
+- Explore tab (sizes like YouTube's related list, polish step): "The build
+  this feeds" (builds whose `explorations` lists this slug) as a
+  full-width 16:9 photo card with an 18px title; then "Keep exploring": up
+  to 5 rows, 168px 16:9 thumbnails (radius 8; 140px on phones), 16px
+  title and 13px grey "Topic · N min · age" (two lines each at most), 12px
+  apart, no boxes, a faint background on hover. Same topic first, then
+  newest; never the current page; drafts only where drafts show. With
+  fewer than 2 items in Explore the panel opens on Discussion.
+- The panel is 440px (max 100vw - 48px). Comments in it: body 15px, names
+  14px.
+- Closing: the content fades out first, the box shrinks back into the
+  tab's box on the same curve as opening (played in reverse), and only
+  then does the tab reappear (its icons fade in over 100ms). The
+  animations are cancelled only after the panel is hidden.
 
 ### Exploration page
 - URL is `/<slug>`; `/explore/<slug>` redirects (308). Builds move to

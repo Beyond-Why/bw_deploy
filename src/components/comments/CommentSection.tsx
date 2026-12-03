@@ -171,7 +171,7 @@ export function CommentSection({
   const hiddenCount = capped ? renderableComments.length - visibleComments.length : 0;
 
   return (
-    <div className={cx(styles.section, className)}>
+    <div className={cx(styles.section, variant === "panel" && styles.panelVariant, className)}>
       {variant === "panel" ? (
         <div className={styles.panelSort} role="group" aria-label="Sort comments">
           <button type="button" aria-pressed={sort === "newest"} onClick={() => setSort("newest")}>

@@ -151,6 +151,7 @@ export default async function ExplorationPage({ params, searchParams }: PageProp
         rail={view === "story" && trail ? <TrailRail steps={railSteps} inStory={stepsInStory(source)} slug={slug} /> : null}
         after={view === "story" ? <WhereThisLeads threads={openThreads} explorationTitles={titles} /> : null}
         sidebar={sidebar}
+        exploreItems={feeds.length + related.length}
         engagement={engagement}
         showToc={view === "story" && !trail}
       >

@@ -53,24 +53,28 @@ function tabClip(tab: HTMLElement, panel: HTMLElement) {
 }
 
 /** The side panel for builds (Discussion) and explorations (Explore |
- *  Discussion): a tab on the right edge that grows into a 400px panel over
+ *  Discussion): a tab on the right edge that grows into a 440px panel over
  *  the page; a bottom sheet on phones. `#discussion` / `#explore` open it. */
 export function SidePanel({
   engagement,
   explore,
   hideTab = false,
+  exploreItems = 2,
 }: {
   engagement: StoryEngagement;
   /** The Explore tab's content; builds have none. */
   explore?: ReactNode;
   /** Hides the edge tab (the exploration's Full mode has its own sidebar). */
   hideTab?: boolean;
+  /** Items in the Explore tab; under 2, the panel opens on Discussion. */
+  exploreItems?: number;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const hasExplore = explore != null;
+  const exploreFirst = hasExplore && exploreItems >= 2;
   const [phase, setPhase] = useState<Phase>("closed");
-  const [tab, setTab] = useState<PanelTab>(hasExplore ? "explore" : "discussion");
+  const [tab, setTab] = useState<PanelTab>(exploreFirst ? "explore" : "discussion");
   const [armed, setArmed] = useState(false);
   const [count, setCount] = useState(engagement.commentCount);
   const tabRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +92,7 @@ export function SidePanel({
 
   const open = useCallback(
     (next?: PanelTab) => {
-      const t: PanelTab = next === "explore" && !hasExplore ? "discussion" : next ?? (hasExplore ? tabNow.current : "discussion");
+      const t: PanelTab = next === "explore" && !hasExplore ? "discussion" : next ?? tabNow.current;
       setTab(t);
       setArmed(true);
       setHash(`#${t}`);
@@ -138,31 +142,57 @@ export function SidePanel({
     const body = bodyRef.current;
     const dim = dimRef.current;
     const tabEl = tabRef.current;
-    if (!panel || !body || !dim || (phase !== "opening" && phase !== "closing")) return;
+    if (!panel || !body || !dim) return;
+    if (phase === "closed") {
+      // Only now that the panel is hidden: cancelling earlier would paint the
+      // full panel and dim for a frame (the old close glitch).
+      const was = anims.current;
+      anims.current = [];
+      if (was.length === 0) return;
+      was.forEach((a) => a.cancel());
+      // The panel has shrunk into the tab's box; the tab takes over and its
+      // icons fade back in.
+      if (tabEl && visible(tabEl) && !reduced()) {
+        tabEl.animate([{ color: "transparent" }, {}], { duration: 100, easing: "ease-out" });
+      }
+      return;
+    }
+    if (phase !== "opening" && phase !== "closing") return;
     anims.current.forEach((a) => a.cancel());
     const opening = phase === "opening";
     const phone = isPhone();
     const tabShown = !!tabEl && visible(tabEl);
     const run: Animation[] = [];
-    const dir = (frames: Keyframe[]) => (opening ? frames : [...frames].reverse());
+    // Closing plays the opening backwards: same curve, mirrored in time.
+    const direction: PlaybackDirection = opening ? "normal" : "reverse";
+    const fade = [{ opacity: 0 }, { opacity: 1 }];
 
     if (reduced()) {
-      run.push(panel.animate(dir([{ opacity: 0 }, { opacity: 1 }]), { duration: 150, fill: "both" }));
-      run.push(dim.animate(dir([{ opacity: 0 }, { opacity: 1 }]), { duration: 150, fill: "both" }));
-      if (tabShown) run.push(tabEl.animate(dir([{ opacity: 1 }, { opacity: 0 }]), { duration: 150, fill: "both" }));
+      run.push(panel.animate(fade, { duration: 150, direction, fill: "both" }));
+      run.push(dim.animate(fade, { duration: 150, direction, fill: "both" }));
+      if (tabShown) run.push(tabEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, direction, fill: "both" }));
     } else if (phone || !tabShown) {
-      const from = drag.current ? `translateY(${drag.current.dy}px)` : phone ? "translateY(100%)" : "translateX(100%)";
-      const frames = opening ? [{ transform: from }, { transform: "none" }] : [{ transform: drag.current ? from : "none" }, { transform: phone ? "translateY(100%)" : "translateX(100%)" }];
-      run.push(panel.animate(frames, { duration: MS, easing: EASE, fill: "both" }));
-      run.push(dim.animate(dir([{ opacity: 0 }, { opacity: 1 }]), { duration: MS, fill: "both" }));
+      const away = phone ? "translateY(100%)" : "translateX(100%)";
+      const dragged = drag.current ? `translateY(${drag.current.dy}px)` : null;
+      // A dragged sheet closes from where the finger let go.
+      const frames = dragged && !opening ? [{ transform: away }, { transform: dragged }] : [{ transform: away }, { transform: "none" }];
+      run.push(panel.animate(frames, { duration: MS, easing: EASE, direction, fill: "both" }));
+      run.push(dim.animate(fade, { duration: MS, direction, fill: "both" }));
     } else {
       const clip = tabClip(tabEl, panel);
       const full = "inset(0px 0px 0px 0px round 0px 0px 0px 0px)";
-      run.push(panel.animate(dir([{ clipPath: clip }, { clipPath: full }]), { duration: MS, easing: EASE, fill: "both" }));
-      // Tab content out in the first 100ms; panel content in over the last 120ms.
-      run.push(tabEl.animate(dir([{ opacity: 1 }, { opacity: 0 }]), { duration: 100, delay: opening ? 0 : MS - 100, fill: "both" }));
-      run.push(body.animate(dir([{ opacity: 0 }, { opacity: 1 }]), { duration: 120, delay: opening ? MS - 120 : 0, fill: "both" }));
-      run.push(dim.animate(dir([{ opacity: 0 }, { opacity: 1 }]), { duration: MS, fill: "both" }));
+      run.push(panel.animate([{ clipPath: clip }, { clipPath: full }], { duration: MS, easing: EASE, direction, fill: "both" }));
+      run.push(dim.animate(fade, { duration: MS, direction, fill: "both" }));
+      if (opening) {
+        // Tab content out in the first 100ms; panel content in over the last 120ms.
+        run.push(tabEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "both" }));
+        run.push(body.animate(fade, { duration: 120, delay: MS - 120, fill: "both" }));
+      } else {
+        // Content out over the first 120ms; the tab stays hidden until the
+        // shrink ends (see phase "closed" above).
+        run.push(tabEl.animate([{ opacity: 0 }, { opacity: 0 }], { duration: MS, fill: "both" }));
+        run.push(body.animate(fade, { duration: 120, direction: "reverse", fill: "both" }));
+      }
     }
     drag.current = null;
     panel.style.transform = "";
@@ -177,12 +207,7 @@ export function SidePanel({
     let done = false;
     Promise.all(run.map((a) => a.finished))
       .then(() => {
-        if (done) return;
-        if (opening) setPhase("open");
-        else {
-          run.forEach((a) => a.cancel());
-          setPhase("closed");
-        }
+        if (!done) setPhase(opening ? "open" : "closed");
       })
       .catch(() => {});
     return () => {
@@ -227,8 +252,10 @@ export function SidePanel({
     if (!locked) return;
     const root = document.documentElement;
     const prev = { overflow: root.style.overflow, gutter: root.style.scrollbarGutter };
+    // Keep the scrollbar's space only if there was a scrollbar, so the page
+    // neither loses nor gains width.
+    if (root.scrollHeight > root.clientHeight) root.style.scrollbarGutter = "stable";
     root.style.overflow = "hidden";
-    root.style.scrollbarGutter = "stable";
     return () => {
       root.style.overflow = prev.overflow;
       root.style.scrollbarGutter = prev.gutter;

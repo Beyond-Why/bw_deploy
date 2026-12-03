@@ -55,6 +55,8 @@ interface StoryReaderProps {
   after?: ReactNode;
   /** The Explore tab: in the side panel, and in Full mode's sidebar. */
   sidebar: ReactNode;
+  /** Items in the Explore tab (the side panel opens on Discussion under 2). */
+  exploreItems?: number;
   engagement: StoryEngagement;
   /** Story view shows the table of contents; the trail view doesn't. */
   showToc?: boolean;
@@ -75,6 +77,7 @@ export function StoryReader({
   rail,
   after,
   sidebar,
+  exploreItems,
   engagement,
   showToc = true,
   children,
@@ -289,7 +292,7 @@ export function StoryReader({
           </div>
         )}
       </div>
-      <SidePanel engagement={engagement} explore={sidebar} hideTab={mode === "explore"} />
+      <SidePanel engagement={engagement} explore={sidebar} exploreItems={exploreItems} hideTab={mode === "explore"} />
     </div>
   );
 }

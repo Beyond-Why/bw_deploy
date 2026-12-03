@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BuildBanner } from "@/components/build/BuildBanner";
+import { BuildBanner, bannerFilm } from "@/components/build/BuildBanner";
+import { BannerStage } from "@/components/build/BannerStage";
 import { Timeline, buildTimeline } from "@/components/build/Timeline";
 import { ClipCard, ClipRow } from "@/components/explore/ClipCard";
 import { CardGrid, ExplorationCard } from "@/components/explore/ExplorationCard";
@@ -205,6 +206,19 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
         <BuildBanner build={BUILD} />
 
         <div className={styles.wrap}>
+          <KitSection id="film" title="Banner timeline: 2, 3 and 4 photos" note="The photos spread across the full width; a milestone star sits between the logs it falls between.">
+            {[2, 3, 4].map((n) => {
+              const film = bannerFilm(filmBuild(n));
+              return (
+                <div key={n} className={styles.surface} data-film-fixture={n} style={{ maxWidth: 640 }}>
+                  <BannerStage items={film.items} stars={film.stars} current={film.current} fallback={{ thumbnail: null, thumbnailAlt: null, motif: "level", tone: "sand" }} />
+                </div>
+              );
+            })}
+          </KitSection>
+        </div>
+
+        <div className={styles.wrap}>
           <KitSection id="timeline" title="Timeline" note="A star for a milestone, a circle for a log, one solid line. Only what has happened; the countdown says what is next.">
             <div className={styles.surface}>
               <Timeline entries={buildTimeline(BUILD.milestones, BUILD.logs)} direction="across" />
@@ -279,3 +293,21 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
     </TopicFilterProvider>
   );
 }
+
+const FILM_PHOTOS = ["sample-pcb", "sample-parts-bench", "sample-soldering", "sample-motors"];
+
+/** The sample build with its newest n logs, each with a photo (kit fixture). */
+function filmBuild(n: number): typeof BUILD {
+  const dates = ["2026-12-02", "2026-11-29", "2026-11-26", "2026-11-22"];
+  const logs = dates.slice(0, n).map((date, i) => ({
+    n: n - i,
+    slug: `fixture-${n - i}`,
+    title: `Fixture log ${n - i}`,
+    date,
+    href: `/builds/esp32-drone#log-0${n - i}`,
+    photo: { src: `/builds/esp32-drone/${FILM_PHOTOS[i]}.webp`, alt: `Fixture photo ${i + 1}` },
+    excerpt: "Kit fixture.",
+  }));
+  return { ...BUILD, logs, milestones: [{ title: "Firmware flashed", date: "2026-11-30", done: true }] };
+}
+

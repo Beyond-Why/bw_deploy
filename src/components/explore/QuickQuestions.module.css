@@ -1,7 +1,8 @@
 .group {
   list-style: none;
   margin: 0;
-  padding: 0 22px;
+  padding: 0;
+  overflow: hidden;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
@@ -12,7 +13,29 @@
 }
 
 .item {
+  padding: 0 22px;
   scroll-margin-top: calc(var(--nav-height) + 24px);
+  transition: opacity 0.2s ease;
+}
+
+/* The open question: a 3px accent bar on its left edge and a faint accent
+   wash fading to the right; the others dim slightly. */
+.isOpen {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-strong) 8%, transparent), transparent 60%);
+  box-shadow: inset 3px 0 0 var(--accent-strong);
+}
+
+.hasOpen .item:not(.isOpen) {
+  opacity: 0.62;
+}
+
+.hasOpen .item:not(.isOpen):hover,
+.hasOpen .item:not(.isOpen):focus-within {
+  opacity: 1;
+}
+
+.isOpen .chevron {
+  color: var(--text-primary);
 }
 
 .row {
@@ -61,45 +84,85 @@
 }
 
 .hook {
-  margin: 0 0 14px;
-  font: 400 16px/1.6 var(--font-body), "Lora", Georgia, serif;
-  color: var(--text-secondary);
+  margin: 0 0 16px;
+  font: italic 400 18px/1.55 var(--font-body), "Lora", Georgia, serif;
+  color: var(--text-primary);
 }
 
 .findLabel {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font: 600 11px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
+/* Destinations: small cards, two columns (one on phones). */
 .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .link {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
+  gap: 12px;
+  height: 100%;
+  padding: 8px;
   border: 1px solid var(--border-medium);
   border-radius: 12px;
-  background: var(--bg-primary);
+  background: color-mix(in srgb, var(--text-primary) 2%, transparent);
   color: var(--text-primary);
-  font: 500 14px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
+  text-decoration: none;
 }
 
-.link:hover span {
+.linkThumb > :not(svg) {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.linkThumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+}
+
+.linkText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.linkTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 400 15px/1.3 var(--font-heading), "DM Serif Display", Georgia, serif;
+}
+
+.linkMeta {
+  font: 400 12px/1.3 var(--font-ui), "Inter", system-ui, sans-serif;
+  color: var(--text-muted);
+}
+
+.link:hover .linkTitle {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
 }
 
 .linkIcon {
@@ -107,11 +170,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chevron { transition: none; }
+  .chevron, .item { transition: none; }
 }
 
 @media (max-width: 640px) {
-  .group { padding: 0 16px; }
+  .item { padding: 0 16px; }
+  .links { grid-template-columns: minmax(0, 1fr); }
+  .hook { font-size: 17px; }
   .row { padding: 15px 0; gap: 12px; }
   .q { font-size: 18px; line-height: 1.3; }
 }

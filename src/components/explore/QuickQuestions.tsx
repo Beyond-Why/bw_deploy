@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import type { QuickQuestionData } from "@/lib/explore";
+import { Thumbnail } from "./ExplorationCard";
 import styles from "./QuickQuestions.module.css";
 
 const LINK_ICON: Record<QuickQuestionData["links"][number]["type"], IconName> = {
@@ -29,12 +30,12 @@ export function QuickQuestions({ items }: { items: QuickQuestionData[] }) {
 
   if (items.length === 0) return null;
   return (
-    <ul className={styles.group}>
+    <ul className={`${styles.group} ${open ? styles.hasOpen : ""}`}>
       {items.slice(0, 5).map((q) => {
         const isOpen = open === q.slug;
         const panelId = `q-${q.slug}-panel`;
         return (
-          <li key={q.slug} id={`q-${q.slug}`} className={styles.item}>
+          <li key={q.slug} id={`q-${q.slug}`} className={`${styles.item} ${isOpen ? styles.isOpen : ""}`}>
             <button
               type="button"
               className={styles.row}
@@ -46,14 +47,27 @@ export function QuickQuestions({ items }: { items: QuickQuestionData[] }) {
               <Icon name="act-chevron" size={16} className={`${styles.chevron} ${isOpen ? styles.up : ""}`} />
             </button>
             <div id={panelId} className={styles.panel} hidden={!isOpen}>
-              <p className={styles.hook}>{q.hook}</p>
-              <span className={styles.findLabel}>Find out in:</span>
+              <p className={styles.hook}>
+                <span aria-hidden="true">“</span>
+                {q.hook}
+                <span aria-hidden="true">”</span>
+              </p>
+              <span className={styles.findLabel}>Find out in</span>
               <ul className={styles.links}>
                 {q.links.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className={styles.link}>
-                      <Icon name={LINK_ICON[l.type]} size={16} className={styles.linkIcon} />
-                      <span>{l.title}</span>
+                      <span className={styles.linkThumb}>
+                        {l.art ? (
+                          <Thumbnail data={l.art} sizes="96px" />
+                        ) : (
+                          <Icon name={LINK_ICON[l.type]} size={18} className={styles.linkIcon} />
+                        )}
+                      </span>
+                      <span className={styles.linkText}>
+                        <span className={styles.linkTitle}>{l.title}</span>
+                        {l.meta && <span className={styles.linkMeta}>{l.meta}</span>}
+                      </span>
                     </Link>
                   </li>
                 ))}
