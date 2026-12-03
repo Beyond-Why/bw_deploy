@@ -67,7 +67,7 @@ export const CLIPS_MIN = 10;
 export interface ClipCardData {
   /** Stable key: "<exploration slug>#step-<n>" or "<build slug>#log-<NN>". */
   key: string;
-  /** /explore/<slug>?view=trail#step-<n>, or the build log. */
+  /** /<slug>#trail-step-<n>, or the build log. */
   href: string;
   title: string;
   /** "Step 5 · <exploration title>" or "Log 02 · <build title>". */
@@ -118,9 +118,10 @@ export interface OpenThreadData {
   key: string;
 }
 
-/** Every link to a trail step goes to the trail view, which always has every step. */
+/** Every link to a trail step: the story's invisible <TrailStep n> anchor for
+ *  now; step 6 makes it open the trail canvas on that node. */
 export function trailStepHref(slug: string, n: number): string {
-  return `/explore/${slug}?view=trail#step-${n}`;
+  return `/${slug}#trail-step-${n}`;
 }
 
 /** 48 → "0:48", 75 → "1:15". */

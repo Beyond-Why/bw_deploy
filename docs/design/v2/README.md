@@ -146,7 +146,7 @@ Full width, not a card. Background `--bg-band`, fading from and back to
   milestone", name); **Follow the build** (opens the build page at the top).
 - Right: the big photo (16:9, radius 16) with a caption box on it (log
   number · date · "Latest", title, the log's first sentence), starting on
-  the newest log. The whole photo links to that log (`/builds/<slug>#log-NN`).
+  the newest log. The whole photo links to that log (`/<slug>#log-NN`).
 - Under it, a timeline line with the newest 4 logs that have photos, newest
   on the left (reference/polish-options.html, option A): each small 4:3
   photo hangs from its own dot on the line by a short 12px tick; date and
@@ -387,8 +387,8 @@ wins once the step that builds it lands.
   (or the tab is hovered or focused). `openSidePanel(tab)` opens it from
   anywhere: the build header's comment button, "Open discussion · N", an
   exploration's comment button, the navbar compass (phones, explorations).
-  The tab hides while the photo lightbox is open and in an exploration's
-  Full mode (its own sidebar; step 5 removes Full mode).
+  The tab hides while the photo lightbox is open; otherwise it shows on
+  every exploration and build page.
 - Explore tab (sizes like YouTube's related list, polish step): "The build
   this feeds" (builds whose `explorations` lists this slug) as a
   full-width 16:9 photo card with an 18px title; then "Keep exploring": up
@@ -405,16 +405,30 @@ wins once the step that builds it lands.
   animations are cancelled only after the panel is hidden.
 
 ### Exploration page
-- URL is `/<slug>`; `/explore/<slug>` redirects (308). Builds move to
+- URL is `/<slug>`; `/explore/<slug>` redirects (308), and
+  `/explore/<slug>?view=trail` goes to `/<slug>#trail`. Builds live at
   `/<slug>` too; `/builds/<slug>` redirects. Slugs can't clash with each
-  other or with app routes (login, profile, resources, dev, privacy,
-  terms…); validation enforces this.
+  other or with reserved names (top-level `src/app` segments, redirect
+  sources, `public/` folders: `scripts/reserved-slugs.js`); validation
+  enforces this.
+- Step links are `/<slug>#trail-step-N`: until step 6 they scroll to the
+  step's anchor in the story.
 - Substack-style single centred column (~680px): kicker, title, subtitle
   (the teaser), author line (avatar, name, date · N min read), a thin bar
   between two rules with like / comment / save / share on the left and a
   "Research trail" button (trail icon) on the right, then the hero image
-  and the story.
-- The Full | Focus pill and the counts row ("3 sources · 1 dead end…") are
+  (16:9, rounded, column width; the motif art when there's no thumbnail)
+  and the story (18.5px Lora, 1.75 line height; 18px on phones; 20px side
+  padding on phones). Until step 6 the button opens `/<slug>?view=trail`.
+- In the story, `<TrailStep n>` is an invisible anchor; `<DeadEnd>`,
+  `<Experiment>` and `<Insight>` are quiet asides: a 1px left rule, a small
+  grey uppercase label, no step numbers, no box. Episode h2s keep their
+  ids; their section numbers are grey.
+- End of the article: the "Open discussion · N" box (opens the panel on
+  Discussion), then "Keep exploring": 3 normal exploration cards (same
+  rules as the panel's list), 3 across, stacked on phones.
+- The Full | Focus pill, the counts row ("3 sources · 1 dead end…"), the
+  Story | Trail toggle, the left trail rail and the boxed motif banner are
   removed. The story never narrates the trail.
 - Explore tab: "The build this feeds", then "Keep exploring" as compact
   cards (thumbnail left, title and grey meta right).

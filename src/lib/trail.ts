@@ -1,7 +1,7 @@
 // src/lib/trail.ts — the shape of src/content/explorations/<slug>/trail.json
 // Written by scripts/log-to-trail.js from log.md. The story view is index.mdx;
 // both read the same step numbers, so <TrailStep n={4} /> in the MDX shows
-// step 4, and links to a step go to /explore/<slug>?view=trail#step-4.
+// step 4, and links to a step go to /<slug>#trail-step-4.
 
 export type SourceType =
   | "video" | "article" | "book" | "paper" | "podcast"

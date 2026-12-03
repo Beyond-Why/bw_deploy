@@ -6,12 +6,16 @@
    already been flushed: the visitor sees the right UI but the status
    code is lost. These config-level rules decide the status first:
 
-   - Unknown exploration, build and resource ids → rewritten to a path
-     with no route, which Next answers with a real 404.
+   - Explorations and builds live at /<slug>. Any other single top-level
+     name that isn't reserved (scripts/reserved-slugs.js), and unknown
+     resource ids, are rewritten to a path with no route, which Next
+     answers with a real 404.
    - Old URLs → 308: each exploration's `redirectFrom` (with its anchor),
      then /explore → /, /builds → /#builds, and /deep-dives/**,
      /builder-log/** and /insight-cards/** → / (there are no list pages:
-     everything lives on the homepage).
+     everything lives on the homepage). /explore/<slug> and
+     /builds/<slug> → /<slug> are in src/middleware.ts, which can drop the
+     old ?view=trail query (→ /<slug>#trail).
 
    Built from src/content at build time, so it mirrors exactly what was
    deployed. Drafts count as missing.
@@ -21,11 +25,13 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const matter = require("gray-matter");
+const { reservedSlugs, SECTION_REDIRECTS } = require("./reserved-slugs");
 
 const CONTENT_DIR = path.join(process.cwd(), "src", "content");
 
-/** No route lives here, so a rewrite to it renders app/not-found.tsx with a 404 status. */
-const NOT_FOUND_PATH = "/_content-not-found";
+/** No route lives here, so a rewrite to it renders app/not-found.tsx with a
+ *  404 status. Two segments: app/[slug] would answer a single one. */
+const NOT_FOUND_PATH = "/_content-not-found/404";
 
 /** File-convention routes nested under a content segment that must not be 404'd. */
 const RESERVED_SEGMENTS = ["opengraph-image", "twitter-image"];
@@ -97,13 +103,13 @@ function contentRoutes() {
     for (const r of JSON.parse(fs.readFileSync(trailPath, "utf-8")).resources || []) resources.add(resourceId(r.key));
   }
 
-  notFound.push(`/explore/:slug${anythingBut(explorations.map((e) => e.slug))}`);
-  notFound.push(`/explore/:slug${anythingBut(explorations.map((e) => e.slug))}/:rest*`);
-  for (const { slug } of explorations) notFound.push(`/explore/${slug}/:rest${anythingBut(RESERVED_SEGMENTS)}`);
-  notFound.push(`/builds/:slug${anythingBut(builds)}`);
-  notFound.push(`/builds/:slug${anythingBut(builds)}/:rest*`);
-  // Names with a dot are files (log photos in public/builds/<slug>/), so they reach the filesystem.
-  for (const slug of builds) notFound.push(`/builds/${slug}/:rest${anythingBut(RESERVED_SEGMENTS).replace("[^/]+", "[^/.]+")}`);
+  const redirectFrom = explorations.flatMap(({ data }) => (Array.isArray(data.redirectFrom) ? data.redirectFrom.map(String) : []));
+  const known = [...explorations.map((e) => e.slug), ...builds];
+  const taken = [...known, ...reservedSlugs(redirectFrom)];
+  // Single names with a dot are files in public/ (favicon.ico, robots.txt).
+  notFound.push(`/:slug${anythingBut(taken).replace("[^/]+", "[^/.]+")}`);
+  notFound.push(`/:slug${anythingBut(taken)}/:rest+`);
+  for (const slug of known) notFound.push(`/${slug}/:rest${anythingBut(RESERVED_SEGMENTS)}`);
   notFound.push(`/resources`);
   notFound.push(`/resources/:id${anythingBut([...resources])}`);
   notFound.push(`/resources/:id/:rest+`);
@@ -113,17 +119,11 @@ function contentRoutes() {
   for (const { slug, data } of explorations) {
     for (const from of Array.isArray(data.redirectFrom) ? data.redirectFrom : []) {
       const [source, anchor] = String(from).split("#");
-      redirects.push({ source, destination: `/explore/${slug}${anchor ? `#${anchor}` : ""}`, permanent: true });
+      redirects.push({ source, destination: `/${slug}${anchor ? `#${anchor}` : ""}`, permanent: true });
     }
   }
   // Everything lives on the homepage: the old list pages go there too.
-  redirects.push(
-    { source: "/explore", destination: "/", permanent: true },
-    { source: "/builds", destination: "/#builds", permanent: true },
-    { source: "/deep-dives/:path*", destination: "/", permanent: true },
-    { source: "/builder-log/:path*", destination: "/", permanent: true },
-    { source: "/insight-cards/:path*", destination: "/", permanent: true }
-  );
+  redirects.push(...SECTION_REDIRECTS);
 
   return {
     redirects,

@@ -18,8 +18,11 @@ const fs = require("fs");
 const path = require("path");
 const matter = require("gray-matter");
 const { trailFromLogFile } = require("./log-to-trail");
+const { reservedSlugs } = require("./reserved-slugs");
 
-const CONTENT_DIR = path.join(process.cwd(), "src", "content");
+const DEFAULT_CONTENT_DIR = path.join(process.cwd(), "src", "content");
+/** Set per run: validateContent({ contentDir }) checks a fixture instead. */
+let CONTENT_DIR = DEFAULT_CONTENT_DIR;
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -88,7 +91,8 @@ function collectLegacyFiles() {
   return files.filter((filePath) => fs.statSync(filePath).size > 0);
 }
 
-function validateContent() {
+function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
+  CONTENT_DIR = contentDir;
   const errors = [];
   const warnings = [];
   const idToFiles = new Map();
@@ -227,6 +231,7 @@ function validateContent() {
   /* ── 3. Explorations ── */
   // slug → { draft, steps: Set<number> | null }
   const explorations = new Map();
+  const redirectSources = []; // every redirectFrom, for the reserved list
   // resource key → true, from every trail (build log refs may point at them)
   const resourceKeys = new Set();
   const explorationsDir = path.join(CONTENT_DIR, "explorations");
@@ -253,6 +258,7 @@ function validateContent() {
     cardArt(data, indexPath);
     stringList(data, "keywords", indexPath);
     for (const from of stringList(data, "redirectFrom", indexPath)) {
+      redirectSources.push(from);
       if (!from.startsWith("/")) errors.push(`"redirectFrom" paths must start with "/" (got "${from}") in ${rel(indexPath)}`);
     }
 
@@ -531,6 +537,18 @@ function validateContent() {
     const e = explorations.get(ref.slug);
     if (!e) errors.push(`${ref.from} lists exploration "${ref.slug}", which doesn't exist`);
     else checkPublishedRef(ref, e, `exploration "${ref.slug}"`);
+  }
+
+
+  /* ── Slugs: explorations and builds share /<slug>. A slug may not be a
+     reserved top-level name (scripts/reserved-slugs.js) or another
+     exploration's or build's slug. Drafts too: previews serve them. ── */
+  const reserved = new Set(reservedSlugs(redirectSources));
+  for (const [slug, kind] of [...[...explorations.keys()].map((s) => [s, "exploration"]), ...[...builds.keys()].map((s) => [s, "build"])]) {
+    if (reserved.has(slug)) errors.push(`The ${kind} slug "${slug}" is a reserved name (a route, redirect or public folder at /${slug}); rename its folder`);
+  }
+  for (const slug of explorations.keys()) {
+    if (builds.has(slug)) errors.push(`"${slug}" is both an exploration and a build slug; both would live at /${slug}`);
   }
 
   /* ── 5. Quick questions ── */

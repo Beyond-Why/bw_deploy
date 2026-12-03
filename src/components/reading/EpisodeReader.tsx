@@ -164,6 +164,9 @@ interface ActionBarProps {
   onCommentClick: () => void;
   /** Shown beside the comment icon, e.g. "12 comments". */
   commentLabel?: string;
+  /** Takes the right side (e.g. the Research trail button, or null); when
+   *  given, Share joins the left group, icon only. */
+  trailing?: ReactNode;
 }
 
 export function ActionBar({
@@ -179,8 +182,37 @@ export function ActionBar({
   scrollPercent,
   onCommentClick,
   commentLabel,
+  trailing,
 }: ActionBarProps) {
   const [shareOpen, setShareOpen] = useState(false);
+  const share = (
+    <button
+      type="button"
+      className={cx(styles.actionBtn, styles.shareBtn)}
+      aria-label="Share"
+      title="Share"
+      onClick={() => setShareOpen(true)}
+    >
+      <svg
+        className={styles.actionIcon}
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.6" y1="10.5" x2="15.4" y2="6.5" />
+        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+      </svg>
+      {trailing === undefined && <span>Share</span>}
+    </button>
+  );
 
   return (
     <div className={styles.actionBar}>
@@ -227,35 +259,14 @@ export function ActionBar({
           metadata={bookmarkMetadata}
           scrollPercent={scrollPercent}
         />
+        {trailing !== undefined && share}
       </div>
 
-      <div className={styles.actionGroupRight}>
-        <button
-          type="button"
-          className={cx(styles.actionBtn, styles.shareBtn)}
-          aria-label="Share"
-          onClick={() => setShareOpen(true)}
-        >
-          <svg
-            className={styles.actionIcon}
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="18" cy="5" r="3" />
-            <circle cx="6" cy="12" r="3" />
-            <circle cx="18" cy="19" r="3" />
-            <line x1="8.6" y1="10.5" x2="15.4" y2="6.5" />
-            <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
-          </svg>
-          <span>Share</span>
-        </button>
-      </div>
+      {trailing !== undefined ? (
+        <div className={styles.actionGroupRight}>{trailing}</div>
+      ) : (
+        <div className={styles.actionGroupRight}>{share}</div>
+      )}
 
       {shareOpen && (
         <ShareModal

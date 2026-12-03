@@ -167,15 +167,16 @@ content may not link to a draft.
 
 ### Story MDX (an exploration's `index.mdx`)
 
-- `<TrailStep n={4} />`, `<DeadEnd n={4} />`, `<Experiment n={4} />`,
-  `<Insight n={4} />` render that step from trail.json (sources go in the
-  right margin on wide screens). Each on its own line, blank lines around
-  it; validation checks the step exists and is the right kind.
+- `<TrailStep n={4} />` is an invisible anchor (`id="trail-step-4"`).
+  `<DeadEnd n={4} />`, `<Experiment n={4} />` and `<Insight n={4} />` are
+  quiet asides drawn from trail.json (thin left rule, small grey label, no
+  step numbers) with the same anchor id. Each on its own line, blank lines
+  around it; validation checks the step exists and is the right kind.
 - `<Step n="1">text</Step>` is the old numbered instruction (a self-closing
   `<Step n={4} />` fails validation).
-- Every link to a trail step goes to `/explore/<slug>?view=trail#step-N`
-  (the trail view always has every step).
-- The reader's mode toggle is Focus / Full (Full adds the sidebar).
+- Every link to a trail step goes to `/<slug>#trail-step-N`
+  (`trailStepHref` in `src/lib/explore.ts`). Until step 6 it scrolls to
+  that step's anchor in the story; step 6 makes it open the canvas there.
 - `<Episode n={1}>Title</Episode>`: an h2 with `id="episode-1"` (the Deep
   Dive's old episode URLs redirect to these anchors).
 - Story MDX is compiled with `blockJS: false` (`storyMdxOptions`) so
@@ -196,17 +197,28 @@ it (dev only).
 
 ## Routes
 
-- Everything lives on the homepage; there are no list pages. Each
-  exploration and build has its own page: `/explore/[slug]` (`?view=trail`
-  for the trail), `/builds/[slug]`, and `/resources/[id]`.
-- Permanent redirects (308): each exploration's `redirectFrom` (with its
-  anchor, so the Deep Dive's episode URLs land on `#episode-N`), then
-  `/explore` -> `/`, `/builds` -> `/#builds`, and `/deep-dives/**`,
-  `/builder-log/**`, `/insight-cards/**` -> `/`. Generated in
-  `scripts/content-routes.js` (production only; dev serves the old pages),
-  which also 404s unknown exploration, build and resource ids.
-- Nav: logo and Log in only (the reader's Focus / Full toggle joins it on
-  exploration and build pages). No topic filter for now.
+- Everything lives on the homepage; there are no list pages. Explorations
+  and builds both live at `/<slug>` (one route, `src/app/[slug]`, resolves
+  either), plus `/resources/[id]`. Until step 6, `/<slug>?view=trail` is
+  the trail step list (the "Research trail" button opens it).
+- Reserved slugs (`scripts/reserved-slugs.js`): every top-level segment in
+  `src/app` (folders and metadata files such as robots, sitemap,
+  opengraph-image), the first segment of every redirect source (the old
+  sections below and each `redirectFrom`), every top-level name in
+  `public/`, and `_next` / `_vercel`. Validation fails if an exploration
+  or build slug is reserved or used by both (`npm run verify` checks this
+  against `scripts/fixtures/slug-clash/`).
+- Permanent redirects (308): `/explore/<slug>` and `/builds/<slug>` ->
+  `/<slug>`, and `/explore/<slug>?view=trail` -> `/<slug>#trail` (which
+  opens the trail view) in `src/middleware.ts`; each exploration's
+  `redirectFrom` -> `/<slug>` with its anchor (the Deep Dive's episode URLs
+  land on `#episode-N`); `/explore` -> `/`, `/builds` -> `/#builds`, and
+  `/deep-dives/**`, `/builder-log/**`, `/insight-cards/**` -> `/`. The
+  config ones are generated in `scripts/content-routes.js` (production
+  only; dev serves the old pages), which also 404s any other single
+  top-level name, unknown paths under a slug, and unknown resource ids.
+- Nav: logo and Log in only (plus the compass on phones on exploration
+  pages). No topic filter for now.
 - Engagement on explorations and builds: likes, bookmarks, reading progress
   and comments keyed by the content UUID with content type `exploration` /
   `build`; `series_id` holds the slug (no migration). The cards' save
@@ -279,7 +291,7 @@ time", EdgeOfMap, rotating row headings. Dark theme only; no kit wording.
   (Superseded 1 Dec: one row, falling back to the newest; see "Homepage".)
 - The Deep Dive "The Field That Powers the World" (4 episodes) becomes ONE
   exploration. It keeps the slug `the-field-that-powers-the-world`, so it
-  lives at `/explore/the-field-that-powers-the-world`. The series page and
+  lives at `/the-field-that-powers-the-world`. The series page and
   all four episode URLs redirect there (each episode to the matching section
   anchor of the story). Its interactive components (FieldSlider, LoopVideo)
   and videos move with it. Madhav writes its `log.md` after the fact,
@@ -329,15 +341,17 @@ explorations, the phone sheet); comments live only there now. Built in
 v2-polish (reference/polish-options.html, option A in all three): the
 banner timeline (photos hang from their dots), the tinted hover card, the
 open quick question; the panel is 440px with YouTube-sized content and
-opens on Discussion when Explore has fewer than 2 items. Answers to
+opens on Discussion when Explore has fewer than 2 items. Built in
+v2-explore: the exploration page (one ~680px column) and the `/<slug>`
+URLs with their redirects and reserved names. Answers to
 the v2-cards questions (3 Dec):
 - The hover card's "N questions still open" goes grey; motif art keeps its
   blue stroke; the "What happened" box is gone (ExpectedHappened removed).
 - The trail canvas is in December scope. React Flow is never in the initial
   bundle: it loads after the story has rendered (idle) or on hover/focus of
   the Research trail button (step 5).
-- Step links become `/<slug>#trail-step-N` and open the overlay on that
-  node; the reserved slug list is generated from `src/app` (step 4).
+- Step links are `/<slug>#trail-step-N` (built in v2-explore; step 6
+  makes them open the overlay on that node).
 - `<TrailStep n>` stays in the story as an invisible anchor; the visible
   trail rail beside the story goes (step 4). A node with no anchor in the
   story hides "Read this part of the story".

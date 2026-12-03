@@ -30,7 +30,7 @@ export function EdgeOfMap({
             <div>
               <p className={styles.q}>{t.text}</p>
               <p className={styles.from}>
-                Opened by: <Link href={`/explore/${t.openedBy.slug}`}>{t.openedBy.title}</Link>
+                Opened by: <Link href={`/${t.openedBy.slug}`}>{t.openedBy.title}</Link>
               </p>
             </div>
           </li>

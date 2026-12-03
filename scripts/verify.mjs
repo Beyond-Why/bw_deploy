@@ -26,10 +26,13 @@
 // question:    open the first quick question; saves <name>-question.png.
 // films:       /dev/kit's banner timeline fixtures: 2, 3 and 4 photos spread
 //              evenly across the full width.
+// article:     an exploration page: no Full / Focus control; saves -top,
+//              -aside (the first quiet aside, else the second section) and
+//              -end (the discussion box and "Keep exploring") screenshots.
 // draft:       true if the page must show a DRAFT pill (proves the check below
 //              can see one). In prod mode a DRAFT pill is always a failure.
 
-const FIELD = "/explore/the-field-that-powers-the-world";
+const FIELD = "/the-field-that-powers-the-world";
 const DD = "/deep-dives/the-field-that-powers-the-world";
 
 const ROUTES = [
@@ -38,9 +41,14 @@ const ROUTES = [
   { path: "/", mode: "dev", hover: "#feed article:has([data-pop])", banner: "#builds", question: true },
   { path: "/explore", mode: "prod", redirect: "/" },
   { path: "/builds", mode: "prod", redirect: "/#builds" },
-  // v2-pages
-  { path: FIELD, mode: "prod", panel: "exploration" },
+  // v2-explore: explorations and builds live at /<slug>.
+  { path: FIELD, mode: "prod", panel: "exploration", article: true },
   { path: `${FIELD}?view=trail`, mode: "prod" },
+  { path: `${FIELD}#episode-3`, mode: "prod", expands: "episode-3" },
+  { path: "/explore/the-field-that-powers-the-world", mode: "prod", redirect: FIELD },
+  { path: "/explore/the-field-that-powers-the-world?view=trail", mode: "prod", redirect: `${FIELD}#trail` },
+  { path: "/explore/no-such-thing", mode: "prod", redirect: "/no-such-thing" },
+  { path: "/builds/no-such-thing", mode: "prod", redirect: "/no-such-thing" },
   { path: "/deep-dives", mode: "prod", redirect: "/" },
   { path: DD, mode: "prod", redirect: FIELD },
   { path: `${DD}/episode_1`, mode: "prod", redirect: `${FIELD}#episode-1` },
@@ -52,26 +60,33 @@ const ROUTES = [
   { path: "/builder-log/anything/episode_1", mode: "prod", redirect: "/" },
   { path: "/insight-cards", mode: "prod", redirect: "/" },
   { path: "/insight-cards/anything/card_1", mode: "prod", redirect: "/" },
-  { path: "/explore/no-such-thing", mode: "prod", status: 404, screenshot: false },
-  { path: "/builds/no-such-thing", mode: "prod", status: 404, screenshot: false },
-  // Drafts (the samples) only exist in dev.
-  { path: "/explore/sample-trail", mode: "dev" },
-  { path: "/explore/sample-trail?view=trail", mode: "dev" },
-  { path: "/builds/esp32-drone", mode: "dev", lightbox: true },
+  { path: "/no-such-thing", mode: "prod", status: 404, screenshot: false },
+  { path: `${FIELD}/no-such-thing`, mode: "prod", status: 404, screenshot: false },
+  { path: "/robots.txt", mode: "prod", screenshot: false },
+  // Drafts (the samples) only exist in dev and on previews.
+  { path: "/sample-trail", mode: "dev", article: true },
+  { path: "/sample-trail?view=trail", mode: "dev" },
+  { path: "/esp32-drone", mode: "dev", lightbox: true },
   { path: "/resources/youtube-qJZ1Ez28C-A", mode: "dev" },
   // v2-ui-kit / v2-content-model
   { path: "/dev/kit", mode: "dev", films: true },
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
   { path: "/", mode: "preview", hover: "#feed article:has([data-pop])", banner: "#builds", question: true, draft: true },
-  { path: "/explore/sample-trail", mode: "preview", panel: "exploration" },
-  { path: "/builds/esp32-drone", mode: "preview", lightbox: true, panel: "build" },
-  { path: "/builds/esp32-drone#log-01", mode: "preview", expands: "log-01" },
-  { path: "/builds/esp32-drone#discussion", mode: "preview", opens: "discussion" },
-  { path: "/explore/sample-trail#explore", mode: "preview", opens: "explore" },
-  { path: "/explore/sample-trail", mode: "prod", status: 404, screenshot: false },
+  { path: "/sample-trail", mode: "preview", panel: "exploration", article: true },
+  { path: "/sample-trail#trail-step-5", mode: "preview", expands: "trail-step-5" },
+  { path: "/esp32-drone", mode: "preview", lightbox: true, panel: "build" },
+  { path: "/esp32-drone#log-01", mode: "preview", expands: "log-01" },
+  { path: "/esp32-drone#discussion", mode: "preview", opens: "discussion" },
+  { path: "/sample-trail#explore", mode: "preview", opens: "explore" },
+  { path: "/explore/sample-trail", mode: "preview", redirect: "/sample-trail" },
+  { path: "/explore/sample-trail?view=trail", mode: "preview", redirect: "/sample-trail#trail" },
+  { path: "/builds/esp32-drone", mode: "preview", redirect: "/esp32-drone" },
+  { path: "/builds/esp32-drone/sample-drone.webp", mode: "preview", screenshot: false },
+  { path: "/sample-trail", mode: "prod", status: 404, screenshot: false },
+  { path: "/esp32-drone", mode: "prod", status: 404, screenshot: false },
   { path: "/sitemap.xml", mode: "preview", screenshot: false, notContains: "sample" },
-  { path: "/explore/sample-trail/opengraph-image/card", mode: "preview", status: 404, screenshot: false },
+  { path: "/sample-trail/opengraph-image/card", mode: "preview", status: 404, screenshot: false },
 ];
 
 const WIDTHS = [390, 1440];
@@ -223,7 +238,8 @@ const panelState = (page) => page.evaluate(() => document.querySelector("[data-s
 const overflowNow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function checkPanel(page, route, width, shot, problems) {
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // Instant: the site scrolls smoothly, and earlier checks may have left the page at the bottom.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(300);
   if (width >= 768) {
     const tab = page.locator("[data-panel-tab]");
@@ -274,7 +290,9 @@ async function checkPanel(page, route, width, shot, problems) {
     if (moved) problems.push(`layout shift after closing the panel: ${moved}`);
   } else {
     if (await page.locator("[data-panel-tab]").isVisible()) problems.push("the edge tab shows on a phone");
-    await page.locator("[data-comment-button]").first().scrollIntoViewIfNeeded();
+    // Centred, so the click needn't scroll it out from under the fixed navbar.
+    await page.locator("[data-comment-button]").first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(200);
     const marks = await layoutMarks(page);
     await page.locator("[data-comment-button]").first().click();
     await page.waitForTimeout(700);
@@ -391,7 +409,7 @@ async function checkRoute(browser, base, route) {
       await page.waitForTimeout(150);
       if (done) break;
     }
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(500);
     const a = await page.evaluate(audit);
     if (a.overflow) problems.push(`horizontal overflow (${a.overflow})`);
@@ -453,6 +471,24 @@ async function checkRoute(browser, base, route) {
         problems.push(`banner: ${e.message.split("\n")[0]}`);
       }
     }
+    if (route.article) {
+      try {
+        const toggle = await page.evaluate(() =>
+          [...document.querySelectorAll("button, a, [role=group]")].some((el) =>
+            /^(full|focus)$/i.test(el.textContent.trim()) || el.getAttribute("aria-label") === "Reading mode"));
+        if (toggle) problems.push("a Full / Focus control is on the page");
+        await shot("top");
+        const aside = (await page.locator("[data-story-aside]").count()) ? page.locator("[data-story-aside]").first() : page.locator("[data-story-column] h2").nth(1);
+        await aside.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.waitForTimeout(400);
+        await shot("aside");
+        await page.locator("#keep-exploring, [data-story-column] > :last-child").first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.waitForTimeout(400);
+        await shot("end");
+      } catch (e) {
+        problems.push(`article: ${e.message.split("\n")[0]}`);
+      }
+    }
     if (route.films) await checkFilms(page, problems);
     if (route.question) {
       try {
@@ -498,6 +534,7 @@ async function checkRoute(browser, base, route) {
 
 async function main() {
   step("Content validation", "node", ["scripts/validate-content.js"]);
+  step("Slug clash check", "node", ["scripts/check-slug-clash.js"]);
   step("Type check", "npx", ["tsc", "--noEmit"]);
   step("Build", "npx", ["next", "build"], envFor("prod"));
 

@@ -62,13 +62,14 @@ export function BuildActions({ engagement, title }: { engagement: StoryEngagemen
 
 /** After the log: "N people are talking about this build" and Open
  *  discussion, which opens the side panel. */
-export function BuildDiscussion({ engagement }: { engagement: StoryEngagement }) {
+/** The "Open discussion · N" box at the end of a build log list or an exploration's story. */
+export function BuildDiscussion({ engagement, noun = "build" }: { engagement: StoryEngagement; noun?: "build" | "exploration" }) {
   const n = engagement.commenters;
   return (
     <div className={styles.box}>
       <div className={styles.text}>
         <span className={styles.head}>
-          {n === 0 ? "Nobody has said anything yet" : `${n} ${n === 1 ? "person is" : "people are"} talking about this build`}
+          {n === 0 ? "Nobody has said anything yet" : `${n} ${n === 1 ? "person is" : "people are"} talking about this ${noun}`}
         </span>
         <span className={styles.sub}>Ask a question or tell me what you&apos;d do differently.</span>
       </div>

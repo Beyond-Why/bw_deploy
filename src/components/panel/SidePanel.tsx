@@ -58,14 +58,11 @@ function tabClip(tab: HTMLElement, panel: HTMLElement) {
 export function SidePanel({
   engagement,
   explore,
-  hideTab = false,
   exploreItems = 2,
 }: {
   engagement: StoryEngagement;
   /** The Explore tab's content; builds have none. */
   explore?: ReactNode;
-  /** Hides the edge tab (the exploration's Full mode has its own sidebar). */
-  hideTab?: boolean;
   /** Items in the Explore tab; under 2, the panel opens on Discussion. */
   exploreItems?: number;
 }) {
@@ -292,30 +289,28 @@ export function SidePanel({
 
   return (
     <>
-      {!hideTab && (
-        <button
-          ref={tabRef}
-          type="button"
-          className={`${styles.tab} ${phase === "open" ? styles.away : ""}`}
-          aria-expanded={shown}
-          aria-controls={PANEL_ID}
-          aria-label={hasExplore ? `Explore and discussion, ${count} comments` : `Discussion, ${count} comments`}
-          data-panel-tab
-          onPointerEnter={() => setArmed(true)}
-          onFocus={() => setArmed(true)}
-          onClick={() => open()}
-        >
-          {hasExplore && (
-            <>
-              <Icon name="nav-explore" size={18} />
-              <span className={styles.vertical}>Explore</span>
-              <span className={styles.rule} />
-            </>
-          )}
-          <Icon name="act-discuss" size={18} />
-          <span className={styles.vertical}>{count}</span>
-        </button>
-      )}
+      <button
+        ref={tabRef}
+        type="button"
+        className={`${styles.tab} ${phase === "open" ? styles.away : ""}`}
+        aria-expanded={shown}
+        aria-controls={PANEL_ID}
+        aria-label={hasExplore ? `Explore and discussion, ${count} comments` : `Discussion, ${count} comments`}
+        data-panel-tab
+        onPointerEnter={() => setArmed(true)}
+        onFocus={() => setArmed(true)}
+        onClick={() => open()}
+      >
+        {hasExplore && (
+          <>
+            <Icon name="nav-explore" size={18} />
+            <span className={styles.vertical}>Explore</span>
+            <span className={styles.rule} />
+          </>
+        )}
+        <Icon name="act-discuss" size={18} />
+        <span className={styles.vertical}>{count}</span>
+      </button>
 
       <div ref={dimRef} className={styles.dim} hidden={!shown} onClick={close} data-panel-dim />
 

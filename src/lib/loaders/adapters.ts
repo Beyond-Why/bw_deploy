@@ -11,10 +11,10 @@ import type { BuildEntry, BuildLogMeta, BuildStatus, ClipItem, ExplorationEntry,
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export const hrefs = {
-  exploration: (slug: string) => `/explore/${slug}`,
+  exploration: (slug: string) => `/${slug}`,
   step: trailStepHref,
-  build: (slug: string) => `/builds/${slug}`,
-  log: (build: string, n: number) => `/builds/${build}#log-${pad(n)}`,
+  build: (slug: string) => `/${slug}`,
+  log: (build: string, n: number) => `/${build}#log-${pad(n)}`,
 };
 
 const youtubeThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;

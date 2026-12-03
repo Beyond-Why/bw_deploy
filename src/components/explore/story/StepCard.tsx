@@ -89,7 +89,7 @@ export function StepCard({ step, trail, slug, variant = "inline", explorationTit
       ) : step.kind === "experiment" ? (
         <span className={styles.title}>{step.title}</span>
       ) : step.kind === "openThread" && step.next ? (
-        <Link href={`/explore/${step.next}`} className={styles.title}>
+        <Link href={`/${step.next}`} className={styles.title}>
           <span className={styles.u}>{step.text}</span>
         </Link>
       ) : (

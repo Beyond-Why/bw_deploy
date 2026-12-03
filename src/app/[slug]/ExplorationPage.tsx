@@ -1,40 +1,35 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import "@/components/mdx/katex";
 import { storyMdxOptions } from "@/components/mdx/mdxOptions";
+import { BuildDiscussion } from "@/components/build/BuildEngagement";
+import { ExplorationCard } from "@/components/explore/ExplorationCard";
 import { MotifArt } from "@/components/explore/MotifArt";
-import { TrailCounts } from "@/components/explore/TrailCounts";
-import { StoryReader, ViewToggle } from "@/components/explore/story/StoryReader";
+import { StoryReader } from "@/components/explore/story/StoryReader";
 import { TrailList } from "@/components/explore/story/TrailList";
-import { TrailRail, type RailStep } from "@/components/explore/story/TrailRail";
-import { WhereThisLeads } from "@/components/explore/story/WhereThisLeads";
-import { storyMdxComponents, stepsInStory } from "@/components/explore/story/storyComponents";
+import { storyMdxComponents } from "@/components/explore/story/storyComponents";
 import tones from "@/components/explore/tones.module.css";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { getEngagement } from "@/lib/engagement";
-import { getBuilds, getExploration, getExplorations, getTopics, hrefs, topicLabel } from "@/lib/loaders";
 import { ExplorePane } from "@/components/panel/ExplorePane";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { getCurrentUser } from "@/lib/auth/getUser";
+import { getUserBookmarks } from "@/lib/bookmarks";
 import { relativeAge } from "@/lib/dates";
-import { todayIso } from "@/lib/today";
+import { getEngagement } from "@/lib/engagement";
+import { getBuilds, getExploration, getExplorations, getTopics, hrefs, toExplorationCard, topicLabel } from "@/lib/loaders";
 import { articleJsonLd, breadcrumbJsonLd, keywordList, pageMetadata } from "@/lib/seo";
-import type { OpenThreadStep, Trail } from "@/lib/trail";
-import styles from "./page.module.css";
+import { todayIso } from "@/lib/today";
+import styles from "./ExplorationPage.module.css";
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ view?: string; resume?: string }>;
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+export async function explorationMetadata(slug: string): Promise<Metadata> {
   const e = await getExploration(slug);
   if (!e) notFound();
   const { meta } = e;
   return pageMetadata({
     title: meta.seoTitle ?? meta.title,
     description: meta.description ?? meta.teaser,
-    path: `/explore/${slug}`,
+    path: `/${slug}`,
     type: "article",
     publishedTime: new Date(meta.published),
     modifiedTime: new Date(meta.updated ?? meta.published),
@@ -43,25 +38,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-function railLabel(trail: Trail, n: number): string {
-  const s = trail.steps.find((x) => x.n === n)!;
-  if (s.kind === "source" || s.kind === "deadEnd") return trail.resources.find((r) => r.key === s.resource)?.title ?? s.resource;
-  if (s.kind === "experiment") return s.title;
-  return s.text;
+/** Which explorations the reader has saved (for the cards' save button). */
+async function savedExplorations(): Promise<{ signedIn: boolean; saved: Set<string> }> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { signedIn: false, saved: new Set() };
+    const rows = await getUserBookmarks(user.id);
+    return { signedIn: true, saved: new Set(rows.filter((b) => b.contentType === "exploration").map((b) => b.contentId)) };
+  } catch {
+    return { signedIn: false, saved: new Set() };
+  }
 }
 
-export default async function ExplorationPage({ params, searchParams }: PageProps) {
-  const { slug } = await params;
-  const { view: viewParam, resume } = await searchParams;
+/** An exploration at /<slug>. ?view=trail is the step list until step 6's canvas. */
+export async function ExplorationPage({ slug, view: viewParam, resume }: { slug: string; view?: string; resume?: string }) {
   const exploration = await getExploration(slug);
   if (!exploration) notFound();
   const { meta, trail, source } = exploration;
 
-  const [topics, all, builds] = await Promise.all([getTopics(), getExplorations(), getBuilds()]);
+  const [topics, all, builds, reader] = await Promise.all([getTopics(), getExplorations(), getBuilds(), savedExplorations()]);
   const titles = Object.fromEntries(all.map((e) => [e.meta.slug, e.meta.title]));
   const topic = topicLabel(topics, meta.topic);
   const view = trail && viewParam === "trail" ? "trail" : "story";
-  const path = `/explore/${slug}`;
+  const path = `/${slug}`;
 
   const engagement = await getEngagement({
     contentId: meta.id,
@@ -78,8 +77,7 @@ export default async function ExplorationPage({ params, searchParams }: PageProp
   // Same topic first, then newest (the loader's order); never this page.
   const related = all
     .filter((e) => e.meta.slug !== slug)
-    .sort((a, b) => Number(b.meta.topic === meta.topic) - Number(a.meta.topic === meta.topic))
-    .slice(0, 5);
+    .sort((a, b) => Number(b.meta.topic === meta.topic) - Number(a.meta.topic === meta.topic));
   const feeds = builds.filter((b) => b.meta.explorations.includes(slug));
   const sidebar = (
     <ExplorePane
@@ -93,7 +91,7 @@ export default async function ExplorationPage({ params, searchParams }: PageProp
         tone: b.meta.tone,
         draft: b.meta.draft,
       }))}
-      explorations={related.map((e) => ({
+      explorations={related.slice(0, 5).map((e) => ({
         key: e.meta.slug,
         href: hrefs.exploration(e.meta.slug),
         title: e.meta.title,
@@ -105,9 +103,46 @@ export default async function ExplorationPage({ params, searchParams }: PageProp
       }))}
     />
   );
+  const keepExploring = related.slice(0, 3);
 
-  const openThreads = (trail?.steps.filter((s) => s.kind === "openThread") ?? []) as OpenThreadStep[];
-  const railSteps: RailStep[] = trail ? trail.steps.map((s) => ({ n: s.n, kind: s.kind, label: railLabel(trail, s.n) })) : [];
+  const hero = meta.thumbnail ? (
+    <Image
+      src={meta.thumbnail}
+      alt={meta.thumbnailAlt ?? ""}
+      fill
+      priority
+      sizes="(min-width: 720px) 680px, 100vw"
+      className={styles.heroImage}
+    />
+  ) : (
+    <div className={`${styles.cover} ${tones[meta.tone]}`}>
+      <MotifArt motif={meta.motif} />
+    </div>
+  );
+
+  const end = (
+    <>
+      <BuildDiscussion engagement={engagement} noun="exploration" />
+      {keepExploring.length > 0 && (
+        <section className={styles.more} aria-labelledby="keep-exploring">
+          <h2 id="keep-exploring" className={styles.moreHeading}>
+            Keep exploring
+          </h2>
+          <div className={styles.moreGrid}>
+            {keepExploring.map((e) => (
+              <ExplorationCard
+                key={e.meta.slug}
+                data={toExplorationCard(e, topics, today)}
+                headingLevel="h3"
+                signedIn={reader.signedIn}
+                saved={reader.saved.has(e.meta.id)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
 
   const structuredData = [
     articleJsonLd({
@@ -130,35 +165,22 @@ export default async function ExplorationPage({ params, searchParams }: PageProp
       {!meta.draft && <JsonLd data={structuredData} />}
       <StoryReader
         title={meta.title}
-        kicker={`${topic} · ${meta.minutes} min`}
+        topic={topic}
+        teaser={meta.teaser}
         draft={meta.draft}
         published={meta.published}
-        thumbnail={meta.thumbnail}
-        thumbnailAlt={meta.thumbnailAlt}
-        cover={
-          <div className={`${styles.cover} ${tones[meta.tone]}`}>
-            <MotifArt motif={meta.motif} />
-          </div>
-        }
-        meta={
-          trail ? (
-            <div className={styles.metaRow}>
-              <TrailCounts summary={trail.summary} variant="header" />
-              <ViewToggle slug={slug} view={view} />
-            </div>
-          ) : null
-        }
-        rail={view === "story" && trail ? <TrailRail steps={railSteps} inStory={stepsInStory(source)} slug={slug} /> : null}
-        after={view === "story" ? <WhereThisLeads threads={openThreads} explorationTitles={titles} /> : null}
+        minutes={meta.minutes}
+        hero={hero}
+        trail={trail ? (view === "trail" ? { href: path, label: "Back to the story" } : { href: `${path}?view=trail`, label: "Research trail" }) : null}
         sidebar={sidebar}
-        exploreItems={feeds.length + related.length}
+        exploreItems={feeds.length + Math.min(related.length, 5)}
         engagement={engagement}
-        showToc={view === "story" && !trail}
+        end={view === "story" ? end : null}
       >
         {view === "trail" && trail ? (
           <TrailList slug={slug} trail={trail} explorationTitles={titles} />
         ) : (
-          <MDXRemote source={source} components={storyMdxComponents(slug, trail, titles)} options={storyMdxOptions} />
+          <MDXRemote source={source} components={storyMdxComponents(slug, trail)} options={storyMdxOptions} />
         )}
       </StoryReader>
     </>

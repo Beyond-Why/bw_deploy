@@ -8,7 +8,7 @@ import styles from "./ExplorationCard.module.css";
 import tones from "./tones.module.css";
 
 export function explorationHref(slug: string) {
-  return `/explore/${slug}`;
+  return `/${slug}`;
 }
 
 /** 16:9 thumbnail with nothing on it: the image, or motif art on its tone. */

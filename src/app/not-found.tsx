@@ -21,7 +21,7 @@ export default function NotFound() {
           <Link href="/" className={styles.button}>
             Go Home
           </Link>
-          <Link href="/explore" className={styles.button}>
+          <Link href="/#feed" className={styles.button}>
             Explore
           </Link>
         </div>

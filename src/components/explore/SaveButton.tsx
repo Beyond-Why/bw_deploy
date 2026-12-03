@@ -34,7 +34,7 @@ export function SaveButton({
     isAuthenticated: signedIn,
     metadata: {
       contentTitle: title,
-      contentUrl: `/explore/${slug}`,
+      contentUrl: `/${slug}`,
       seriesSlug: slug,
       thumbnailUrl: thumbnail,
       contentCategory: topic,

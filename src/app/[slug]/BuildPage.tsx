@@ -25,28 +25,21 @@ import { getBuild, getBuilds, getExplorations, getResources, getTopics, toBuildD
 import { todayIso } from "@/lib/today";
 import { breadcrumbJsonLd, creativeWorkJsonLd, pageMetadata } from "@/lib/seo";
 import Image from "next/image";
-import styles from "./page.module.css";
+import styles from "./BuildPage.module.css";
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ resume?: string }>;
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+export async function buildMetadata(slug: string): Promise<Metadata> {
   const b = await getBuild(slug);
   if (!b) notFound();
   return pageMetadata({
     title: `Build ${buildNumber(b.meta.number)}: ${b.meta.title}`,
     description: b.meta.description,
-    path: `/builds/${slug}`,
+    path: `/${slug}`,
     noindex: b.meta.draft,
   });
 }
 
-export default async function BuildPage({ params, searchParams }: PageProps) {
-  const { slug } = await params;
-  const { resume } = await searchParams;
+/** A build at /<slug> (src/app/[slug]/page.tsx picks this or an exploration). */
+export async function BuildPage({ slug, resume }: { slug: string; resume?: string }) {
   const build = await getBuild(slug);
   if (!build) notFound();
   const { meta, logs } = build;
@@ -57,7 +50,7 @@ export default async function BuildPage({ params, searchParams }: PageProps) {
   const topic = topicLabel(topics, meta.topic);
   const next = nextMilestone(data.milestones);
   const num = buildNumber(meta.number);
-  const path = `/builds/${slug}`;
+  const path = `/${slug}`;
   const today = todayIso();
 
   const engagement = await getEngagement({
@@ -86,7 +79,7 @@ export default async function BuildPage({ params, searchParams }: PageProps) {
       images: [`${path}/opengraph-image/card`, meta.thumbnail ?? undefined],
       dateCreated: new Date(meta.started),
       dateModified: logs[0] ? new Date(logs[0].meta.date) : undefined,
-      about: behind.map((e) => ({ name: e.meta.title, path: `/explore/${e.meta.slug}` })),
+      about: behind.map((e) => ({ name: e.meta.title, path: `/${e.meta.slug}` })),
     }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },

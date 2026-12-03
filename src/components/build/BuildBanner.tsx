@@ -37,7 +37,7 @@ export function bannerFilm(build: BuildData): { items: StageItem[]; stars: Stage
       date: formatDayMonth(l.date),
       title: l.title,
       excerpt: l.excerpt ?? "",
-      href: l.href ?? `/builds/${build.slug}#log-${buildNumber(l.n)}`,
+      href: l.href ?? `/${build.slug}#log-${buildNumber(l.n)}`,
       photo,
     };
   };
@@ -100,7 +100,7 @@ export function BuildBanner({ build }: { build: BuildData }) {
           </div>
         )}
         <div className={styles.actions}>
-          <ButtonLink href={`/builds/${build.slug}`} variant="solid">
+          <ButtonLink href={`/${build.slug}`} variant="solid">
             Follow the build
           </ButtonLink>
         </div>

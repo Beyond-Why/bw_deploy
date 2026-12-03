@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons/Icon";
 import { SOURCE_ICON } from "@/components/icons/iconPaths";
-import { typeLabel } from "@/lib/explore";
+import { trailStepHref, typeLabel } from "@/lib/explore";
 import { getResource } from "@/lib/loaders";
 import { pageMetadata } from "@/lib/seo";
 import styles from "./page.module.css";
@@ -67,13 +67,13 @@ export default async function ResourcePage({ params }: PageProps) {
         <ul className={styles.usages}>
           {r.usages.map((u) => (
             <li key={u.slug} className={styles.usage}>
-              <Link href={`/explore/${u.slug}`} className={styles.usageTitle}>
+              <Link href={`/${u.slug}`} className={styles.usageTitle}>
                 {u.title}
               </Link>
               <span className={styles.steps}>
                 {u.steps.length === 1 ? "Step" : "Steps"}
                 {u.steps.map((n) => (
-                  <Link key={n} href={`/explore/${u.slug}?view=trail#step-${n}`} className={styles.step} aria-label={`Step ${n} of ${u.title}`}>
+                  <Link key={n} href={trailStepHref(u.slug, n)} className={styles.step} aria-label={`Step ${n} of ${u.title}`}>
                     {n}
                   </Link>
                 ))}
