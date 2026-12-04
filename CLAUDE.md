@@ -115,8 +115,9 @@ code depends on them.
 
 Dates are `YYYY-MM-DD`. Any entity can set `draft: true`: shown in dev and
 on Vercel preview deployments (`VERCEL_ENV=preview`), with a hairline DRAFT
-pill on cards, banners and page headers; never shown in production
-(`VERCEL_ENV=production`). Drafts are never in the sitemap, never get a
+pill on banners and page headers and a small DRAFT badge in the top-left
+corner of card thumbnails (feed, hover card, panel rows, Keep
+exploring); never shown in production (`VERCEL_ENV=production`). Drafts are never in the sitemap, never get a
 share image or JSON-LD, and are noindex, in every environment. Published
 content may not link to a draft.
 
@@ -359,7 +360,7 @@ v2-polish (reference/polish-options.html, option A in all three): the
 banner timeline (photos hang from their dots), the tinted hover card, the
 open quick question; the panel is 440px with YouTube-sized content and
 opens on Discussion when Explore has fewer than 2 items. Built in
-v2-explore: the exploration page (one ~680px column) and the `/<slug>`
+v2-explore: the exploration page (one fluid 640–860px column) and the `/<slug>`
 URLs with their redirects and reserved names. Answers to
 the v2-cards questions (3 Dec):
 - The hover card's "N questions still open" goes grey; motif art keeps its
@@ -400,7 +401,7 @@ the v2-cards questions (3 Dec):
 - URLs: explorations and builds both live at `/<slug>`; `/explore/<slug>`
   and `/builds/<slug>` redirect (308). Validation stops slug clashes with
   each other and with app routes.
-- Exploration page: a single ~680px column (kicker, title, teaser as
+- Exploration page: a single fluid column, 640–860px (kicker, title, teaser as
   subtitle, author line, an action bar with like / comment / save / share
   and "Research trail", hero image, story). The Full | Focus pill and the
   counts row are removed; the story never narrates the trail. Explore tab:

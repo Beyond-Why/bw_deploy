@@ -12,3 +12,18 @@
   vertical-align: middle;
   white-space: nowrap;
 }
+
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(13, 13, 13, 0.82);
+  font: 600 10px/1.2 var(--font-ui), "Inter", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--status-progress);
+  pointer-events: none;
+}

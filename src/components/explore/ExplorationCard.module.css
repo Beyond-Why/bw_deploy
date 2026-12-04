@@ -72,10 +72,6 @@
   color: var(--text-muted);
 }
 
-.draft {
-  margin-right: 8px;
-}
-
 /* Touch devices: a small save button at the end of the meta line, above
    the card's link. Hidden where the hovered card has its own. */
 .saveInline {

@@ -393,12 +393,14 @@ wins once the step that builds it lands.
 - Explore tab (sizes like YouTube's related list, polish step): "The build
   this feeds" (builds whose `explorations` lists this slug) as a
   full-width 16:9 photo card with an 18px title; then "Keep exploring": up
-  to 5 rows, 168px 16:9 thumbnails (radius 8; 140px on phones), 16px
-  title and 13px grey "Topic · N min · age" (two lines each at most), 12px
-  apart, no boxes, a faint background on hover. Same topic first, then
+  to 5 rows, the 16:9 thumbnail about 55% of the row (45% on phones,
+  radius 8), a 17px title up to 3 lines (line height 1.3), and 13px grey
+  meta on two lines that never wrap ("Topic", then "N min · age"). 8px
+  apart, no padding around a row, no underline, a faint row background on
+  hover. Same topic first, then
   newest; never the current page; drafts only where drafts show. With
   fewer than 2 items in Explore the panel opens on Discussion.
-- The panel is 440px (max 100vw - 48px). Comments in it: body 15px, names
+- The panel is 480px from 1280px wide, 440px below (max 100vw - 48px). Comments in it: body 15px, names
   14px.
 - Closing: the content fades out first, the box shrinks back into the
   tab's box on the same curve as opening (played in reverse), and only
@@ -414,14 +416,17 @@ wins once the step that builds it lands.
   enforces this.
 - Step links are `/<slug>#trail-step-N`: until step 6 they scroll to the
   step's anchor in the story.
-- Substack-style single centred column (~680px): kicker, title, subtitle
+- Substack-style single centred column, fluid:
+  `min(100% - 40px, clamp(640px, 58vw, 860px))` (640px to ~1100px wide,
+  742px at 1280, 835px at 1440, 860px from ~1500; the full width less 20px
+  each side below 768px). Everything in the article shares it: kicker, title, subtitle
   (the teaser), author line (avatar, name, date · N min read), a thin bar
   between two rules with like / comment / save / share on the left and a
   "Research trail" button (trail icon) on the right, then the hero image
   (16:9, rounded, column width: the `hero` image, else the thumbnail,
   else the motif art)
-  and the story (18.5px Lora, 1.75 line height; 18px on phones; 20px side
-  padding on phones). Until step 6 the button opens `/<slug>?view=trail`.
+  and the story (Lora, 1.75 line height: 18px on phones, 19px on laptops,
+  20px from 1440px; about 75–90 characters a line). Until step 6 the button opens `/<slug>?view=trail`.
 - In the story, `<TrailStep n>` is an invisible anchor; `<DeadEnd>`,
   `<Experiment>` and `<Insight>` are quiet asides: a 1px left rule, a small
   grey uppercase label, no step numbers, no box. Episode h2s keep their

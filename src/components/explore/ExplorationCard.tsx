@@ -20,7 +20,7 @@ export function Thumbnail({
   sizes = GRID_SIZES,
   children,
 }: {
-  data: Pick<ExplorationCardData, "thumbnail" | "tone" | "motif">;
+  data: Pick<ExplorationCardData, "thumbnail" | "tone" | "motif" | "draft">;
   sizes?: string;
   children?: React.ReactNode;
 }) {
@@ -31,6 +31,7 @@ export function Thumbnail({
       ) : (
         <MotifArt motif={data.motif} />
       )}
+      {data.draft && <DraftPill badge />}
       {children}
     </div>
   );
@@ -40,7 +41,6 @@ function Meta({ data, children }: { data: ExplorationCardData; children?: React.
   return (
     <span className={styles.meta}>
       <span>
-        {data.draft && <DraftPill className={styles.draft} />}
         {data.topic} · {data.minutes} min read · {data.age}
       </span>
       {children}

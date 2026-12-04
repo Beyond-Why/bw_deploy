@@ -1,9 +1,10 @@
-/* docs/design/v2/reference/exploration-page.html: one centred ~680px column. */
+/* One centred column (reference/exploration-page.html), fluid: 640px up
+   to about 1100px wide, 58vw after that, 860px from about 1500px; below
+   768px the full width less 20px each side. */
 .column {
-  box-sizing: content-box;
-  max-width: 680px;
+  width: min(calc(100% - 40px), clamp(640px, 58vw, 860px));
   margin: 0 auto;
-  padding: 40px 20px 72px;
+  padding: 40px 0 72px;
 }
 
 .header {
@@ -119,7 +120,7 @@
 }
 
 .column .story {
-  --prose-body: 18.5px;
+  --prose-body: 19px;
   --prose-lh: 1.75;
   margin-top: 40px;
   padding: 0;
@@ -130,6 +131,19 @@
   flex-direction: column;
   gap: 48px;
   margin-top: 56px;
+}
+
+/* Story text: 18px on phones, 19px on laptops, 20px from 1440px. */
+@media (min-width: 1440px) {
+  .column .story {
+    --prose-body: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .column .story {
+    --prose-body: 18px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -167,7 +181,6 @@
   }
 
   .column .story {
-    --prose-body: 18px;
     margin-top: 28px;
   }
 }

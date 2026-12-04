@@ -71,6 +71,12 @@
   box-shadow: -24px 0 60px -20px rgba(0, 0, 0, 0.85);
 }
 
+@media (min-width: 1280px) {
+  .panel {
+    width: min(480px, calc(100vw - 48px));
+  }
+}
+
 .dim[hidden],
 .panel[hidden] {
   display: none;

@@ -85,7 +85,7 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
         key: b.meta.slug,
         href: hrefs.build(b.meta.slug),
         title: b.meta.title,
-        meta: `Build ${String(b.meta.number).padStart(2, "0")} · ${topicLabel(topics, b.meta.topic)} · ${b.meta.status[0].toUpperCase()}${b.meta.status.slice(1)}`,
+        meta: [`Build ${String(b.meta.number).padStart(2, "0")} · ${topicLabel(topics, b.meta.topic)} · ${b.meta.status[0].toUpperCase()}${b.meta.status.slice(1)}`],
         thumbnail: b.meta.thumbnail,
         motif: b.meta.motif,
         tone: b.meta.tone,
@@ -95,7 +95,7 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
         key: e.meta.slug,
         href: hrefs.exploration(e.meta.slug),
         title: e.meta.title,
-        meta: `${topicLabel(topics, e.meta.topic)} · ${e.meta.minutes} min · ${relativeAge(e.meta.published, today)}`,
+        meta: [topicLabel(topics, e.meta.topic), `${e.meta.minutes} min · ${relativeAge(e.meta.published, today)}`],
         thumbnail: e.meta.thumbnail,
         motif: e.meta.motif,
         tone: e.meta.tone,
@@ -113,7 +113,7 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
       alt={heroImage.alt ?? ""}
       fill
       priority
-      sizes="(min-width: 720px) 680px, 100vw"
+      sizes="(min-width: 1500px) 860px, (min-width: 1104px) 58vw, (min-width: 768px) 640px, 100vw"
       className={styles.heroImage}
     />
   ) : (
@@ -136,7 +136,7 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
                 key={e.meta.slug}
                 data={toExplorationCard(e, topics, today)}
                 headingLevel="h3"
-                sizes="(min-width: 600px) 220px, 100vw"
+                sizes="(min-width: 1500px) 280px, (min-width: 600px) 250px, 100vw"
                 signedIn={reader.signedIn}
                 saved={reader.saved.has(e.meta.id)}
               />

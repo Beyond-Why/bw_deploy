@@ -26,6 +26,7 @@
 // question:    open the first quick question; saves <name>-question.png.
 // films:       /dev/kit's banner timeline fixtures: 2, 3 and 4 photos spread
 //              evenly across the full width.
+// widths:      overrides WIDTHS for this route.
 // article:     an exploration page: no Full / Focus control; saves -top,
 //              -aside (the first quiet aside, else the second section) and
 //              -end (the discussion box and "Keep exploring") screenshots.
@@ -76,7 +77,7 @@ const ROUTES = [
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
   { path: "/", mode: "preview", hover: "#feed article:has([data-pop])", banner: "#builds", question: true, draft: true },
-  { path: "/sample-trail", mode: "preview", panel: "exploration", article: true },
+  { path: "/sample-trail", mode: "preview", panel: "exploration", article: true, widths: [390, 1024, 1280, 1440, 1920] },
   { path: "/sample-trail#trail-step-5", mode: "preview", expands: "trail-step-5" },
   { path: "/esp32-drone", mode: "preview", lightbox: true, panel: "build" },
   { path: "/esp32-drone#log-01", mode: "preview", expands: "log-01" },
@@ -380,7 +381,7 @@ async function checkRoute(browser, base, route) {
     return results;
   }
 
-  for (const width of WIDTHS) {
+  for (const width of route.widths ?? WIDTHS) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: !!route.banner && width < 600 });
     const problems = [...statusProblem];
     let ignored = 0;
@@ -481,6 +482,14 @@ async function checkRoute(browser, base, route) {
           [...document.querySelectorAll("button, a, [role=group]")].some((el) =>
             /^(full|focus)$/i.test(el.textContent.trim()) || el.getAttribute("aria-label") === "Reading mode"));
         if (toggle) problems.push("a Full / Focus control is on the page");
+        // The column: min(100% - 40px, clamp(640px, 58vw, 860px)).
+        const col = await page.evaluate(() => {
+          const vw = document.documentElement.clientWidth;
+          const expected = Math.min(vw - 40, Math.max(640, Math.min(0.58 * window.innerWidth, 860)));
+          return { got: document.querySelector("[data-story-column]").getBoundingClientRect().width, expected };
+        });
+        if (Math.abs(col.got - col.expected) > 2) problems.push(`column is ${col.got}px wide, expected ${Math.round(col.expected)}px`);
+        else console.log(`  column at ${width}px: ${Math.round(col.got)}px`);
         await shot("top");
         const aside = (await page.locator("[data-story-aside]").count()) ? page.locator("[data-story-aside]").first() : page.locator("[data-story-column] h2").nth(1);
         await aside.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
