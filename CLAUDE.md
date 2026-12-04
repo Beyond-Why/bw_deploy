@@ -128,9 +128,23 @@ content may not link to a draft.
   - optional: `description`, `updated`, `thumbnail` + `thumbnailAlt`,
     `motif` (path|orbit|arm|swarm|field|fork|spin|level|wave|latch) +
     `tone` (peri|sand|sage|clay), `draft`, `redirectFrom` (list of old
-    paths starting with `/`, anchors allowed), `seoTitle`, `keywords`.
-  - card art: `thumbnail` if set, else `motif` + `tone`, else both picked
-    from an FNV-1a hash of the slug (deterministic, never random).
+    paths starting with `/`, anchors allowed), `seoTitle`, `keywords`,
+    `hero` + `heroAlt`, `tint` (`#rrggbb`).
+  - images (`thumbnail`, `hero`): a file name in
+    `public/explorations/<slug>/` or a path from `public/`. Thumbnails are
+    designed like YouTube thumbnails (16:9, 1280×720, short text on them).
+    Validation checks the file exists and is 16:9 (error), and warns under
+    1280×720. The Field's is a temporary 800×450 crop of its old 4:3 image
+    until Madhav makes a real one.
+  - card art: `thumbnail` if set (cards, the hover card, the panel rows,
+    quick-question cards, New this week), else `motif` + `tone`, else both
+    picked from an FNV-1a hash of the slug (deterministic, never random).
+  - hover-card colour: `tint`, else the thumbnail's dominant colour
+    (sharp, when the loaders run), darkened to hsl(h, max 45%, 12%).
+    Motif-art cards keep their tone.
+  - the exploration page's hero: `hero`, else the thumbnail, else the
+    motif art. The share image (og:image) is the thumbnail at 1280×720
+    when there is one, else the drawn card.
   - minutes: from the story's word count (200 words a minute).
 - Build `src/content/builds/<slug>/index.mdx`:
   - required: `id`, `number` (1, 2, ...; unique), `title`, `topic`,

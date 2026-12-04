@@ -92,7 +92,8 @@ One line under a card title: `[source] 9  [dead end] 1  [experiment] 1  [open] 3
   four use a 4-up grid (4 across from 1200px, 2 × 2 below).
 - Hovered (pointer devices only, after 350ms; also on keyboard focus): the
   card lifts into a taller card whose background takes the thumbnail's
-  tone and fades to dark (no grey border: a soft shadow and a 1px very
+  tone (for an image thumbnail: its dominant colour darkened, or the
+  frontmatter `tint`) and fades to dark (no grey border: a soft shadow and a 1px very
   faint outline; reference/polish-options.html, option A): the same thumbnail with
   a square save button on its top-right corner, the title, the meta line,
   the teaser (about 4 clear lines, then a fade), then the trail taste.
@@ -417,7 +418,8 @@ wins once the step that builds it lands.
   (the teaser), author line (avatar, name, date · N min read), a thin bar
   between two rules with like / comment / save / share on the left and a
   "Research trail" button (trail icon) on the right, then the hero image
-  (16:9, rounded, column width; the motif art when there's no thumbnail)
+  (16:9, rounded, column width: the `hero` image, else the thumbnail,
+  else the motif art)
   and the story (18.5px Lora, 1.75 line height; 18px on phones; 20px side
   padding on phones). Until step 6 the button opens `/<slug>?view=trail`.
 - In the story, `<TrailStep n>` is an invisible anchor; `<DeadEnd>`,

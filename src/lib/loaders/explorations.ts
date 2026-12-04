@@ -1,10 +1,13 @@
 import path from "path";
 import { cache } from "react";
 import type { Trail } from "@/lib/trail";
-import { CONTENT_DIR, cardArt, isHiddenDraft, listDir, opt, readMatter, readText, readingMinutes, req, strings } from "./read";
+import { thumbnailTint } from "./tint";
+import { CONTENT_DIR, cardArt, mediaPath, isHiddenDraft, listDir, opt, readMatter, readText, readingMinutes, req, strings } from "./read";
 import type { Exploration, ExplorationEntry } from "./types";
 
 const DIR = path.join(CONTENT_DIR, "explorations");
+/** Images live in public/explorations/<slug>/. */
+const MEDIA_DIR = "explorations";
 
 async function load(slug: string): Promise<Exploration | null> {
   const file = path.join(DIR, slug, "index.mdx");
@@ -12,6 +15,7 @@ async function load(slug: string): Promise<Exploration | null> {
   if (!parsed || isHiddenDraft(parsed.data)) return null;
   const { data, content } = parsed;
 
+  const art = cardArt(slug, data, MEDIA_DIR);
   const rawTrail = await readText(path.join(DIR, slug, "trail.json"));
   const trail = rawTrail === null ? null : (JSON.parse(rawTrail) as Trail);
 
@@ -31,7 +35,10 @@ async function load(slug: string): Promise<Exploration | null> {
       trailHeading: opt(data, "trailHeading"),
       keywords: strings(data.keywords),
       minutes: readingMinutes(content),
-      ...cardArt(slug, data),
+      ...art,
+      tint: opt(data, "tint") ?? (art.thumbnail ? await thumbnailTint(art.thumbnail) : null),
+      hero: mediaPath(opt(data, "hero"), slug, MEDIA_DIR),
+      heroAlt: opt(data, "heroAlt"),
     },
     source: content,
     trail,

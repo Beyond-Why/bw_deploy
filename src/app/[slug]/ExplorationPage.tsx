@@ -105,10 +105,12 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
   );
   const keepExploring = related.slice(0, 3);
 
-  const hero = meta.thumbnail ? (
+  // The hero image, else the thumbnail, else the motif art.
+  const heroImage = meta.hero ? { src: meta.hero, alt: meta.heroAlt ?? meta.thumbnailAlt } : meta.thumbnail ? { src: meta.thumbnail, alt: meta.thumbnailAlt } : null;
+  const hero = heroImage ? (
     <Image
-      src={meta.thumbnail}
-      alt={meta.thumbnailAlt ?? ""}
+      src={heroImage.src}
+      alt={heroImage.alt ?? ""}
       fill
       priority
       sizes="(min-width: 720px) 680px, 100vw"
@@ -134,6 +136,7 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
                 key={e.meta.slug}
                 data={toExplorationCard(e, topics, today)}
                 headingLevel="h3"
+                sizes="(min-width: 600px) 220px, 100vw"
                 signedIn={reader.signedIn}
                 saved={reader.saved.has(e.meta.id)}
               />

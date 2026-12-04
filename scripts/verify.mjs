@@ -29,6 +29,7 @@
 // article:     an exploration page: no Full / Focus control; saves -top,
 //              -aside (the first quiet aside, else the second section) and
 //              -end (the discussion box and "Keep exploring") screenshots.
+// contentType: with screenshot: false, the expected Content-Type.
 // draft:       true if the page must show a DRAFT pill (proves the check below
 //              can see one). In prod mode a DRAFT pill is always a failure.
 
@@ -63,6 +64,8 @@ const ROUTES = [
   { path: "/no-such-thing", mode: "prod", status: 404, screenshot: false },
   { path: `${FIELD}/no-such-thing`, mode: "prod", status: 404, screenshot: false },
   { path: "/robots.txt", mode: "prod", screenshot: false },
+  // The Field's share image is its thumbnail (a 1280×720 JPEG).
+  { path: `${FIELD}/opengraph-image/card`, mode: "prod", screenshot: false, contentType: "image/jpeg" },
   // Drafts (the samples) only exist in dev and on previews.
   { path: "/sample-trail", mode: "dev", article: true },
   { path: "/sample-trail?view=trail", mode: "dev" },
@@ -372,6 +375,7 @@ async function checkRoute(browser, base, route) {
   if (route.screenshot === false) {
     const problems = [...statusProblem];
     if (route.notContains && (await res.text()).includes(route.notContains)) problems.push(`contains "${route.notContains}"`);
+    if (route.contentType && !(res.headers.get("content-type") ?? "").startsWith(route.contentType)) problems.push(`content-type ${res.headers.get("content-type")}, expected ${route.contentType}`);
     results.push({ route: route.path + (route.mode === "prod" ? "" : ` (${route.mode})`), width: "-", status: String(res.status), problems });
     return results;
   }

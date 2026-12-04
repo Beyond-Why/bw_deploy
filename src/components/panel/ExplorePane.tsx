@@ -37,7 +37,7 @@ function Row({ item }: { item: CompactItem }) {
     <li>
       <Link href={item.href} className={styles.row} data-compact-card={item.key}>
         <span>
-          <Thumbnail data={item} sizes="168px" />
+          <Thumbnail data={item} sizes="(max-width: 767px) 140px, 168px" />
         </span>
         <span className={styles.text}>
           <span className={styles.title}>{item.title}</span>

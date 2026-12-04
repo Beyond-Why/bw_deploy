@@ -52,6 +52,8 @@ export interface ExplorationCardData {
   motif: MotifName;
   /** Thumbnail image URL; when absent the motif art is drawn on the tone. */
   thumbnail?: string | null;
+  /** The hover card's colour when there's a thumbnail (replaces the tone there). */
+  tint?: string | null;
   /** null when the exploration has no trail.json yet. */
   summary: TrailSummary | null;
   /** null without a trail.json: the hovered card leaves the section out. */

@@ -91,6 +91,36 @@ function collectLegacyFiles() {
   return files.filter((filePath) => fs.statSync(filePath).size > 0);
 }
 
+/** Width and height from a PNG, JPEG or WebP header (validation is
+ *  synchronous, so no sharp here); null for anything else. */
+function imageSize(file) {
+  const b = fs.readFileSync(file);
+  if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  if (b.length > 4 && b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) return null;
+      const marker = b[i + 1];
+      const len = b.readUInt16BE(i + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        return { width: b.readUInt16BE(i + 7), height: b.readUInt16BE(i + 5) };
+      }
+      i += 2 + len;
+    }
+    return null;
+  }
+  if (b.length > 30 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") {
+    const kind = b.toString("ascii", 12, 16);
+    if (kind === "VP8X") return { width: 1 + b.readUIntLE(24, 3), height: 1 + b.readUIntLE(27, 3) };
+    if (kind === "VP8 ") return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+    if (kind === "VP8L") {
+      const bits = b.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+  }
+  return null;
+}
+
 function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
   CONTENT_DIR = contentDir;
   const errors = [];
@@ -223,6 +253,40 @@ function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
       errors.push(`Can't read ${rel(topicsPath)}: ${e.message}`);
     }
   }
+  /** `thumbnail:` and `hero:` (a file in public/explorations/<slug>/, or a
+   *  path from public/): the file exists and is 16:9; a warning under
+   *  1280×720. `tint:` is a #rrggbb colour. */
+  function explorationImages(data, slug, filePath) {
+    for (const field of ["thumbnail", "hero"]) {
+      const value = data[field];
+      if (value == null) continue;
+      if (typeof value !== "string" || !value.trim()) {
+        errors.push(`${where(filePath, field)} must be a file name or a path`);
+        continue;
+      }
+      const src = value.startsWith("/") ? value : `/explorations/${slug}/${value}`;
+      const file = path.join(process.cwd(), "public", src);
+      if (!fs.existsSync(file)) {
+        errors.push(`${where(filePath, field)}: public${src} doesn't exist`);
+        continue;
+      }
+      const size = imageSize(file);
+      if (!size) {
+        errors.push(`${where(filePath, field)}: public${src} must be a PNG, JPEG or WebP`);
+        continue;
+      }
+      if (Math.abs(size.width / size.height - 16 / 9) > 0.01) {
+        errors.push(`${where(filePath, field)}: public${src} is ${size.width}×${size.height}; it must be 16:9`);
+      } else if (size.width < 1280) {
+        warnings.push(`${where(filePath, field)}: public${src} is ${size.width}×${size.height}; 1280×720 or larger looks sharper`);
+      }
+    }
+    if (data.tint != null && !/^#[0-9a-f]{6}$/i.test(String(data.tint))) {
+      errors.push(`${where(filePath, "tint")} must be a colour like "#1b2433"`);
+    }
+    if (data.heroAlt != null && typeof data.heroAlt !== "string") errors.push(`${where(filePath, "heroAlt")} must be text`);
+  }
+
   function checkTopic(data, filePath) {
     if (!reqString(data, "topic", filePath)) return;
     if (!topics.has(data.topic)) errors.push(`Unknown topic "${data.topic}" in ${rel(filePath)} (see src/content/topics.json)`);
@@ -256,6 +320,7 @@ function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
     optString(data, "trailHeading", indexPath);
     optBool(data, "draft", indexPath);
     cardArt(data, indexPath);
+    explorationImages(data, slug, indexPath);
     stringList(data, "keywords", indexPath);
     for (const from of stringList(data, "redirectFrom", indexPath)) {
       redirectSources.push(from);

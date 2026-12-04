@@ -11,10 +11,13 @@ export function explorationHref(slug: string) {
   return `/${slug}`;
 }
 
+/** The card grid: 4 columns from 1400px (in a 1200px page), 3 from 900px, 2 from 560px. */
+const GRID_SIZES = "(min-width: 1400px) 300px, (min-width: 900px) 33vw, (min-width: 560px) 50vw, 100vw";
+
 /** 16:9 thumbnail with nothing on it: the image, or motif art on its tone. */
 export function Thumbnail({
   data,
-  sizes = "(min-width: 900px) 33vw, (min-width: 560px) 50vw, 100vw",
+  sizes = GRID_SIZES,
   children,
 }: {
   data: Pick<ExplorationCardData, "thumbnail" | "tone" | "motif">;
@@ -58,6 +61,8 @@ interface ExplorationCardProps {
   variant?: "grid" | "feature";
   /** Heading level for the title; cards sit under an h2 by default. */
   headingLevel?: "h2" | "h3" | "h4";
+  /** The thumbnail's sizes when the card isn't in the full-width grid. */
+  sizes?: string;
   /** For the save button: whether the reader is signed in and has saved it. */
   signedIn?: boolean;
   saved?: boolean;
@@ -69,7 +74,14 @@ interface ExplorationCardProps {
  *  the save button, the teaser fading out, and a taste of the trail. The
  *  whole card is one link to the story; the save button is the only other
  *  control. */
-export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3", signedIn = false, saved = false }: ExplorationCardProps) {
+export function ExplorationCard({
+  data,
+  variant = "grid",
+  headingLevel: H = "h3",
+  signedIn = false,
+  saved = false,
+  sizes = GRID_SIZES,
+}: ExplorationCardProps) {
   const href = explorationHref(data.slug);
   const label = `${data.title}. Read the story`;
 
@@ -89,7 +101,7 @@ export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3"
   return (
     <article className={styles.card}>
       <div className={styles.base}>
-        <Thumbnail data={data} />
+        <Thumbnail data={data} sizes={sizes} />
         <H className={styles.title}>{data.title}</H>
         <Meta data={data}>
           {/* Touch devices have no hovered card, so save sits here (CSS shows it only there). */}
@@ -106,8 +118,12 @@ export function ExplorationCard({ data, variant = "grid", headingLevel: H = "h3"
         </Meta>
       </div>
 
-      <div className={`${styles.pop} ${tones[data.tone]}`} data-pop>
-        <Thumbnail data={data}>
+      <div
+        className={`${styles.pop} ${tones[data.tone]}`}
+        style={data.tint ? ({ "--tone": data.tint } as React.CSSProperties) : undefined}
+        data-pop
+      >
+        <Thumbnail data={data} sizes={sizes}>
           <SaveButton
             id={data.id}
             slug={data.slug}

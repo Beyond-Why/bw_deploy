@@ -406,3 +406,32 @@ export async function renderBuilderLogOgImage({
     }
   );
 }
+
+/* ── THUMBNAIL AS THE SHARE IMAGE ──
+   An exploration with a thumbnail (a YouTube-style 16:9 image) shares that
+   image itself, re-encoded by sharp at 1280×720 with EXIF dropped. */
+
+export const thumbnailShareSize = { width: 1280, height: 720 };
+
+export function thumbnailShareMetadata(alt: string) {
+  return [{ id: "card", alt, size: thumbnailShareSize, contentType: "image/jpeg" }];
+}
+
+/** The thumbnail as a share image, or null if it can't be read. */
+export async function thumbnailShareImage(src: string): Promise<Response | null> {
+  const filePath = publicFilePath(src);
+  if (!filePath) return null;
+  try {
+    const { default: sharp } = await import("sharp");
+    const buffer = await sharp(filePath)
+      .rotate()
+      .resize(thumbnailShareSize.width, thumbnailShareSize.height, { fit: "cover" })
+      .jpeg({ quality: 85 })
+      .toBuffer();
+    return new Response(new Uint8Array(buffer), {
+      headers: { "content-type": "image/jpeg", "cache-control": "public, immutable, no-transform, max-age=31536000" },
+    });
+  } catch {
+    return null;
+  }
+}

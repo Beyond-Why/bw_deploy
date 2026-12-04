@@ -98,11 +98,18 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
-export function cardArt(slug: string, data: Frontmatter): CardArt {
+/** A media path from frontmatter: absolute ("/…") as is, a bare file name
+ *  inside public/<mediaDir>/<slug>/. */
+export function mediaPath(value: string | null, slug: string, mediaDir?: string): string | null {
+  if (!value || value.startsWith("/") || !mediaDir) return value;
+  return `/${mediaDir}/${slug}/${value}`;
+}
+
+export function cardArt(slug: string, data: Frontmatter, mediaDir?: string): CardArt {
   const h = hash(slug);
   const motif = MOTIFS.includes(data.motif as MotifName) ? (data.motif as MotifName) : MOTIFS[h % MOTIFS.length];
   const tone = TONES.includes(data.tone as Tone) ? (data.tone as Tone) : TONES[(h >>> 8) % TONES.length];
-  return { thumbnail: opt(data, "thumbnail"), thumbnailAlt: opt(data, "thumbnailAlt"), motif, tone };
+  return { thumbnail: mediaPath(opt(data, "thumbnail"), slug, mediaDir), thumbnailAlt: opt(data, "thumbnailAlt"), motif, tone };
 }
 
 /** A YouTube URL (watch, youtu.be, Shorts, embed) or a file path. */

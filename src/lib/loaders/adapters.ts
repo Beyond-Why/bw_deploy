@@ -32,6 +32,7 @@ export function toExplorationCard({ meta, trail }: ExplorationEntry, topics: Top
     tone: meta.tone,
     motif: meta.motif,
     thumbnail: meta.thumbnail,
+    tint: meta.thumbnail ? meta.tint : null,
     summary: trail?.summary ?? null,
     taste: trail ? trailTaste(trail, meta.trailHeading ?? topicTrailHeading(topics, meta.topic)) : null,
     draft: meta.draft,
