@@ -133,18 +133,21 @@ content may not link to a draft.
   - images (`thumbnail`, `hero`): a file name in
     `public/explorations/<slug>/` or a path from `public/`. Thumbnails are
     designed like YouTube thumbnails (16:9, 1280×720, short text on them).
-    Validation checks the file exists and is 16:9 (error), and warns under
-    1280×720. The Field's is a temporary 800×450 crop of its old 4:3 image
-    until Madhav makes a real one.
+    Validation checks both files exist, that the thumbnail is 16:9
+    (error), and warns under 1280×720. The hero can be any shape (it is
+    cropped to fit). The Field's thumbnail is a 1600×900 crop of its
+    iron-filings photo; its `hero` keeps the pylon, so the homepage hero
+    is unchanged.
   - card art: `thumbnail` if set (cards, the hover card, the panel rows,
     quick-question cards, New this week), else `motif` + `tone`, else both
     picked from an FNV-1a hash of the slug (deterministic, never random).
   - hover-card colour: `tint`, else the thumbnail's dominant colour
     (sharp, when the loaders run), darkened to hsl(h, max 45%, 12%).
     Motif-art cards keep their tone.
-  - the exploration page's hero: `hero`, else the thumbnail, else the
-    motif art. The share image (og:image) is the thumbnail at 1280×720
-    when there is one, else the drawn card.
+  - the exploration page's hero and the homepage hero: `hero`, else the
+    thumbnail (else the motif art on the exploration page). The share
+    image (og:image) is the thumbnail at 1280×720 when there is one, else
+    the drawn card.
   - minutes: from the story's word count (200 words a minute).
 - Build `src/content/builds/<slug>/index.mdx`:
   - required: `id`, `number` (1, 2, ...; unique), `title`, `topic`,

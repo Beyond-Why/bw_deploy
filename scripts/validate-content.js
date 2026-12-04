@@ -254,8 +254,9 @@ function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
     }
   }
   /** `thumbnail:` and `hero:` (a file in public/explorations/<slug>/, or a
-   *  path from public/): the file exists and is 16:9; a warning under
-   *  1280×720. `tint:` is a #rrggbb colour. */
+   *  path from public/) must exist. The thumbnail must be 16:9 (a warning
+   *  under 1280×720); the hero is cropped to fit wherever it shows.
+   *  `tint:` is a #rrggbb colour. */
   function explorationImages(data, slug, filePath) {
     for (const field of ["thumbnail", "hero"]) {
       const value = data[field];
@@ -275,6 +276,7 @@ function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
         errors.push(`${where(filePath, field)}: public${src} must be a PNG, JPEG or WebP`);
         continue;
       }
+      if (field === "hero") continue;
       if (Math.abs(size.width / size.height - 16 / 9) > 0.01) {
         errors.push(`${where(filePath, field)}: public${src} is ${size.width}×${size.height}; it must be 16:9`);
       } else if (size.width < 1280) {
