@@ -168,6 +168,7 @@ export function toBuildData(
     description: meta.description,
     milestones: meta.milestones.map((m) => ({ title: m.title, date: m.date, done: m.done })),
     logs: logs.map(toBuildLog),
+    color: meta.color,
     draft: meta.draft,
     thumbnail: meta.thumbnail,
     thumbnailAlt: meta.thumbnailAlt,

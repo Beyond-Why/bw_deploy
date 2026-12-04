@@ -188,7 +188,10 @@ export async function BuildPage({ slug, resume }: { slug: string; resume?: strin
     });
 
   return (
-    <div className={styles.page}>
+    <div
+      className={meta.color ? `${styles.page} ${styles.colored}` : styles.page}
+      style={meta.color ? ({ "--build-base": meta.color.base } as React.CSSProperties) : undefined}
+    >
       {!meta.draft && <JsonLd data={structuredData} />}
       <div className={`${styles.hero} ${tones[meta.tone]}`}>
         {hero ? (

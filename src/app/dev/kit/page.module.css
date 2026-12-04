@@ -213,3 +213,29 @@
   .sectionHead { padding-top: 48px; }
   .surface { padding: 16px; }
 }
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 400 12px/1.4 var(--font-ui), "Inter", system-ui, sans-serif;
+  color: var(--text-muted);
+}
+
+.swatch > i {
+  height: 72px;
+  border-radius: 10px;
+}
+
+.swatch > b {
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: capitalize;
+}

@@ -349,6 +349,12 @@ wins once the step that builds it lands.
   Milestones always show.
 
 ### Build banner (homepage)
+- Optional build `color:` (reference/opening-colours.html, section 2):
+  the band becomes a radial glow from the top right (120% 140% at 85%
+  20%: glow, base at 45%, page at 100%), still fading to the page at top
+  and bottom; muted text turns #a69f96 so every text keeps 4.5:1. The
+  same colour tints the build page's hero fade and a wash at its top.
+  All six are on /dev/kit.
 - Left: 01, kicker, live dot + "Updated N days ago" while active, title,
   subtitle, countdown, Follow the build.
 - Right: a big photo with a caption (log number, date, title, first
@@ -422,10 +428,13 @@ wins once the step that builds it lands.
   each side below 768px). Everything in the article shares it: kicker, title, subtitle
   (the teaser), author line (avatar, name, date · N min read), a thin bar
   between two rules with like / comment / save / share on the left and a
-  "Research trail" button (trail icon) on the right, then the hero image
-  (16:9, rounded, column width: the `hero` image, else the thumbnail,
-  else the motif art)
-  and the story (Lora, 1.75 line height: 18px on phones, 19px on laptops,
+  "Research trail" button (trail icon) on the right, then the story.
+  Above the column (reference/opening-colours.html, option B): a
+  full-width band, 220px on phones to 340px from 1280px, cropped from the
+  centre (`heroFocus:` moves it): the `hero` image, else the thumbnail,
+  else the motif art on its tone. It fades into the page over its lower
+  ~60%, and the column overlaps it by 40px (phones) to 150px. No separate
+  16:9 image under the action bar. Then the story (Lora, 1.75 line height: 18px on phones, 19px on laptops,
   20px from 1440px; about 75–90 characters a line). Until step 6 the button opens `/<slug>?view=trail`.
 - In the story, `<TrailStep n>` is an invisible anchor; `<DeadEnd>`,
   `<Experiment>` and `<Insight>` are quiet asides: a 1px left rule, a small

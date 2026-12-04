@@ -39,6 +39,7 @@ async function load(slug: string): Promise<Exploration | null> {
       tint: opt(data, "tint") ?? (art.thumbnail ? await thumbnailTint(art.thumbnail) : null),
       hero: mediaPath(opt(data, "hero"), slug, MEDIA_DIR),
       heroAlt: opt(data, "heroAlt"),
+      heroFocus: opt(data, "heroFocus"),
     },
     source: content,
     trail,

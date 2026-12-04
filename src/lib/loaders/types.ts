@@ -46,6 +46,8 @@ export interface ExplorationMeta extends CardArt {
   /** The exploration page's hero image; the thumbnail when not set. */
   hero: string | null;
   heroAlt: string | null;
+  /** CSS object-position for the band's crop, e.g. "50% 30%". */
+  heroFocus: string | null;
 }
 
 export interface ExplorationEntry {
@@ -82,7 +84,14 @@ export interface BuildMeta extends CardArt {
   explorations: string[];
   parts: { name: string; qty: number; note: string | null; url: string | null }[];
   files: { label: string; href: string }[];
+  /** `color:` resolved: the banner's base and glow; null when unset. */
+  color: BuildColor | null;
   draft: boolean;
+}
+
+export interface BuildColor {
+  base: string;
+  glow: string;
 }
 
 /** `seconds` is the optional duration from frontmatter, for the chip. */

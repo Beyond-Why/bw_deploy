@@ -41,7 +41,8 @@ interface StoryReaderProps {
   draft?: boolean;
   published: string;
   minutes: number;
-  /** The 16:9 hero: the thumbnail, or the card's motif art. */
+  /** The full-width band at the top: the hero image, else the thumbnail,
+   *  else the motif art. */
   hero: ReactNode;
   /** The Research trail button's target (null: story only, no trail yet). */
   trail: { href: string; label: string } | null;
@@ -132,6 +133,9 @@ export function StoryReader({
 
   return (
     <>
+      <div className={styles.band} data-story-band>
+        {hero}
+      </div>
       <article className={styles.column} data-story-column>
         <header className={styles.header}>
           <span className={styles.kicker}>
@@ -175,7 +179,6 @@ export function StoryReader({
               }
             />
           </div>
-          <div className={styles.hero}>{hero}</div>
         </header>
         <div className={`${readerStyles.prose} ${styles.story}`}>{children}</div>
         {end && <div className={styles.end}>{end}</div>}

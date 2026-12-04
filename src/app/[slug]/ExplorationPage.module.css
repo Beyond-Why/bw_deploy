@@ -1,6 +1,7 @@
 .cover {
   position: absolute;
   inset: 0;
+  background: var(--tone);
 }
 
 .cover > svg {

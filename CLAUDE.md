@@ -130,7 +130,8 @@ content may not link to a draft.
     `motif` (path|orbit|arm|swarm|field|fork|spin|level|wave|latch) +
     `tone` (peri|sand|sage|clay), `draft`, `redirectFrom` (list of old
     paths starting with `/`, anchors allowed), `seoTitle`, `keywords`,
-    `hero` + `heroAlt`, `tint` (`#rrggbb`).
+    `hero` + `heroAlt`, `heroFocus` (the band's crop, a CSS position
+    like "50% 30%"), `tint` (`#rrggbb`).
   - images (`thumbnail`, `hero`): a file name in
     `public/explorations/<slug>/` or a path from `public/`. Thumbnails are
     designed like YouTube thumbnails (16:9, 1280×720, short text on them).
@@ -146,7 +147,11 @@ content may not link to a draft.
     (sharp, when the loaders run), darkened to hsl(h, max 45%, 12%).
     Motif-art cards keep their tone.
   - the exploration page's hero and the homepage hero: `hero`, else the
-    thumbnail (else the motif art on the exploration page). The share
+    thumbnail (else the motif art on its tone on the exploration page).
+    On the exploration page it is a full-width band (220px on phones to
+    340px from 1280px) fading into the page; the column overlaps it by
+    40px to 150px, so the story starts above the fold on a 1280×800
+    laptop (verify checks this at 1280×800 and 390×844). The share
     image (og:image) is the thumbnail at 1280×720 when there is one, else
     the drawn card.
   - minutes: from the story's word count (200 words a minute).
@@ -156,7 +161,13 @@ content may not link to a draft.
     `milestones: [{ title, date, done }]`,
     `explorations: [slugs]`.
   - optional: `parts: [{ name, qty, note?, url? }]`,
-    `files: [{ label, href }]`, `thumbnail`/`motif`/`tone`, `draft`.
+    `files: [{ label, href }]`, `thumbnail`/`motif`/`tone`, `draft`,
+    `color` (teal|oxblood|indigo|ochre|moss|plum, or a dark `#rrggbb`;
+    values in `src/lib/build-colors.json`): the homepage banner's glow,
+    the tint under the build page hero and a faint wash at the top of
+    the build page. Unset keeps the default look; no build sets one yet.
+    Validation rejects unknown names, bad hex and colours where text
+    would fall under 4.5:1 (muted text is lighter on a colour).
   - `explorations` feeds "The build this feeds" on exploration pages.
   - media (thumbnail, log photos) lives in `public/builds/<slug>/`.
 - Build log `src/content/builds/<slug>/logs/NN-<slug>.mdx` (NN unique per

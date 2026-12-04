@@ -1,7 +1,8 @@
 import path from "path";
 import { cache } from "react";
 import { CONTENT_DIR, cardArt, day, isHiddenDraft, listDir, opt, parseVideo, readMatter, req, strings } from "./read";
-import type { Build, BuildLogMeta, BuildMeta, BuildEntry, BuildPhoto, BuildRefInput, BuildStatus } from "./types";
+import { resolveBuildColor } from "@/lib/build-colors";
+import type { Build, BuildColor, BuildLogMeta, BuildMeta, BuildEntry, BuildPhoto, BuildRefInput, BuildStatus } from "./types";
 
 const DIR = path.join(CONTENT_DIR, "builds");
 const LOG_FILE = /^(\d+)-[a-z0-9-]+\.mdx$/;
@@ -124,6 +125,7 @@ async function load(slug: string): Promise<Build | null> {
       url: typeof p.url === "string" ? p.url : null,
     })),
     files: records(data.files).map((f) => ({ label: String(f.label), href: String(f.href) })),
+    color: buildColor(data.color),
     draft: data.draft === true,
     ...cardArt(slug, data),
   };
@@ -144,4 +146,9 @@ export async function getBuilds(): Promise<BuildEntry[]> {
 /** Meta, MDX source and logs (newest first, each with its MDX). */
 export async function getBuild(slug: string): Promise<Build | null> {
   return (await loadAll()).find((b) => b.meta.slug === slug) ?? null;
+}
+
+function buildColor(value: unknown): BuildColor | null {
+  const c = resolveBuildColor(value);
+  return c ? { base: c.base, glow: c.glow } : null;
 }

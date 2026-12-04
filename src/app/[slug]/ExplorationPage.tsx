@@ -105,7 +105,7 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
   );
   const keepExploring = related.slice(0, 3);
 
-  // The hero image, else the thumbnail, else the motif art.
+  // The band at the top: the hero image, else the thumbnail, else the motif art.
   const heroImage = meta.hero ? { src: meta.hero, alt: meta.heroAlt ?? meta.thumbnailAlt } : meta.thumbnail ? { src: meta.thumbnail, alt: meta.thumbnailAlt } : null;
   const hero = heroImage ? (
     <Image
@@ -113,8 +113,9 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
       alt={heroImage.alt ?? ""}
       fill
       priority
-      sizes="(min-width: 1500px) 860px, (min-width: 1104px) 58vw, (min-width: 768px) 640px, 100vw"
+      sizes="100vw"
       className={styles.heroImage}
+      style={meta.heroFocus ? { objectPosition: meta.heroFocus } : undefined}
     />
   ) : (
     <div className={`${styles.cover} ${tones[meta.tone]}`}>

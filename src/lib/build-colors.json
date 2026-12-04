@@ -1,0 +1,8 @@
+{
+  "teal": { "base": "#0E2A2C", "glow": "#123A3D" },
+  "oxblood": { "base": "#2A1216", "glow": "#3A171C" },
+  "indigo": { "base": "#151A36", "glow": "#1C2350" },
+  "ochre": { "base": "#2A2210", "glow": "#3A2F14" },
+  "moss": { "base": "#16241A", "glow": "#1D3222" },
+  "plum": { "base": "#24152A", "glow": "#321C3A" }
+}

@@ -10,6 +10,17 @@
   );
 }
 
+/* With the build's `color:`: a glow from the top right fading to the page
+   (reference/opening-colours.html, section 2). Muted text is lighter here
+   so it keeps 4.5:1 on every colour. */
+.colored {
+  --timeline-bg: var(--build-base);
+  --text-muted: #a69f96;
+  background:
+    linear-gradient(180deg, var(--bg-primary) 0, transparent 64px, transparent calc(100% - 64px), var(--bg-primary) 100%),
+    radial-gradient(120% 140% at 85% 20%, var(--build-glow) 0%, var(--build-base) 45%, var(--bg-primary) 100%);
+}
+
 /* Desktop: the text column left, the photo stage right (spanning every row).
    Phone: one column, in the mock-up's order. */
 .inner {

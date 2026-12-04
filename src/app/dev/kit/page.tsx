@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BUILD_COLOR_NAMES, resolveBuildColor, worstTextContrast } from "@/lib/build-colors";
 import { BuildBanner, bannerFilm } from "@/components/build/BuildBanner";
 import { BannerStage } from "@/components/build/BannerStage";
 import { Timeline, buildTimeline } from "@/components/build/Timeline";
@@ -58,6 +59,7 @@ const SECTIONS = [
   ["now", "NowStrip"],
   ["topics", "TopicPills and the topic picker"],
   ["banner", "BuildBanner"],
+  ["build-colors", "Build colours"],
   ["timeline", "Timeline"],
   ["expected", "Status pills"],
   ["quick", "QuickQuestions"],
@@ -204,6 +206,43 @@ export default async function KitPage({ searchParams }: { searchParams: Promise<
           </header>
         </div>
         <BuildBanner build={BUILD} />
+
+        <div className={styles.wrap}>
+          <header className={styles.sectionHead}>
+            <h2 id="kit-build-colors" className={styles.kitTitle}>
+              Build colours
+            </h2>
+            <p className={styles.kitNote}>
+              Optional <code>color:</code> on a build: one of the six, or any dark #rrggbb. Without it the banner stays as above. The
+              ratio is the lowest text contrast on the colour&apos;s brightest point.
+            </p>
+          </header>
+          <div className={styles.swatches} data-build-swatches>
+            {BUILD_COLOR_NAMES.map((name) => {
+              const c = resolveBuildColor(name)!;
+              return (
+                <div key={name} className={styles.swatch}>
+                  <i style={{ background: `radial-gradient(120% 140% at 85% 20%, ${c.glow}, ${c.base} 55%, var(--bg-primary))` }} />
+                  <b>{name}</b>
+                  <span>
+                    {c.base} · {worstTextContrast(c).toFixed(2)}:1
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {BUILD_COLOR_NAMES.map((name) => {
+          const c = resolveBuildColor(name)!;
+          return (
+            <div key={name} data-build-color={name}>
+              <div className={styles.wrap}>
+                <p className={styles.kitNote}>{name}</p>
+              </div>
+              <BuildBanner build={{ ...BUILD, color: { base: c.base, glow: c.glow } }} />
+            </div>
+          );
+        })}
 
         <div className={styles.wrap}>
           <KitSection id="film" title="Banner timeline: 2, 3 and 4 photos" note="The photos spread across the full width; a milestone star sits between the logs it falls between.">

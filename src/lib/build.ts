@@ -48,6 +48,9 @@ export interface BuildData {
   thumbnailAlt?: string | null;
   motif?: MotifName;
   tone?: Tone;
+  /** `color:` from frontmatter: the banner glow, the hero fade and the
+   *  page wash. Unset keeps the default look. */
+  color?: { base: string; glow: string } | null;
   /** Shown with a DRAFT pill (dev and previews only). */
   draft?: boolean;
 }

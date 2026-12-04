@@ -24,6 +24,7 @@
 //              before opening (no layout shift).
 // opens:       the side panel tab the URL's #hash must open on load.
 // question:    open the first quick question; saves <name>-question.png.
+// colors:      /dev/kit's six build-colour banners (screenshot -colors).
 // films:       /dev/kit's banner timeline fixtures: 2, 3 and 4 photos spread
 //              evenly across the full width.
 // widths:      overrides WIDTHS for this route.
@@ -73,7 +74,7 @@ const ROUTES = [
   { path: "/esp32-drone", mode: "dev", lightbox: true },
   { path: "/resources/youtube-qJZ1Ez28C-A", mode: "dev" },
   // v2-ui-kit / v2-content-model
-  { path: "/dev/kit", mode: "dev", films: true },
+  { path: "/dev/kit", mode: "dev", films: true, colors: true },
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
   { path: "/", mode: "preview", hover: "#feed article:has([data-pop])", banner: "#builds", question: true, draft: true },
@@ -490,6 +491,21 @@ async function checkRoute(browser, base, route) {
         });
         if (Math.abs(col.got - col.expected) > 2) problems.push(`column is ${col.got}px wide, expected ${Math.round(col.expected)}px`);
         else console.log(`  column at ${width}px: ${Math.round(col.got)}px`);
+        // The opening: on a 1280×800 laptop and a 390×844 phone the story
+        // starts above the bottom of the screen.
+        const fold = { 1280: 800, 390: 844 }[width];
+        if (fold) {
+          await page.setViewportSize({ width, height: fold });
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+          await page.waitForTimeout(300);
+          const top = await page.evaluate(() =>
+            document.querySelector("[data-story-column] > header").nextElementSibling.querySelector("p").getBoundingClientRect().top);
+          if (top >= fold) problems.push(`the story starts at ${Math.round(top)}px, below the ${width}×${fold} screen`);
+          else console.log(`  story starts at ${Math.round(top)}px on ${width}×${fold}`);
+          await shot("fold");
+          await page.setViewportSize({ width, height: 900 });
+          await page.waitForTimeout(200);
+        }
         await shot("top");
         const aside = (await page.locator("[data-story-aside]").count()) ? page.locator("[data-story-aside]").first() : page.locator("[data-story-column] h2").nth(1);
         await aside.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -503,6 +519,17 @@ async function checkRoute(browser, base, route) {
       }
     }
     if (route.films) await checkFilms(page, problems);
+    if (route.colors) {
+      try {
+        const n = await page.locator("[data-build-color]").count();
+        if (n !== 6) problems.push(`build colours: ${n} banners, expected 6`);
+        await page.locator("[data-build-swatches]").evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+        await page.waitForTimeout(300);
+        await shot("colors");
+      } catch (e) {
+        problems.push(`build colours: ${e.message.split("\n")[0]}`);
+      }
+    }
     if (route.question) {
       try {
         const q = page.locator("button[aria-controls^=q-]").first();

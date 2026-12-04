@@ -2,9 +2,43 @@
    to about 1100px wide, 58vw after that, 860px from about 1500px; below
    768px the full width less 20px each side. */
 .column {
+  position: relative;
   width: min(calc(100% - 40px), clamp(640px, 58vw, 860px));
-  margin: 0 auto;
-  padding: 40px 0 72px;
+  margin: calc(-1 * var(--band-overlap)) auto 0;
+  padding: 0 0 72px;
+}
+
+/* The opening (reference/opening-colours.html, option B): a short
+   full-width band, 220px on phones to 340px from 1280px, fading into the
+   page over its lower part; the column overlaps it by 40px to 150px. The
+   fade is nearly solid where the kicker and title sit, so text stays
+   readable on bright photos. */
+.band {
+  --band-h: clamp(220px, 160px + 14vw, 340px);
+  position: relative;
+  height: var(--band-h);
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    0deg,
+    var(--bg-primary) 0%,
+    color-mix(in srgb, var(--bg-primary) 94%, transparent) 30%,
+    color-mix(in srgb, var(--bg-primary) 86%, transparent) 44%,
+    color-mix(in srgb, var(--bg-primary) 45%, transparent) 54%,
+    transparent 64%
+  );
+}
+
+.band,
+.column {
+  --band-overlap: clamp(40px, 12.36vw - 8px, 150px);
 }
 
 .header {
@@ -111,14 +145,6 @@
   outline-offset: 2px;
 }
 
-.hero {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  margin-top: 8px;
-  overflow: hidden;
-  border-radius: 14px;
-}
-
 .column .story {
   --prose-body: 19px;
   --prose-lh: 1.75;
@@ -147,10 +173,6 @@
 }
 
 @media (max-width: 600px) {
-  .column {
-    padding-top: 20px;
-  }
-
   .header {
     gap: 13px;
   }

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 6 · opening and colours</title>
+
+</head>
+<body>
+
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Inter:wght@400;500;600&amp;family=Lora:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bw{--serif:'DM Serif Display',Georgia,serif;--read:'Lora',Georgia,serif;--ui:'Inter',system-ui,sans-serif;--bg:#0D0D0D;--surface:#121212;--raised:#1A1A1A;--ink:#E8E0D6;--ink2:#B0A89E;--muted:#8F887F;--line:#2A2A2A;--line2:#3A3A3A;--accent:#7BA4E0;--accent-strong:#5B9CF6;--accent-soft:rgba(91,156,246,.12);--green:#86B36B;--motif:rgba(232,224,214,.5);--t-peri:#121722;--t-sand:#1A1813;--t-sage:#131915;--t-clay:#1C1512;background:var(--bg);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.bw *{box-sizing:border-box}
+.bw a{color:inherit;text-decoration:none}
+.bw h1,.bw h2,.bw h3,.bw p,.bw ol,.bw ul{margin:0}
+.board{padding:56px 48px 64px;display:flex;flex-direction:column;gap:28px}
+.bt{font:400 36px/1.15 var(--serif)}
+.bsub{color:var(--ink2);font:400 16px/1.6 var(--read);max-width:980px}
+.frames{display:flex;gap:44px;align-items:flex-start}
+.fr{flex:none;display:flex;flex-direction:column;gap:12px}
+.lab{font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lab b{color:var(--ink);font-weight:600}
+.scr{position:relative;background:var(--bg);border:1px solid var(--line2);border-radius:16px;overflow:hidden}
+.cap{font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;border-top:1px solid var(--line);padding-top:24px}
+.note{font:400 14.5px/1.6 var(--ui);color:var(--ink2)}
+.note b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+.rec{display:inline-block;font:600 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#0D0D0D;background:var(--ink);border-radius:999px;padding:4px 10px;margin-left:10px;vertical-align:middle}
+/* nav */
+.nav{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:4}
+.logo{display:flex;gap:10px;align-items:center;font:400 22px var(--serif)}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.logo i:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-strong)}
+.navr{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;font:500 14px var(--ui);color:var(--ink);background:transparent;white-space:nowrap}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.solid{background:var(--ink);color:#0D0D0D;border-color:var(--ink)}
+.btn.ghost{border-color:transparent;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:2px}
+.seg span{padding:6px 14px;border-radius:999px;font:500 13px var(--ui);color:var(--muted)}
+.seg span.on{background:var(--ink);color:#0D0D0D}
+.chips{display:flex;gap:8px}
+.chip{padding:7px 14px;border-radius:10px;background:var(--raised);font:500 13.5px var(--ui);color:var(--ink)}
+.chip.on{background:var(--ink);color:#0D0D0D}
+.ico{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.meta{font:400 13.5px var(--ui);color:var(--muted)}
+.meta b{font-weight:500;color:var(--ink2)}
+/* photos */
+.ph{position:relative;border-radius:12px;overflow:hidden;background:#1a1612}
+.ph .tag{position:absolute;left:10px;bottom:10px;font:600 10px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(232,224,214,.7);background:rgba(13,13,13,.55);padding:4px 8px;border-radius:6px}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.p1{background:radial-gradient(90% 80% at 35% 35%,#6a5136 0,#2a2016 55%,#141110 100%)}
+.p2{background:radial-gradient(90% 80% at 60% 40%,#35573d 0,#18261b 55%,#0f1410 100%)}
+.p3{background:radial-gradient(90% 80% at 40% 30%,#3a4558 0,#1a2029 55%,#0f1115 100%)}
+.p4{background:radial-gradient(90% 80% at 55% 45%,#74502c 0,#2b1d12 55%,#130e0b 100%)}
+.p5{background:radial-gradient(90% 80% at 30% 60%,#4b4b44 0,#22221e 55%,#111110 100%)}
+.pl{fill:none;stroke:rgba(232,224,214,.28);stroke-width:1.5}
+/* exploration thumbs */
+.th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--tone);border:1px solid var(--line)}
+.th svg{position:absolute;inset:0;width:100%;height:100%}
+.tone-peri{--tone:var(--t-peri)}.tone-sand{--tone:var(--t-sand)}.tone-sage{--tone:var(--t-sage)}.tone-clay{--tone:var(--t-clay)}
+.m-l{fill:none;stroke:var(--motif);stroke-width:1.2}
+.m-f{fill:none;stroke:var(--motif);stroke-width:1.2;stroke-dasharray:4 5}
+.m-a{fill:none;stroke:var(--accent-strong);stroke-width:2.4;stroke-linecap:round}
+.m-d{fill:var(--ink)}
+.ctitle{font:400 19px/1.28 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.scard{display:flex;flex-direction:column;gap:10px}
+.rowcard{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}
+.rowcard .ctitle{font-size:16.5px}
+/* comments */
+.cm{display:grid;grid-template-columns:32px 1fr;gap:12px}
+.av{width:32px;height:32px;border-radius:50%;background:#2b2b2b;display:flex;align-items:center;justify-content:center;font:600 13px var(--ui);color:var(--ink2)}
+.cm .who{font:600 13px var(--ui)}
+.cm .who span{font-weight:400;color:var(--muted);margin-left:6px}
+.cm p{font:400 14.5px/1.55 var(--ui);color:var(--ink2);margin-top:3px}
+.cm .act{display:flex;gap:16px;margin-top:8px;font:500 12.5px var(--ui);color:var(--muted)}
+.composer{display:flex;gap:12px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--muted);font:400 14px var(--ui)}
+
+.live{display:inline-flex;align-items:center;gap:7px;font:500 13px var(--ui);color:var(--ink2)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(134,179,107,.18)}
+.num{font:400 120px/0.9 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(232,224,214,.35)}
+.kick{font:600 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.btitle{font:400 60px/1.05 var(--serif)}
+.bsubt{font:400 18px/1.55 var(--read);color:var(--ink2)}
+.cd{display:flex;align-items:flex-end;gap:16px}
+.cd .d{font:400 76px/0.85 var(--serif)}
+.cd .d small{font-size:28px;color:var(--ink2);margin-left:6px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.mk{display:flex;flex-direction:column;gap:8px;padding-right:16px}
+.mk .ln{display:flex;align-items:center;gap:10px}
+.mk .ln i{width:10px;height:10px;border-radius:50%;background:var(--ink2);flex:none}
+.mk .ln b{flex:1;height:1px;background:rgba(232,224,214,.3)}
+.mk .dt{font:600 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mk .lt{font:400 16px/1.3 var(--serif)}
+.star{color:var(--accent-strong);font-size:15px;line-height:10px}
+.film{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.film .f{display:flex;flex-direction:column;gap:8px}
+.film .ph{aspect-ratio:4/3}
+.film .dt{display:flex;gap:6px;align-items:center;font:600 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.film .lt{font:400 14.5px/1.3 var(--serif)}
+
+.sec{display:flex;flex-direction:column;gap:18px;border-top:1px solid var(--line);padding-top:30px}
+.sec h2{font:400 30px var(--serif)}
+.fold{position:absolute;left:0;right:0;border-top:1.5px dashed #E0B25B;z-index:9}
+.fold span{position:absolute;right:10px;top:-22px;font:600 10.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#E0B25B}
+.ek{font:600 11.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ttl{font:400 44px/1.1 var(--serif)}
+.sub{font:400 19px/1.5 var(--read);color:var(--ink2)}
+.au{display:flex;gap:10px;align-items:center;font:400 13.5px var(--ui);color:var(--muted)}
+.au .av{width:30px;height:30px;background:#3a3329;color:var(--ink)}
+.au b{color:var(--ink);font-weight:500}
+.bar2{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;color:var(--ink2)}
+.bar2 .l{display:flex;gap:18px;align-items:center;font:400 13px var(--ui)}
+.tb{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);font:500 13.5px var(--ui);color:var(--ink)}
+.story p{font:400 19px/1.75 var(--read);color:var(--ink);margin-bottom:16px}
+.sw{display:flex;flex-direction:column;gap:8px;width:150px}
+.sw i{height:70px;border-radius:12px;border:1px solid var(--line)}
+.sw b{font:500 13px var(--ui)}
+.sw span{font:400 12px var(--ui);color:var(--muted)}
+.mb{position:relative;width:780px;height:330px;border-radius:18px;overflow:hidden;padding:30px 34px;display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}
+.mb .t{font:400 32px/1.08 var(--serif)}
+.mb .ph{aspect-ratio:16/10}
+</style>
+
+<div class="bw">
+<div class="board"><h1 class="bt">Round 6 · exploration opening and build colours</h1>
+<p class="bsub">Two things from the step 5 preview. The dashed yellow line marks where a laptop screen ends: the aim is for the story to start above it. About the Deep Dive pages: I could only read their text, not see them. They open with the title, date and share button, then go straight into the text with no big image, so a short opening suits them.</p>
+
+<div class="sec"><h2>1 · Exploration opening: thumbnail first, story sooner</h2>
+<div class="frames">
+<div class="fr"><span class="lab"><b>A · side by side</b>: text left, thumbnail right</span><div class="scr" style="width:1280px;height:1000px"><div class="nav"><div class="logo"><i></i>Beyond Why</div><div class="navr"><span class="btn">Log in</span></div></div><div style="width:1120px;margin:36px auto 0;display:grid;grid-template-columns:1fr 520px;gap:48px;align-items:center">
+<div style="display:flex;flex-direction:column;gap:14px"><span class="ek">Physics</span>
+<h1 class="ttl" style="font-size:40px">The space that isn't empty</h1>
+<p class="sub">Two magnets push without touching. What is in the gap, and how does it know to push?</p>
+<div class="au"><span class="av">M</span><span><b>Madhav</b> · 15 Nov 2026 · 9 min read</span></div>
+<div class="bar2"><div class="l"><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> 24</span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1.2-3.6A8 8 0 0 1 4 12z"/></svg> 6</span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span></div><span class="tb"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.5M18 8l-5 8.5"/></svg> Research trail</span></div></div><div class="ph p5" style="aspect-ratio:16/9;border-radius:14px"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><path class="pl" d="M60 130 C 120 40, 180 40, 200 130 S 280 220, 340 130"/><path class="pl" d="M60 130 C 120 80, 180 80, 200 130 S 280 180, 340 130"/><path class="pl" d="M60 130 C 120 110, 180 110, 200 130 S 280 150, 340 130"/></svg><span class="tag">Thumbnail</span></div></div>
+<div style="width:742px;margin:40px auto 0"><div class="story"><p>Two magnets push without touching. Hold them close and you can feel the push in your fingers, but there's nothing between them you can point at.</p><p>For a long time I assumed the gap was empty and the push was some kind of action at a distance. The more I read, the less that held up.</p><p>The space between them is doing the work. Here's how I got there.</p></div></div><div class="fold" style="top:720px"><span>Laptop screen ends here</span></div></div></div>
+<div class="fr"><span class="lab"><b>B · short full-width band</b>, like the build page but a third of the height <span class="rec">My pick</span></span><div class="scr" style="width:1280px;height:1000px"><div class="nav"><div class="logo"><i></i>Beyond Why</div><div class="navr"><span class="btn">Log in</span></div></div><div style="position:relative;height:340px"><div class="ph p5" style="position:absolute;inset:0;border-radius:0"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><path class="pl" d="M60 130 C 120 40, 180 40, 200 130 S 280 220, 340 130"/><path class="pl" d="M60 130 C 120 80, 180 80, 200 130 S 280 180, 340 130"/><path class="pl" d="M60 130 C 120 110, 180 110, 200 130 S 280 150, 340 130"/></svg><span class="tag">Thumbnail</span></div><div style="position:absolute;inset:0;background:linear-gradient(0deg,#0D0D0D 0%,rgba(13,13,13,.7) 40%,rgba(13,13,13,.1) 100%)"></div></div>
+<div style="width:742px;margin:-150px auto 0;position:relative;display:flex;flex-direction:column;gap:14px"><span class="ek">Physics</span>
+<h1 class="ttl" style="font-size:46px">The space that isn't empty</h1>
+<p class="sub">Two magnets push without touching. What is in the gap, and how does it know to push?</p>
+<div class="au"><span class="av">M</span><span><b>Madhav</b> · 15 Nov 2026 · 9 min read</span></div>
+<div class="bar2"><div class="l"><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> 24</span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1.2-3.6A8 8 0 0 1 4 12z"/></svg> 6</span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span></div><span class="tb"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.5M18 8l-5 8.5"/></svg> Research trail</span></div><div style="margin-top:14px"><div class="story"><p>Two magnets push without touching. Hold them close and you can feel the push in your fingers, but there's nothing between them you can point at.</p><p>For a long time I assumed the gap was empty and the push was some kind of action at a distance. The more I read, the less that held up.</p><p>The space between them is doing the work. Here's how I got there.</p></div></div></div><div class="fold" style="top:720px"><span>Laptop screen ends here</span></div></div></div>
+</div>
+<div class="frames">
+<div class="fr"><span class="lab"><b>C · hook first</b>: header, the first paragraph, then the thumbnail</span><div class="scr" style="width:1280px;height:1000px"><div class="nav"><div class="logo"><i></i>Beyond Why</div><div class="navr"><span class="btn">Log in</span></div></div><div style="width:742px;margin:40px auto 0;display:flex;flex-direction:column;gap:14px"><span class="ek">Physics</span>
+<h1 class="ttl" style="font-size:44px">The space that isn't empty</h1>
+<p class="sub">Two magnets push without touching. What is in the gap, and how does it know to push?</p>
+<div class="au"><span class="av">M</span><span><b>Madhav</b> · 15 Nov 2026 · 9 min read</span></div>
+<div class="bar2"><div class="l"><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> 24</span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1.2-3.6A8 8 0 0 1 4 12z"/></svg> 6</span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span></div><span class="tb"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.5M18 8l-5 8.5"/></svg> Research trail</span></div>
+<div style="margin-top:12px"><div class="story"><p>Two magnets push without touching. Hold them close and you can feel the push in your fingers, but there's nothing between them you can point at.</p></div></div><div class="ph p5" style="aspect-ratio:16/9;border-radius:14px;margin:4px 0 22px"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><path class="pl" d="M60 130 C 120 40, 180 40, 200 130 S 280 220, 340 130"/><path class="pl" d="M60 130 C 120 80, 180 80, 200 130 S 280 180, 340 130"/><path class="pl" d="M60 130 C 120 110, 180 110, 200 130 S 280 150, 340 130"/></svg><span class="tag">Thumbnail</span></div><div class="story"><p></p><p>For a long time I assumed the gap was empty and the push was some kind of action at a distance. The more I read, the less that held up.</p><p>The space between them is doing the work. Here's how I got there.</p></div></div><div class="fold" style="top:720px"><span>Laptop screen ends here</span></div></div></div>
+<div class="fr"><span class="lab"><b>B on a phone</b></span><div class="scr" style="width:390px;height:1000px"><div class="nav"><div class="logo"><i></i>Beyond Why</div><div class="navr"><span class="btn sm">Log in</span></div></div>
+<div style="position:relative;height:220px"><div class="ph p5" style="position:absolute;inset:0;border-radius:0"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><path class="pl" d="M60 130 C 120 40, 180 40, 200 130 S 280 220, 340 130"/><path class="pl" d="M60 130 C 120 80, 180 80, 200 130 S 280 180, 340 130"/><path class="pl" d="M60 130 C 120 110, 180 110, 200 130 S 280 150, 340 130"/></svg><span class="tag">Thumbnail</span></div><div style="position:absolute;inset:0;background:linear-gradient(0deg,#0D0D0D 0%,rgba(13,13,13,0) 60%)"></div></div>
+<div style="padding:0 20px;margin-top:-40px;position:relative;display:flex;flex-direction:column;gap:12px"><span class="ek">Physics</span>
+<h1 class="ttl" style="font-size:30px">The space that isn't empty</h1>
+<p class="sub">Two magnets push without touching. What is in the gap, and how does it know to push?</p>
+<div class="au"><span class="av">M</span><span><b>Madhav</b> · 15 Nov 2026 · 9 min read</span></div>
+<div class="bar2"><div class="l"><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> 24</span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1.2-3.6A8 8 0 0 1 4 12z"/></svg> 6</span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></span><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span></div><span class="tb"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.5M18 8l-5 8.5"/></svg> Research trail</span></div><div style="margin-top:8px"><div class="story"><p>Two magnets push without touching. Hold them close and you can feel the push in your fingers, but there's nothing between them you can point at.</p><p>For a long time I assumed the gap was empty and the push was some kind of action at a distance. The more I read, the less that held up.</p></div></div></div>
+<div class="fold" style="top:780px"><span>Phone screen ends</span></div></div></div>
+<div class="notes" style="grid-template-columns:1fr;width:600px;border:0;padding:0"><p class="note"><b>A</b>The most compact: the story starts around 520px, well above the fold. But a YouTube-style thumbnail with text on it sits right next to the title, so the two compete.</p><p class="note"><b>B</b>Same family as the build page (full-width image that fades into the page), but the band is 340px instead of a whole screen, and the title sits on the fade. The first lines of the story show on a laptop. On phones the band is 220px.</p><p class="note"><b>C</b>Substack's habit: the reader is into the story within one line of scrolling, and the thumbnail arrives as the first picture. Least “wow” on arrival.</p></div>
+</div></div>
+
+<div class="sec"><h2>2 · Colours: give every build its own colour</h2>
+<p class="bsub" style="font-size:15px">The brown wash behind the build banner is the same for every build and reads as muddy. Instead, each build gets its own deep colour from a set of six. It shows up behind the homepage banner and in the fade of the build page's hero, so builds stand out from the neutral, black-and-grey explorations. The accent blue stays as it is.</p>
+<div style="display:flex;gap:16px;flex-wrap:wrap"><div class="sw"><i style="background:radial-gradient(120% 140% at 85% 20%,#123a3d,#0E2A2C 55%,#0D0D0D)"></i><b>Teal</b><span>#0E2A2C · Build 01 · the drone</span></div><div class="sw"><i style="background:radial-gradient(120% 140% at 85% 20%,#3a171c,#2A1216 55%,#0D0D0D)"></i><b>Oxblood</b><span>#2A1216 · Build 02 · the arm</span></div><div class="sw"><i style="background:radial-gradient(120% 140% at 85% 20%,#1c2350,#151A36 55%,#0D0D0D)"></i><b>Indigo</b><span>#151A36 · a later build</span></div><div class="sw"><i style="background:radial-gradient(120% 140% at 85% 20%,#3a2f14,#2A2210 55%,#0D0D0D)"></i><b>Ochre</b><span>#2A2210 · a later build</span></div><div class="sw"><i style="background:radial-gradient(120% 140% at 85% 20%,#1d3222,#16241A 55%,#0D0D0D)"></i><b>Moss</b><span>#16241A · a later build</span></div><div class="sw"><i style="background:radial-gradient(120% 140% at 85% 20%,#321c3a,#24152A 55%,#0D0D0D)"></i><b>Plum</b><span>#24152A · a later build</span></div></div>
+<div class="frames" style="flex-wrap:wrap;row-gap:30px">
+<div class="fr"><span class="lab"><b>Now</b></span><div class="mb" style="background:linear-gradient(180deg,#141310,#0D0D0D)"><div style="display:flex;flex-direction:column;gap:12px"><span class="num" style="font-size:70px">01</span><span class="kick">Build · Robotics</span><h3 class="t">A drone you fly from your phone</h3></div><div><div class="ph p3" style="aspect-ratio:16/10"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><path class="pl" d="M110 60 L290 200 M290 60 L110 200"/><circle class="pl" cx="110" cy="60" r="38"/><circle class="pl" cx="290" cy="60" r="38"/><circle class="pl" cx="110" cy="200" r="38"/><circle class="pl" cx="290" cy="200" r="38"/><rect class="pl" x="170" y="105" width="60" height="50" rx="6"/></svg></div></div></div></div>
+<div class="fr"><span class="lab"><b>Teal</b> · Build 01</span><div class="mb" style="background:radial-gradient(120% 140% at 85% 20%,#123a3d 0%,#0E2A2C 45%,#0D0D0D 100%)">
+<div style="display:flex;flex-direction:column;gap:12px"><span class="num" style="font-size:70px;-webkit-text-stroke:1px rgba(232,224,214,.4)">01</span><span class="kick" style="color:rgba(232,224,214,.6)">Build · Robotics</span><h3 class="t">A drone you fly from your phone</h3><span class="live"><i></i>Updated 2 days ago</span></div>
+<div style="display:flex;flex-direction:column;gap:10px"><div class="ph p3" style=""><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><path class="pl" d="M110 60 L290 200 M290 60 L110 200"/><circle class="pl" cx="110" cy="60" r="38"/><circle class="pl" cx="290" cy="60" r="38"/><circle class="pl" cx="110" cy="200" r="38"/><circle class="pl" cx="290" cy="200" r="38"/><rect class="pl" x="170" y="105" width="60" height="50" rx="6"/></svg></div><span class="kick" style="font-size:10.5px;color:rgba(232,224,214,.6)">Teal · Build 01</span></div></div></div>
+<div class="fr"><span class="lab"><b>Oxblood</b> · Build 02</span><div class="mb" style="background:radial-gradient(120% 140% at 85% 20%,#3a171c 0%,#2A1216 45%,#0D0D0D 100%)">
+<div style="display:flex;flex-direction:column;gap:12px"><span class="num" style="font-size:70px;-webkit-text-stroke:1px rgba(232,224,214,.4)">01</span><span class="kick" style="color:rgba(232,224,214,.6)">Build · Robotics</span><h3 class="t">A drone you fly from your phone</h3><span class="live"><i></i>Updated 2 days ago</span></div>
+<div style="display:flex;flex-direction:column;gap:10px"><div class="ph p1" style=""></div><span class="kick" style="font-size:10.5px;color:rgba(232,224,214,.6)">Oxblood · Build 02</span></div></div></div>
+<div class="fr"><span class="lab"><b>Indigo</b> · a later build</span><div class="mb" style="background:radial-gradient(120% 140% at 85% 20%,#1c2350 0%,#151A36 45%,#0D0D0D 100%)">
+<div style="display:flex;flex-direction:column;gap:12px"><span class="num" style="font-size:70px;-webkit-text-stroke:1px rgba(232,224,214,.4)">01</span><span class="kick" style="color:rgba(232,224,214,.6)">Build · Robotics</span><h3 class="t">A drone you fly from your phone</h3><span class="live"><i></i>Updated 2 days ago</span></div>
+<div style="display:flex;flex-direction:column;gap:10px"><div class="ph p2" style=""></div><span class="kick" style="font-size:10.5px;color:rgba(232,224,214,.6)">Indigo · later</span></div></div></div>
+</div>
+<div class="notes"><p class="note"><b>How it's set</b>One line in the build's frontmatter, <code>color: teal</code>, picked from the six. If you skip it, the site picks the set colour closest to the thumbnail's main colour (a teal drone photo gets teal).</p><p class="note"><b>Where it shows</b>The homepage banner background, the fade under the build page hero, and the build's own page background (a faint wash at the top only). Nowhere else, so it stays special to builds.</p><p class="note"><b>Why a fixed set</b>Colours taken straight from photos are often grey or muddy (bench photos especially). Six chosen colours all stay dark enough for white text and look good next to each other in the feed.</p></div>
+</div></div>
+</div>
+
+
+</body>
+</html>
+

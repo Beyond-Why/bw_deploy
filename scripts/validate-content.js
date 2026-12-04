@@ -19,6 +19,7 @@ const path = require("path");
 const matter = require("gray-matter");
 const { trailFromLogFile } = require("./log-to-trail");
 const { reservedSlugs } = require("./reserved-slugs");
+const { BUILD_COLOR_NAMES, resolveBuildColor, worstTextContrast } = require("../src/lib/build-colors");
 
 const DEFAULT_CONTENT_DIR = path.join(process.cwd(), "src", "content");
 /** Set per run: validateContent({ contentDir }) checks a fixture instead. */
@@ -283,6 +284,10 @@ function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
         warnings.push(`${where(filePath, field)}: public${src} is ${size.width}×${size.height}; 1280×720 or larger looks sharper`);
       }
     }
+    const focusPart = "(?:\\d{1,3}(?:\\.\\d+)?%|left|center|right|top|bottom)";
+    if (data.heroFocus != null && !new RegExp(`^${focusPart}(?: ${focusPart})?$`).test(String(data.heroFocus))) {
+      errors.push(`${where(filePath, "heroFocus")} must be a position like "50% 30%" or "center top"`);
+    }
     if (data.tint != null && !/^#[0-9a-f]{6}$/i.test(String(data.tint))) {
       errors.push(`${where(filePath, "tint")} must be a colour like "#1b2433"`);
     }
@@ -481,6 +486,13 @@ function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
     reqDay(data, "started", indexPath);
     optBool(data, "draft", indexPath);
     cardArt(data, indexPath);
+    if (data.color != null) {
+      const color = resolveBuildColor(data.color);
+      if (!color) errors.push(`${where(indexPath, "color")} must be one of ${BUILD_COLOR_NAMES.join(", ")}, or a colour like "#0e2a2c"`);
+      else if (worstTextContrast(color) < 4.5) {
+        errors.push(`${where(indexPath, "color")} ${data.color} is too light: text on it falls to ${worstTextContrast(color).toFixed(2)}:1 (4.5:1 needed)`);
+      }
+    }
 
     if (!Array.isArray(data.milestones) || data.milestones.length === 0) {
       errors.push(`${where(indexPath, "milestones")} must be a non-empty list`);

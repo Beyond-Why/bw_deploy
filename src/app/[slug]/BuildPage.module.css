@@ -1,5 +1,6 @@
 /* docs/design/v2/reference/build-page.html */
 .page {
+  --hero-h: 600px;
   --page-gutter: 48px;
   --timeline-bg: var(--bg-primary);
   padding-bottom: 120px;
@@ -9,7 +10,7 @@
    header overlaps the faded part. */
 .hero {
   position: relative;
-  height: 600px;
+  height: var(--hero-h);
   overflow: hidden;
   background: var(--tone, var(--bg-surface));
 }
@@ -22,6 +23,29 @@
     0deg,
     var(--bg-primary) 0%,
     color-mix(in srgb, var(--bg-primary) 85%, transparent) 22%,
+    transparent 60%
+  );
+}
+
+/* With the build's `color:`: the hero fades into a tint of it, which runs
+   on as a faint wash at the top of the page. */
+.colored {
+  --build-tint: color-mix(in srgb, var(--build-base) 55%, var(--bg-primary));
+  --timeline-bg: var(--build-tint);
+  --text-muted: #a69f96;
+  background: linear-gradient(
+    180deg,
+    var(--build-tint) 0,
+    var(--build-tint) var(--hero-h),
+    var(--bg-primary) calc(var(--hero-h) + 520px)
+  );
+}
+
+.colored .hero::after {
+  background: linear-gradient(
+    0deg,
+    var(--build-tint) 0%,
+    color-mix(in srgb, var(--build-tint) 85%, transparent) 22%,
     transparent 60%
   );
 }
@@ -384,9 +408,12 @@
 
 @media (max-width: 640px) {
   .page { --page-gutter: 20px; }
-  .hero { height: 300px; }
+  .page { --hero-h: 300px; }
   .hero::after {
     background: linear-gradient(0deg, var(--bg-primary) 0%, transparent 65%);
+  }
+  .colored .hero::after {
+    background: linear-gradient(0deg, var(--build-tint) 0%, transparent 65%);
   }
   .wrap { margin-top: -70px; }
   .header { gap: 12px; padding-bottom: 20px; }

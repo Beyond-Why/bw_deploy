@@ -69,7 +69,11 @@ export function BuildBanner({ build }: { build: BuildData }) {
   const film = bannerFilm(build);
 
   return (
-    <section className={styles.band} aria-labelledby={headingId}>
+    <section
+      className={build.color ? `${styles.band} ${styles.colored}` : styles.band}
+      style={build.color ? ({ "--build-base": build.color.base, "--build-glow": build.color.glow } as React.CSSProperties) : undefined}
+      aria-labelledby={headingId}
+    >
       <div className={styles.inner}>
         <span className={styles.number} aria-hidden="true">
           {num}
