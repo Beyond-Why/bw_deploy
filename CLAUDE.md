@@ -301,10 +301,12 @@ time", EdgeOfMap, rotating row headings. Dark theme only; no kit wording.
 
 - The two bugs first reported (MDXComponents.tsx:24 type error, cardMotif.ts
   hydration warning) belong to the old bw_website repo. bw_deploy builds and
-  type-checks cleanly. `cardMotif.ts` has the unrounded-float problem but no
-  page renders it; it is deleted with Insight Cards, so it isn't fixed.
-- Vercel: production branch, preview URLs and whether previews use the
-  production Supabase are unverified (Madhav checks the dashboard).
+  type-checks cleanly. `cardMotif.ts` (unrounded floats) was deleted with
+  Insight Cards in v2-launch.
+- Vercel (checked 5 Dec): project `beyond-why/bw_deploy`; every env var
+  is set for "Production and Preview", so previews use the production
+  Supabase. Anything done on a preview while signed in is real data.
+  `beyondwhy.org` redirects to `www.beyondwhy.org` (see Open decisions).
 - Local dev uses a local Supabase at 127.0.0.1:5432, which must be running for
   likes/comments to work.
 - Drizzle snapshots for 0005 and 0013 are missing (hand-written SQL).
@@ -442,24 +444,54 @@ Each step is one branch, reviewed before the next starts.
    /builds/[slug], /resources/[id], redirects, sitemap, share images.
 5. `v2-home`: the new homepage.
 6. `v2-trail`: the React Flow trail canvas (a bottom sheet for details on phones).
-7. `v2-polls`: edge-of-map votes, guess first, the build prediction.
-8. `v2-cleanup`: remove Insight Cards, Deep Dive and Builder Log code and
-   old routes; profile tabs; nav.
+7. `v2-launch` (done 5 Dec, replaced v2-cleanup): engagement aliases,
+   profile tabs, dead code removed, launch checks, LAUNCH.md. See
+   "Launch prep" below.
+8. `v2-polls` (January): edge-of-map votes, guess first, the build prediction.
 9. `v2-data`: re-key engagement rows (needs Madhav's OK and a staging
    database first).
 
+## Launch prep (v2-launch, 5 Dec)
+
+- December cut list (decided): the trail canvas is in; polls, readers'
+  references, member trails, AI lenses, sandboxes and missions wait for
+  January or later; every home section hides itself without enough items.
+- Old engagement, read-time only: `src/lib/engagementAliases.ts` maps old
+  keys to an exploration slug. The Field counts `series`
+  `deep-dives/the-field-that-powers-the-world` and `episode`
+  `deep-dives/the-field-that-powers-the-world/episode_1..4`. Like, save,
+  progress and comment reads include them (likes and saves count distinct
+  readers; progress takes the furthest). Unlike / unsave also removes the
+  reader's own old row. New writes use only `exploration` / `build`: the
+  likes, bookmarks, reading-progress and comments APIs reject other
+  types, and a reply to an old comment is filed under the new key.
+  `scripts/alias-counts.sql` counts the rows (read-only).
+- Profile: tabs Saved and Reading (compact rows, progress bar). Recent
+  comments, Continue reading and the old per-type tabs are gone;
+  `/bookmarks` redirects to the profile.
+- Removed: the Deep Dive, Builder Log and Insight Card routes, components,
+  loaders (`src/lib/content.ts`), styles, icons and docs; the Full/Focus
+  toggle (ModeToggleBtn); the Builder Log MDX components Entry and Lesson;
+  the demo fonts in `public/fonts` (personal-use licence, unreferenced).
+  The action bar moved to `src/components/reading/ActionBar.tsx` and the
+  story's prose styles to `Prose.module.css`. Redirects stay.
+- 404: a designed dead-end page (`src/app/not-found.tsx`); unknown
+  top-level names with a dot now 404 too (they used to answer 200).
+- Icons: `src/app/favicon.ico` and `apple-icon.png` (from the light
+  favicon logo on the page background).
+- `LAUNCH.md` at the repo root is Madhav's launch-day checklist.
+
 ## Open decisions
 
-- [ ] Engagement keys: re-key likes/bookmarks/progress/comments from path
-      strings (`deep-dives/<series>/<episode>`) to the content UUID?
-      Needed before step 9. Because four episodes become one exploration,
-      their rows merge: one like per reader, all comments kept (marked with
-      the episode they came from), and the furthest reading progress wins.
+- [ ] Engagement keys: re-key the old rows in the database (step 9)? Not
+      needed for launch: since v2-launch they are read through aliases
+      (see "Launch prep"), with the same rules (one like per reader, all
+      comments kept with their episode tag, the furthest progress wins).
 - [ ] Build 01 (the drone): real logs from Madhav.
-- [ ] December cut list (proposed; the trail part decided 3 Dec): the trail
-      canvas (React Flow) IS in December scope, loaded off the initial
-      bundle; polls wait for January; every home section hides itself when
-      it doesn't have enough items.
+- [ ] Primary domain: today `beyondwhy.org` redirects to `www`, while
+      canonical URLs, the sitemap and share images use
+      `https://beyondwhy.org`. Make the apex primary in Vercel, or set
+      `NEXT_PUBLIC_SITE_URL` to the www URL (LAUNCH.md, section 4).
 - [ ] A staging Supabase project for local dev and Vercel previews (Madhav
       creates it; Claude Code then runs the migrations against it).
 - [ ] Node 22 on Madhav's machine (it has Node 20; engines says 22.x).

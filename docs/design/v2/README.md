@@ -63,10 +63,10 @@ The current hero stays exactly as it is.
 - Sizes: 14–16 in meta lines, 20 in buttons and the tab bar, 24+ beside headings.
 - Insight is a light bulb. The star means only "important" on a timeline.
 - Dead end is a line that stops at a wall (`M3 12h9.5` + `M16 5.5v13`).
-- Also in the set: `act-chevron` (dropdowns), `act-theme-light` (sun) and
-  `act-theme-dark` (moon) for the theme toggle.
-- Replace the old icons (`DeepDiveIcon`, `InsightCardIcon`, `BuilderLogIcon`)
-  where they're used, once their pages are rebuilt.
+- Also in the set: `act-chevron` (dropdowns). The theme icons and
+  `build-kit` were removed in v2-launch (dark only; no kit until the
+  marketplace); the old `DeepDiveIcon`, `InsightCardIcon` and
+  `BuilderLogIcon` are gone.
 
 ## Components
 
@@ -308,6 +308,25 @@ Instagram as links (social URLs from one config, `src/lib/social.ts`), on
 `--bg-primary` with a 1px `--border-subtle` line above, 13px muted text.
 On a page shorter than the screen it sits at the bottom edge (the body is a
 flex column and `<main>` grows); `npm run verify` checks this.
+
+### 404 page (built in v2-launch)
+A dead end on the trail, in the normal page frame (nav and footer): a
+small grey dot and a 40px line leading into a dashed-border node (the
+trail's dead-end look) with the dead-end icon and "404 · Dead end" as a
+grey kicker, "This trail goes nowhere." (DM Serif, the page's one h1), a
+Lora line in `--text-secondary`, and "Back to the homepage →" as an accent
+link. Below, "Pick up another trail": the three newest published
+explorations as ordinary cards. Served with a real 404 status (config
+rewrites; unknown names with a dot, such as `/x.png`, too).
+
+### Profile (built in v2-launch)
+Two tabs, "Saved" (the default, `/profile/<name>`) and "Reading"
+(`/profile/<name>/reading`), both private to the owner. Each lists
+explorations and builds as the side panel's compact rows (thumbnail left,
+title and grey meta right); Reading adds a 4px bar along the thumbnail's
+bottom edge (`--text-primary` on a faint track, not the accent) and "N%
+read" / "Finished" in the meta line. Old Deep Dive saves and progress show
+as the Field. Empty states use the existing quiet EmptyState.
 
 ## Not now (designed, built later)
 

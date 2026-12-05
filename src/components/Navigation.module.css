@@ -24,16 +24,6 @@
   height: 100%;
 }
 
-/* Explore mode's reader (EpisodeReader.module.css .shellExplore) is a
-   full-bleed split view with its own 15px left inset, not centered at
-   --container-width — so keeping .nav centered here misaligns the logo
-   with the content below it on wide screens. ModeToggleBtn toggles this
-   class on <html> in sync with the reader's mode. */
-:global(.explore-mode-active) .nav {
-  max-width: none;
-  padding-left: 15px;
-}
-
 .rightSection {
   display: flex;
   align-items: center;

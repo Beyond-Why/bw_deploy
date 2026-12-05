@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bookmarks } from "@/lib/db/schema";
+import { keysFor, matchKeys } from "@/lib/engagementAliases";
 
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 
@@ -29,9 +30,9 @@ export interface BookmarkMetadata {
 
 export async function getBookmarkCount(contentId: string, contentType: string): Promise<number> {
   const [row] = await db
-    .select({ value: count() })
+    .select({ value: sql<number>`count(distinct ${bookmarks.userId})`.mapWith(Number) })
     .from(bookmarks)
-    .where(and(eq(bookmarks.contentId, contentId), eq(bookmarks.contentType, contentType)));
+    .where(matchKeys(bookmarks, await keysFor(contentId, contentType)));
   return row?.value ?? 0;
 }
 
@@ -43,13 +44,7 @@ export async function getUserBookmark(
   const [row] = await db
     .select()
     .from(bookmarks)
-    .where(
-      and(
-        eq(bookmarks.userId, userId),
-        eq(bookmarks.contentId, contentId),
-        eq(bookmarks.contentType, contentType)
-      )
-    )
+    .where(and(eq(bookmarks.userId, userId), matchKeys(bookmarks, await keysFor(contentId, contentType))))
     .limit(1);
   return row ?? null;
 }
@@ -77,15 +72,10 @@ export async function toggleBookmark(
   const existing = await getUserBookmark(userId, contentId, contentType);
 
   if (existing) {
+    // Unsaving also clears a save under an old key (engagementAliases).
     await db
       .delete(bookmarks)
-      .where(
-        and(
-          eq(bookmarks.userId, userId),
-          eq(bookmarks.contentId, contentId),
-          eq(bookmarks.contentType, contentType)
-        )
-      );
+      .where(and(eq(bookmarks.userId, userId), matchKeys(bookmarks, await keysFor(contentId, contentType))));
   } else {
     await db
       .insert(bookmarks)
@@ -118,38 +108,3 @@ export async function getUserBookmarks(userId: string): Promise<BookmarkRow[]> {
     .orderBy(desc(bookmarks.createdAt));
 }
 
-/** Silently repoints an already-bookmarked insight collection at the card
- *  the user has since scrolled to — called from the reader, debounced. */
-export async function updateActiveCardIndex(
-  userId: string,
-  contentId: string,
-  contentType: string,
-  activeCardIndex: number
-): Promise<void> {
-  await db
-    .update(bookmarks)
-    .set({ activeCardIndex })
-    .where(
-      and(
-        eq(bookmarks.userId, userId),
-        eq(bookmarks.contentId, contentId),
-        eq(bookmarks.contentType, contentType)
-      )
-    );
-}
-
-export async function removeBookmark(
-  userId: string,
-  contentId: string,
-  contentType: string
-): Promise<void> {
-  await db
-    .delete(bookmarks)
-    .where(
-      and(
-        eq(bookmarks.userId, userId),
-        eq(bookmarks.contentId, contentId),
-        eq(bookmarks.contentType, contentType)
-      )
-    );
-}

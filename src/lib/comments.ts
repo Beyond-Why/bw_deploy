@@ -1,9 +1,10 @@
 import "server-only";
 
-import { and, asc, count, countDistinct, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, asc, count, countDistinct, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { comments } from "@/lib/db/schema";
 import { getCommentLikeData } from "@/lib/commentLikes";
+import { keysFor, matchKeys } from "@/lib/engagementAliases";
 
 export type CommentRow = typeof comments.$inferSelect;
 
@@ -123,34 +124,12 @@ async function buildThreads(
   }));
 }
 
-/** Batch comment counts (top-level + replies, soft-deleted excluded) for a
- *  set of content ids of one type — one grouped query, not one per id
- *  (used by the hub page's episode-row engagement counts). */
-export async function getCommentCountsByContentIds(
-  contentIds: string[],
-  contentType: string
-): Promise<Map<string, number>> {
-  if (contentIds.length === 0) return new Map();
-  const rows = await db
-    .select({ contentId: comments.contentId, value: count() })
-    .from(comments)
-    .where(
-      and(
-        eq(comments.contentType, contentType),
-        eq(comments.isDeleted, false),
-        inArray(comments.contentId, contentIds)
-      )
-    )
-    .groupBy(comments.contentId);
-  return new Map(rows.map((r) => [r.contentId, r.value]));
-}
-
 /** Comments (soft-deleted excluded) and the number of people who wrote them, for one item. */
 export async function getCommentStats(contentId: string, contentType: string): Promise<{ comments: number; people: number }> {
   const [row] = await db
     .select({ comments: count(), people: countDistinct(comments.userId) })
     .from(comments)
-    .where(and(eq(comments.contentId, contentId), eq(comments.contentType, contentType), eq(comments.isDeleted, false)));
+    .where(and(matchKeys(comments, await keysFor(contentId, contentType)), eq(comments.isDeleted, false)));
   return { comments: row?.comments ?? 0, people: row?.people ?? 0 };
 }
 
@@ -160,18 +139,13 @@ export async function getCommentsForContent(
   sort: CommentSort,
   viewerUserId: string | null
 ): Promise<CommentWithReplies[]> {
-  const rows = await db.select().from(comments).where(eq(comments.contentId, contentId));
-  return buildThreads(rows, sort, viewerUserId);
-}
-
-/** Hub aggregation — every comment across every episode in a series, plus
- *  the series' own hub-level thread. */
-export async function getCommentsForSeries(
-  seriesId: string,
-  sort: CommentSort,
-  viewerUserId: string | null
-): Promise<CommentWithReplies[]> {
-  const rows = await db.select().from(comments).where(eq(comments.seriesId, seriesId));
+  // An exploration's thread includes comments filed under its old keys
+  // (engagementAliases); they keep their episode number for the tag.
+  const keys = await keysFor(contentId, "exploration");
+  const rows = await db
+    .select()
+    .from(comments)
+    .where(keys.length > 1 ? matchKeys(comments, keys) : eq(comments.contentId, contentId));
   return buildThreads(rows, sort, viewerUserId);
 }
 
@@ -236,133 +210,6 @@ export async function softDeleteThread(parentId: string, userId: string): Promis
 
     return true;
   });
-}
-
-export interface RecentCommentParent {
-  id: string;
-  userHandle: string;
-  userDisplayName: string;
-  body: string;
-  isDeleted: boolean;
-}
-
-/** One row of the profile "Recent Comments" activity list — either a
- *  top-level comment the user posted (parent is null, replyCount is
- *  whatever anyone has replied with) or a reply the user posted (parent is
- *  the comment they replied to, replyCount is always 0). */
-export interface RecentComment {
-  id: string;
-  userHandle: string;
-  userDisplayName: string;
-  userAvatarUrl: string | null;
-  contentId: string;
-  contentType: string;
-  seriesId: string;
-  episodeNumber: string | null;
-  episodeTitle: string | null;
-  body: string;
-  createdAt: string;
-  parentId: string | null;
-  parent: RecentCommentParent | null;
-  replyCount: number;
-}
-
-export interface RecentCommentsCursor {
-  createdAt: string;
-  id: string;
-}
-
-export interface RecentCommentsPage {
-  items: RecentComment[];
-  nextCursor: RecentCommentsCursor | null;
-  hasMore: boolean;
-}
-
-/** One page of a user's own comment activity — top-level comments and
- *  replies they authored, soft-deleted excluded, newest first. Keyset
- *  paginated on (createdAt, id) rather than offset, so a "Load more" click
- *  can't skip or duplicate rows if a new comment lands in between pages.
- *  Powers the profile's Recent Comments section. */
-export async function getRecentCommentsForUser(
-  userId: string,
-  limit: number,
-  cursor?: RecentCommentsCursor
-): Promise<RecentCommentsPage> {
-  const conditions = [eq(comments.userId, userId), eq(comments.isDeleted, false)];
-  if (cursor) {
-    const cursorDate = new Date(cursor.createdAt);
-    const cursorCondition = or(
-      lt(comments.createdAt, cursorDate),
-      and(eq(comments.createdAt, cursorDate), lt(comments.id, cursor.id))
-    );
-    if (cursorCondition) conditions.push(cursorCondition);
-  }
-
-  const rows = await db
-    .select()
-    .from(comments)
-    .where(and(...conditions))
-    .orderBy(desc(comments.createdAt), desc(comments.id))
-    .limit(limit + 1);
-
-  const hasMore = rows.length > limit;
-  const page = rows.slice(0, limit);
-
-  // A reply needs its parent's author/text for context; a top-level
-  // comment needs a reply count — both batched across the whole page
-  // rather than queried per row (same pattern as buildThreads' like fetch).
-  const parentIds = [...new Set(page.filter((r) => r.parentId).map((r) => r.parentId as string))];
-  const topLevelIds = page.filter((r) => !r.parentId).map((r) => r.id);
-
-  const [parentRows, replyCountRows] = await Promise.all([
-    parentIds.length
-      ? db.select().from(comments).where(inArray(comments.id, parentIds))
-      : Promise.resolve([] as CommentRow[]),
-    topLevelIds.length
-      ? db
-          .select({ parentId: comments.parentId, value: count() })
-          .from(comments)
-          .where(inArray(comments.parentId, topLevelIds))
-          .groupBy(comments.parentId)
-      : Promise.resolve([] as { parentId: string | null; value: number }[]),
-  ]);
-
-  const parentsById = new Map(parentRows.map((r) => [r.id, r]));
-  const replyCountByParent = new Map(replyCountRows.map((r) => [r.parentId as string, r.value]));
-
-  const items: RecentComment[] = page.map((row) => {
-    const parentRow = row.parentId ? parentsById.get(row.parentId) ?? null : null;
-    return {
-      id: row.id,
-      userHandle: row.userHandle,
-      userDisplayName: row.userDisplayName,
-      userAvatarUrl: row.userAvatarUrl,
-      contentId: row.contentId,
-      contentType: row.contentType,
-      seriesId: row.seriesId,
-      episodeNumber: row.episodeNumber,
-      episodeTitle: row.episodeTitle,
-      body: row.body,
-      createdAt: row.createdAt.toISOString(),
-      parentId: row.parentId,
-      parent: parentRow
-        ? {
-            id: parentRow.id,
-            userHandle: parentRow.isDeleted ? "" : parentRow.userHandle,
-            userDisplayName: parentRow.isDeleted ? "Deleted" : parentRow.userDisplayName,
-            body: parentRow.isDeleted ? "[deleted]" : parentRow.body,
-            isDeleted: parentRow.isDeleted,
-          }
-        : null,
-      replyCount: row.parentId ? 0 : replyCountByParent.get(row.id) ?? 0,
-    };
-  });
-
-  const last = page[page.length - 1];
-  const nextCursor =
-    hasMore && last ? { createdAt: last.createdAt.toISOString(), id: last.id } : null;
-
-  return { items, nextCursor, hasMore };
 }
 
 /** A single comment's direct replies, from any author — soft-deleted ones

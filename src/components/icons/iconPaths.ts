@@ -6,7 +6,7 @@
 // Trusted, static markup: safe to render with dangerouslySetInnerHTML.
 
 export type IconName =
-  | "step-question" | "step-source" | "step-insight" | "step-dead-end" | "step-experiment" | "step-now" | "step-open" | "src-video" | "src-article" | "src-book" | "src-paper" | "src-podcast" | "src-conversation" | "src-tool" | "src-course" | "src-datasheet" | "build" | "build-log" | "build-milestone" | "build-kit" | "build-parts" | "build-files" | "build-broke" | "build-time" | "nav-home" | "nav-explore" | "act-save" | "act-search" | "act-topics" | "act-like" | "act-discuss" | "act-share" | "act-vote" | "act-story" | "act-trail" | "act-go" | "act-chevron" | "act-close" | "act-plus" | "act-minus" | "act-fit" | "act-theme-light" | "act-theme-dark" | "mark-star";
+  | "step-question" | "step-source" | "step-insight" | "step-dead-end" | "step-experiment" | "step-now" | "step-open" | "src-video" | "src-article" | "src-book" | "src-paper" | "src-podcast" | "src-conversation" | "src-tool" | "src-course" | "src-datasheet" | "build" | "build-log" | "build-milestone" | "build-parts" | "build-files" | "build-broke" | "build-time" | "nav-home" | "nav-explore" | "act-save" | "act-search" | "act-topics" | "act-like" | "act-discuss" | "act-share" | "act-vote" | "act-story" | "act-trail" | "act-go" | "act-chevron" | "act-close" | "act-plus" | "act-minus" | "act-fit" | "mark-star";
 
 export interface IconDef {
   /** What the icon means, for aria-label when the icon stands alone. */
@@ -35,7 +35,6 @@ export const ICONS: Record<IconName, IconDef> = {
   "build": { label: "Build", body: `<rect x="9" y="9" width="6" height="6" rx="1.2"></rect><circle cx="5.5" cy="5.5" r="2.5"></circle><circle cx="18.5" cy="5.5" r="2.5"></circle><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle><path d="M7.3 7.3 9 9M16.7 7.3 15 9M7.3 16.7 9 15M16.7 16.7 15 15"></path>` },
   "build-log": { label: "Log", body: `<rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 3v18"></path><path d="M12 8h4M12 12h4"></path>` },
   "build-milestone": { label: "Milestone", body: `<path d="M5 21V4"></path><path d="M5 4h12l-2.5 4L17 12H5"></path>` },
-  "build-kit": { label: "Kit", body: `<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"></path><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"></path>` },
   "build-parts": { label: "Parts", body: `<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"></path><circle cx="12" cy="12" r="3"></circle>` },
   "build-files": { label: "Files", body: `<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"></path>` },
   "build-broke": { label: "What broke", body: `<rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M12.5 4l-2.5 5 4 3-3 8"></path>` },
@@ -57,8 +56,6 @@ export const ICONS: Record<IconName, IconDef> = {
   "act-plus": { label: "Zoom in", body: `<path d="M12 5v14M5 12h14"></path>` },
   "act-minus": { label: "Zoom out", body: `<path d="M5 12h14"></path>` },
   "act-fit": { label: "Fit to screen", body: `<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path>` },
-  "act-theme-light": { label: "Light theme", body: `<circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path>` },
-  "act-theme-dark": { label: "Dark theme", body: `<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>` },
   "mark-star": { label: "Important", body: `<path data-fill="" d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.1L12 16.85 6.5 19.75l1.05-6.1L3.1 9.3l6.15-.9z"></path>` },
 };
 

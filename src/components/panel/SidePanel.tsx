@@ -371,6 +371,7 @@ export function SidePanel({
                   user={engagement.user}
                   onRequestAuth={signIn}
                   onTotalChange={setCount}
+                  showEpisodeTags
                 />
               )}
             </div>

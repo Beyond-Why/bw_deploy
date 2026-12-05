@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { openSidePanel } from "@/components/panel/SidePanel";
 import type { StoryEngagement } from "@/components/explore/story/StoryReader";
-import { ActionBar } from "@/components/reading/EpisodeReader";
+import { ActionBar } from "@/components/reading/ActionBar";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
 import { Icon } from "@/components/icons/Icon";
 import styles from "./BuildEngagement.module.css";
