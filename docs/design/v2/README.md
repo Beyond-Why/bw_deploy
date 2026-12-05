@@ -415,7 +415,7 @@ wins once the step that builds it lands.
 
 ### Exploration page
 - URL is `/<slug>`; `/explore/<slug>` redirects (308), and
-  `/explore/<slug>?view=trail` goes to `/<slug>#trail`. Builds live at
+  `/explore/<slug>?view=trail` and `/<slug>?view=trail` go to `/<slug>#trail`. Builds live at
   `/<slug>` too; `/builds/<slug>` redirects. Slugs can't clash with each
   other or with reserved names (top-level `src/app` segments, redirect
   sources, `public/` folders: `scripts/reserved-slugs.js`); validation
@@ -435,7 +435,7 @@ wins once the step that builds it lands.
   else the motif art on its tone. It fades into the page over its lower
   ~60%, and the column overlaps it by 40px (phones) to 150px. No separate
   16:9 image under the action bar. Then the story (Lora, 1.75 line height: 18px on phones, 19px on laptops,
-  20px from 1440px; about 75–90 characters a line). Until step 6 the button opens `/<slug>?view=trail`.
+  20px from 1440px; about 75–90 characters a line). The button opens the research trail canvas (below).
 - In the story, `<TrailStep n>` is an invisible anchor; `<DeadEnd>`,
   `<Experiment>` and `<Insight>` are quiet asides: a 1px left rule, a small
   grey uppercase label, no step numbers, no box. Episode h2s keep their
@@ -449,19 +449,40 @@ wins once the step that builds it lands.
 - Explore tab: "The build this feeds", then "Keep exploring" as compact
   cards (thumbnail left, title and grey meta right).
 
-### Research trail
-- "Research trail" opens a full-screen canvas over everything (navbar and
-  panel covered); ✕ or "Back to the story" returns to the same scroll
-  position. No page load: the trail data ships with the page, and the
-  canvas code preloads in the background once the story has rendered.
-- Drag and zoom, with zoom and fit controls bottom left. Nodes show kind
-  and title; edges carry the link labels. Dead ends have dashed borders;
-  "what I think now" has the accent border.
-- Clicking a node opens a details panel (top right on desktop, bottom sheet
-  on phones): kind, title, video preview for YouTube, "What I took", "Where
-  it led", and buttons to open the source and "Read this part of the story"
-  (jumps to the matching `<TrailStep n>`).
-- Open threads branch out as dashed accent edges to "Unexplored · your
-  turn" nodes. Ideas not chased are grey dashed stubs. Reader questions on
-  open threads need one optional addition to the trail format (proposed in
-  the v2-cards report; `log-to-trail.js` unchanged until approved).
+### Research trail (reference/trail-canvas.html; built in v2-trail)
+- The "Research trail" button, `#trail` and `#trail-step-N` open a
+  full-screen dialog over everything (navbar, edge tab and panel covered
+  and inert). Top bar: ✕, "Research trail · <title>", "Back to the story".
+  ✕, Esc or "Back to the story" return to the same scroll position; the
+  hash is set and removed with replaceState. `#trail-step-N` opens with
+  that step selected and centred. `/<slug>?view=trail` redirects (308) to
+  `/<slug>#trail`; the old step-list page is gone.
+- No page load: trail.json ships with the page. React Flow and dagre are
+  one lazy chunk (next/dynamic), downloaded when the browser is idle after
+  the story renders, or on hover/focus of the button; never in the page's
+  initial JS (verify checks this).
+- Layout: dagre, left to right, from the links only; fit to view with
+  padding (phones instead start on the question at 0.8 zoom, since the
+  whole trail fitted to 390px is unreadable).
+- Nodes, 200px: a small kind line with its icon ("2 · Video · 3:10") and
+  the serif title. Question: a stronger border. Dead end: dashed border,
+  dimmer title. "What I think now": accent border, faint accent fill. Open
+  thread: dashed accent edges to "Unexplored · your turn" ghost nodes, one
+  per `ask:` (else one "Your turn"), each with "Start this trail →" (a
+  Google search for the question, new tab, for now). A step with no
+  outgoing link that isn't "now" or an open thread ends in a short grey
+  dashed stub with no label.
+- Edges: bezier, labelled with the link label in small grey text on the
+  page colour.
+- Controls bottom left (zoom in, zoom out, fit), a hint pill bottom centre
+  that fades on the first interaction, no minimap. Tab moves between
+  nodes in trail order; Enter selects.
+- Selecting a node: an accent outline, its edges brighten and the rest dim.
+  Desktop: a 330px details panel top right (kind and step, ✕, a YouTube
+  thumbnail with a play icon for YouTube sources, the title, "What I
+  took" / "Where it led", "Why it failed" for dead ends, "Tried" / "Saw"
+  for experiments), then "Watch on YouTube" / "Open the book" (resource
+  page) / "Read the paper" / "Open link" in a new tab, and "Read this part
+  of the story" (closes the canvas and scrolls to `<TrailStep n>`; hidden
+  without an anchor). Phones: the same in a bottom sheet, without the
+  YouTube preview. Esc closes the details first, then the canvas.

@@ -40,6 +40,7 @@ export interface ExperimentStep extends StepBase {
 export interface NowStep extends StepBase { kind: "now"; text: string; from?: number[] }
 export interface OpenThreadStep extends StepBase {
   kind: "openThread"; text: string; next: string | null; // slug of the exploration it became, or null
+  ask?: string[]; // questions for readers ("Unexplored · your turn" nodes); one per ask:
 }
 
 export type Step =
@@ -62,7 +63,7 @@ export interface Trail {
   resources: Resource[];
   steps: Step[];
   links: TrailLink[];
-  /** Canvas positions keyed by step number, saved by the trail editor.
-   *  Missing steps get an automatic layout (e.g. dagre, top to bottom). */
+  /** Reserved for positions saved by a future trail editor. The canvas
+   *  ignores it and lays the trail out left to right with dagre. */
   layout: Record<string, { x: number; y: number }>;
 }

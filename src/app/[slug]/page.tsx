@@ -8,7 +8,7 @@ import { ExplorationPage, explorationMetadata } from "./ExplorationPage";
  *  slugs apart and off reserved names (scripts/reserved-slugs.js). */
 interface PageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ view?: string; resume?: string }>;
+  searchParams: Promise<{ resume?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ContentPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const { view, resume } = await searchParams;
-  if (await getExploration(slug)) return <ExplorationPage slug={slug} view={view} resume={resume} />;
+  const { resume } = await searchParams;
+  if (await getExploration(slug)) return <ExplorationPage slug={slug} resume={resume} />;
   if (await getBuild(slug)) return <BuildPage slug={slug} resume={resume} />;
   notFound();
 }

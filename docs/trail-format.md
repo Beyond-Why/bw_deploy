@@ -23,13 +23,21 @@ Copy `log.md` into each new exploration folder.
 | I | Insight | `I \| what clicked \| from: 2, 4` |
 | E | Experiment | `E \| what you tried \| media links \| tried: … \| saw: … \| duration: 48` |
 | N | What I think now | `N \| current answer and what's still uncertain \| from: 2-6` |
-| O | Open thread | `O \| unfinished question \| next: other-slug` |
+| O | Open thread | `O \| unfinished question \| next: other-slug \| ask: a question for readers` |
 
 - Each step connects from the one above it. `| link: 3 contradicted` connects it from step 3 instead.
 - Labels: led me to, went deeper, contradicted, tested in, so I think, opened, reframed.
 - Any line that doesn't start with a code is a scratch note and is ignored.
 - A second `Q` line means the question changed; keep the old one.
 - After publishing, never renumber. Add new steps at the bottom.
+- `ask:` (open threads only, optional, repeatable): one question for readers
+  per `ask:`. Each becomes an "Unexplored · your turn" node branching off the
+  thread on the canvas, with "Start this trail →". Without any, the thread
+  gets one "Your turn" node. `ask:` on another step code is a warning and is
+  ignored. Plain text, no `|`.
+  ```
+  O | Do ant colonies minimise in the same sense? | next: | ask: Is "least time" just the shortest path in disguise? | ask: Do slime moulds solve mazes the same way?
+  ```
 - Experiment media: a YouTube URL (Shorts too), or a file name served from
   `public/explorations/<slug>/`. `duration:` (optional) is the first video's
   length in whole seconds, shown on the card's chip.
@@ -40,8 +48,13 @@ Copy `log.md` into each new exploration folder.
 
 - `summary.text` — the card line, e.g. "9 sources · 1 dead end · 3 open threads".
 - `resources` — each source once, with a dedupe `key` (`youtube:ID`, `isbn:`, `doi:`, `arxiv:`, `url:`, `note:`), matching the planned `resources` table. YouTube gets a clean URL and thumbnail; other previews come from the server fetcher.
-- `steps` — numbered from 1; the anchor is `/explore/<slug>#step-<n>`. YouTube sources with a timestamp get `at` (seconds) so the embed can start there.
+- `steps` — numbered from 1; a link to a step is `/<slug>#trail-step-<n>`, which opens the canvas on it. YouTube sources with a timestamp get `at` (seconds), so "Watch on YouTube" starts there. Open threads carry `ask` (a list) when the log has `ask:`.
 - `links` — `{from, to, label}` edges for React Flow.
-- `layout` — canvas positions saved by the trail editor, kept across re-runs. Steps without one get an automatic top-to-bottom layout.
+- `layout` — reserved for positions saved by a future trail editor and kept across re-runs. The canvas ignores it: it lays every trail out left to right with dagre from the links.
+
+## On the canvas
+
+- A step with no outgoing link that isn't "now" or an open thread is an idea not chased: it ends in a short grey dashed stub.
+- Dead ends have a dashed border, "what I think now" the accent border, open threads dashed accent edges to their "your turn" nodes.
 
 The converter stops with line numbers if a step can't be read (unknown source type, missing title, a link pointing at a later step, no Q first) and warns about missing took/led/why/saw notes, a missing N step, or no open threads. `--check` validates without writing.

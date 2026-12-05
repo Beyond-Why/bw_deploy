@@ -41,7 +41,8 @@ code depends on them.
 - Drizzle + Supabase (Postgres + Auth). Likes, bookmarks, reading progress,
   comments and polls already work: reuse them, don't rebuild them.
 - One new dependency allowed: `@xyflow/react` (React Flow, MIT), loaded only
-  on the exploration trail view via `next/dynamic`.
+  on the exploration trail view via `next/dynamic`, with `@dagrejs/dagre`
+  (MIT) for its layout (step 6's brief), in the same lazy chunk.
 
 ## Visual rules (keep)
 
@@ -204,8 +205,9 @@ content may not link to a draft.
 - `<Step n="1">text</Step>` is the old numbered instruction (a self-closing
   `<Step n={4} />` fails validation).
 - Every link to a trail step goes to `/<slug>#trail-step-N`
-  (`trailStepHref` in `src/lib/explore.ts`). Until step 6 it scrolls to
-  that step's anchor in the story; step 6 makes it open the canvas there.
+  (`trailStepHref` in `src/lib/explore.ts`), which opens the trail canvas
+  with that step selected. On an exploration without a trail it scrolls
+  to the anchor.
 - `<Episode n={1}>Title</Episode>`: an h2 with `id="episode-1"` (the Deep
   Dive's old episode URLs redirect to these anchors).
 - Story MDX is compiled with `blockJS: false` (`storyMdxOptions`) so
@@ -228,8 +230,8 @@ it (dev only).
 
 - Everything lives on the homepage; there are no list pages. Explorations
   and builds both live at `/<slug>` (one route, `src/app/[slug]`, resolves
-  either), plus `/resources/[id]`. Until step 6, `/<slug>?view=trail` is
-  the trail step list (the "Research trail" button opens it).
+  either), plus `/resources/[id]`. The research trail is an overlay on
+  the exploration page (`#trail`, `#trail-step-N`), not a route.
 - Reserved slugs (`scripts/reserved-slugs.js`): every top-level segment in
   `src/app` (folders and metadata files such as robots, sitemap,
   opengraph-image), the first segment of every redirect source (the old
@@ -238,8 +240,8 @@ it (dev only).
   or build slug is reserved or used by both (`npm run verify` checks this
   against `scripts/fixtures/slug-clash/`).
 - Permanent redirects (308): `/explore/<slug>` and `/builds/<slug>` ->
-  `/<slug>`, and `/explore/<slug>?view=trail` -> `/<slug>#trail` (which
-  opens the trail view) in `src/middleware.ts`; each exploration's
+  `/<slug>`, and `/<slug>?view=trail` and `/explore/<slug>?view=trail` ->
+  `/<slug>#trail` (which opens the canvas) in `src/middleware.ts`; each exploration's
   `redirectFrom` -> `/<slug>` with its anchor (the Deep Dive's episode URLs
   land on `#episode-N`); `/explore` -> `/`, `/builds` -> `/#builds`, and
   `/deep-dives/**`, `/builder-log/**`, `/insight-cards/**` -> `/`. The
@@ -417,13 +419,15 @@ the v2-cards questions (3 Dec):
   and "Research trail", hero image, story). The Full | Focus pill and the
   counts row are removed; the story never narrates the trail. Explore tab:
   "The build this feeds", then "Keep exploring" compact cards.
-- Research trail: a full-screen canvas over everything, no page load (data
+- Research trail (built in v2-trail): a full-screen canvas over everything, no page load (data
   ships with the page; canvas code preloads after the story renders); drag,
   zoom, fit; labelled edges; dashed dead ends; accent border on "now"; a
   node details panel with "Read this part of the story"; open threads
   branch to "Unexplored · your turn" nodes; ideas not chased are grey
-  dashed stubs. One optional trail-format addition for reader questions
-  on open threads is proposed, not yet in `log-to-trail.js`.
+  dashed stubs. Reader questions on open threads are `ask:` on `O` lines
+  (repeatable, one node each; `docs/trail-format.md`). Layout is dagre,
+  left to right; `layout` in trail.json is ignored for now. Phones start
+  on the question at a readable zoom rather than fitting the whole trail.
 
 ## Build order
 
@@ -437,7 +441,7 @@ Each step is one branch, reviewed before the next starts.
 4. `v2-routes`: /explore, /explore/[slug] (story view), /builds,
    /builds/[slug], /resources/[id], redirects, sitemap, share images.
 5. `v2-home`: the new homepage.
-6. `v2-trail`: the React Flow trail view and the phone step list.
+6. `v2-trail`: the React Flow trail canvas (a bottom sheet for details on phones).
 7. `v2-polls`: edge-of-map votes, guess first, the build prediction.
 8. `v2-cleanup`: remove Insight Cards, Deep Dive and Builder Log code and
    old routes; profile tabs; nav.

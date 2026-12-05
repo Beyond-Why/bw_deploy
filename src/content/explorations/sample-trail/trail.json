@@ -4,7 +4,7 @@
   "slug": "sample-trail",
   "question": "Why does light, or a thrown ball, seem to know the best path in advance?",
   "started": "2026-10-02",
-  "updated": "2026-12-01",
+  "updated": "2026-12-05",
   "summary": {
     "sources": 3,
     "deadEnds": 1,
@@ -61,7 +61,7 @@
       "kind": "deadEnd",
       "resource": "note:the-all-possible-paths-claim-debunked",
       "why": "it's a way of calculating, not a proven picture",
-      "led": "rewrote my explanation without \"tries\""
+      "led": "path integrals in a real camera lens, maybe one day"
     },
     {
       "n": 5,
@@ -89,7 +89,11 @@
       "n": 7,
       "kind": "openThread",
       "text": "Do ant colonies minimise in the same sense?",
-      "next": null
+      "next": null,
+      "ask": [
+        "Is \"least time\" just the shortest path in disguise?",
+        "Do slime moulds solve mazes the same way?"
+      ]
     }
   ],
   "links": [
@@ -99,17 +103,22 @@
       "label": "led me to"
     },
     {
-      "from": 2,
+      "from": 1,
       "to": 3,
-      "label": "led me to"
+      "label": "went deeper"
     },
     {
-      "from": 3,
+      "from": 2,
       "to": 4,
       "label": "contradicted"
     },
     {
-      "from": 4,
+      "from": 2,
+      "to": 5,
+      "label": "tested in"
+    },
+    {
+      "from": 3,
       "to": 5,
       "label": "tested in"
     },

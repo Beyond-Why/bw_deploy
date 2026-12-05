@@ -115,7 +115,7 @@ export const QUICK: QuickQuestionData[] = [
     hook: "Switch it off and on again and it still knows. Two transistors, wired into each other, and something like memory appears.",
     links: [
       { type: "exploration", title: "Can a circuit remember?", href: "/explore/circuit-remember" },
-      { type: "step", title: "Step 3 · A two-transistor latch", href: "/explore/circuit-remember?view=trail#step-3" },
+      { type: "step", title: "Step 3 · A two-transistor latch", href: "/circuit-remember#trail-step-3" },
     ],
   },
   {
@@ -135,7 +135,7 @@ export const QUICK: QuickQuestionData[] = [
 
 const exp = (slug: string, step: number, explorationTitle: string, rest: Omit<ClipCardData, "key" | "href" | "from">): ClipCardData => ({
   key: `${slug}#step-${step}`,
-  href: `/explore/${slug}?view=trail#step-${step}`,
+  href: `/${slug}#trail-step-${step}`,
   from: `Step ${step} · ${explorationTitle}`,
   ...rest,
 });
@@ -194,7 +194,7 @@ export const NOW_TILES: NowTile[] = [
   { kind: "build", build: 1, title: "First signs of life", href: "/builds/esp32-drone#log-02", date: "2026-12-07" },
   { kind: "milestone", title: "First hover", href: "/builds/esp32-drone", target: "2026-12-20" },
   { kind: "exploration", title: "How does a drone stay level?", href: "/explore/drone-level", date: "2026-12-06" },
-  { kind: "open", questions: 4, explorations: 3, href: "/explore/drone-level?view=trail#step-7" },
+  { kind: "open", questions: 4, explorations: 3, href: "/drone-level#trail-step-7" },
 ];
 
 /** Only two columns: the strip hides itself. */

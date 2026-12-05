@@ -31,6 +31,17 @@
 // article:     an exploration page: no Full / Focus control; saves -top,
 //              -aside (the first quiet aside, else the second section) and
 //              -end (the discussion box and "Keep exploring") screenshots.
+// trail:       the research trail canvas (at 390 and 1440): the button opens
+//              the dialog and Esc closes it at the same scroll position;
+//              ghost "your turn" nodes and a not-chased stub render;
+//              selecting step 2 (YouTube) shows "Watch on YouTube" with its
+//              link; no overflow. React Flow must not be in the page's
+//              initial JS, and the canvas chunk must preload before the
+//              click. Saves -trail, -trail-selected and -trail-open-thread.
+// trailStep:   the URL's #trail / #trail-step-N opens the canvas on load,
+//              with that step's details (null: none); with a step, "Read
+//              this part of the story" closes it and lands on the anchor.
+// noTrail:     an exploration with no trail.json: no Research trail button.
 // contentType: with screenshot: false, the expected Content-Type.
 // draft:       true if the page must show a DRAFT pill (proves the check below
 //              can see one). In prod mode a DRAFT pill is always a failure.
@@ -45,8 +56,8 @@ const ROUTES = [
   { path: "/explore", mode: "prod", redirect: "/" },
   { path: "/builds", mode: "prod", redirect: "/#builds" },
   // v2-explore: explorations and builds live at /<slug>.
-  { path: FIELD, mode: "prod", panel: "exploration", article: true },
-  { path: `${FIELD}?view=trail`, mode: "prod" },
+  { path: FIELD, mode: "prod", panel: "exploration", article: true, noTrail: true },
+  { path: `${FIELD}?view=trail`, mode: "prod", redirect: `${FIELD}#trail` },
   { path: `${FIELD}#episode-3`, mode: "prod", expands: "episode-3" },
   { path: "/explore/the-field-that-powers-the-world", mode: "prod", redirect: FIELD },
   { path: "/explore/the-field-that-powers-the-world?view=trail", mode: "prod", redirect: `${FIELD}#trail` },
@@ -70,7 +81,8 @@ const ROUTES = [
   { path: `${FIELD}/opengraph-image/card`, mode: "prod", screenshot: false, contentType: "image/jpeg" },
   // Drafts (the samples) only exist in dev and on previews.
   { path: "/sample-trail", mode: "dev", article: true },
-  { path: "/sample-trail?view=trail", mode: "dev" },
+  { path: "/sample-trail?view=trail", mode: "dev", redirect: "/sample-trail#trail" },
+  { path: "/sample-trail#trail", mode: "dev", trailStep: null },
   { path: "/esp32-drone", mode: "dev", lightbox: true },
   { path: "/resources/youtube-qJZ1Ez28C-A", mode: "dev" },
   // v2-ui-kit / v2-content-model
@@ -78,8 +90,9 @@ const ROUTES = [
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
   { path: "/", mode: "preview", hover: "#feed article:has([data-pop])", banner: "#builds", question: true, draft: true },
-  { path: "/sample-trail", mode: "preview", panel: "exploration", article: true, widths: [390, 1024, 1280, 1440, 1920] },
-  { path: "/sample-trail#trail-step-5", mode: "preview", expands: "trail-step-5" },
+  { path: "/sample-trail", mode: "preview", panel: "exploration", article: true, trail: true, widths: [390, 1024, 1280, 1440, 1920] },
+  { path: "/sample-trail#trail-step-5", mode: "preview", trailStep: 5 },
+  { path: "/sample-trail?view=trail", mode: "preview", redirect: "/sample-trail#trail" },
   { path: "/esp32-drone", mode: "preview", lightbox: true, panel: "build" },
   { path: "/esp32-drone#log-01", mode: "preview", expands: "log-01" },
   { path: "/esp32-drone#discussion", mode: "preview", opens: "discussion" },
@@ -241,6 +254,122 @@ async function checkFilms(page, problems) {
 
 const panelState = (page) => page.evaluate(() => document.querySelector("[data-side-panel]")?.getAttribute("data-side-panel") ?? null);
 const overflowNow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+const REACT_FLOW = "react-flow__"; // class names only React Flow's code contains
+
+/** Script URLs in a page's HTML: its initial JS. */
+async function initialScripts(base, url) {
+  const html = await (await fetch(url)).text();
+  return [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1].replace(/&amp;/g, "&"), base).href);
+}
+
+async function checkTrail(page, base, url, width, shot, problems) {
+  try {
+    const canvasChunks = new Map();
+    page.on("response", async (r) => {
+      if (!r.url().endsWith(".js") || r.status() !== 200) return;
+      try {
+        const body = await r.body();
+        if (body.includes(REACT_FLOW)) canvasChunks.set(r.url(), body.length);
+      } catch {}
+    });
+    if (width === 1440) {
+      for (const src of await initialScripts(base, url)) {
+        const js = await (await fetch(src)).text();
+        if (js.includes(REACT_FLOW)) problems.push(`React Flow is in the initial JS: ${src.replace(base, "")}`);
+      }
+      // Preloaded while idle: hovering nothing, the chunk arrives on its own.
+      await page.reload({ waitUntil: "networkidle" });
+      await page.waitForTimeout(2500);
+      if (!canvasChunks.size) problems.push("the trail canvas chunk did not preload after the story rendered");
+      else {
+        const { gzipSync } = await import("node:zlib");
+        for (const u of canvasChunks.keys()) {
+          const js = Buffer.from(await (await fetch(u)).arrayBuffer());
+          console.log(`  trail canvas chunk (preloaded on idle): ${u.replace(base, "")} ${(js.length / 1024).toFixed(1)} kB, ${(gzipSync(js).length / 1024).toFixed(1)} kB gzipped`);
+        }
+      }
+    }
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: "instant" }));
+    await page.waitForTimeout(200);
+    const before = await page.evaluate(() => window.scrollY);
+    await page.locator("[data-trail-button]").evaluate((el) => el.click());
+    await page.waitForSelector("[data-trail-overlay][role=dialog] [data-trail-node]", { timeout: 20_000 });
+    await page.waitForTimeout(700);
+    const state = await page.evaluate(() => ({
+      hash: location.hash,
+      focusInside: !!document.activeElement?.closest("[data-trail-overlay]"),
+      ghosts: document.querySelectorAll("[data-trail-ghost]").length,
+      stubs: document.querySelectorAll(".react-flow__edge.stub").length,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      unnamed: [...document.querySelectorAll("[data-trail-overlay] button, [data-trail-overlay] a")].filter((el) => !(el.getAttribute("aria-label") || el.textContent.trim())).length,
+    }));
+    if (state.hash !== "#trail") problems.push(`trail: hash is "${state.hash}", expected #trail`);
+    if (!state.focusInside) problems.push("trail: focus did not move into the dialog");
+    if (state.ghosts < 2) problems.push(`trail: ${state.ghosts} "your turn" nodes, expected 2`);
+    if (!state.stubs) problems.push("trail: no not-chased stub");
+    if (state.overflow > 0) problems.push(`trail: horizontal overflow (${state.overflow}px)`);
+    if (state.unnamed) problems.push(`trail: ${state.unnamed} controls without a name`);
+    await shot("trail");
+
+    if (width === 1440) {
+      const box = await page.evaluate(() => {
+        const els = [document.querySelector('[data-trail-node="7"]'), ...document.querySelectorAll("[data-trail-ghost]")].map((e) => e.closest(".react-flow__node") ?? e);
+        const rs = els.map((e) => e.getBoundingClientRect());
+        const x = Math.max(0, Math.min(...rs.map((r) => r.left)) - 40), y = Math.max(0, Math.min(...rs.map((r) => r.top)) - 40);
+        return { x, y, width: Math.min(innerWidth - x, Math.max(...rs.map((r) => r.right)) - x + 40), height: Math.min(innerHeight - y, Math.max(...rs.map((r) => r.bottom)) - y + 40) };
+      });
+      await shot("trail-open-thread", { clip: box });
+    }
+
+    await page.locator('[data-trail-node="2"]').click();
+    await page.waitForSelector('[data-trail-details="2"]');
+    await page.waitForTimeout(500);
+    const src = await page.locator("[data-trail-source]");
+    const label = (await src.textContent())?.trim();
+    const href = await src.getAttribute("href");
+    if (label !== "Watch on YouTube" || !/^https:\/\/www\.youtube\.com\/watch\?v=qJZ1Ez28C-A/.test(href ?? "")) {
+      problems.push(`trail: step 2 shows "${label}" → ${href}, expected Watch on YouTube`);
+    }
+    const dimmed = await page.evaluate(() => document.querySelectorAll("[data-dim]").length);
+    if (!dimmed) problems.push("trail: selecting a step dims nothing");
+    await shot("trail-selected");
+
+    await page.keyboard.press("Escape"); // the details
+    await page.keyboard.press("Escape"); // the canvas
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => ({ open: !!document.querySelector("[data-trail-overlay]"), y: window.scrollY, hash: location.hash }));
+    if (after.open) problems.push("trail: Esc didn't close the canvas");
+    if (Math.abs(after.y - before) > 2) problems.push(`trail: closed at scroll ${after.y}, opened at ${before}`);
+    if (after.hash) problems.push(`trail: hash "${after.hash}" left after closing`);
+  } catch (e) {
+    problems.push(`trail: ${e.message.split("\n")[0]}`);
+  }
+}
+
+async function checkTrailStep(page, n, shot, problems) {
+  try {
+    await page.goto(page.url(), { waitUntil: "networkidle" });
+    await page.waitForSelector("[data-trail-overlay] [data-trail-node]", { timeout: 20_000 });
+    await page.waitForTimeout(700);
+    const sel = await page.evaluate(() => document.querySelector("[data-trail-details]")?.getAttribute("data-trail-details") ?? null);
+    if (String(sel) !== String(n)) problems.push(`trail: opened with step ${sel} selected, expected ${n}`);
+    if (n === null) return;
+    const inView = await page.evaluate((k) => {
+      const r = document.querySelector(`[data-trail-node="${k}"]`).getBoundingClientRect();
+      return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
+    }, n);
+    if (!inView) problems.push(`trail: step ${n} isn't on screen`);
+    await shot("trail-step");
+    await page.locator("[data-trail-read-story]").click();
+    await page.waitForTimeout(500);
+    const r = await page.evaluate((k) => ({ open: !!document.querySelector("[data-trail-overlay]"), top: document.getElementById(`trail-step-${k}`)?.getBoundingClientRect().top ?? null }), n);
+    if (r.open) problems.push('trail: "Read this part of the story" left the canvas open');
+    if (r.top === null || r.top < -2 || r.top > 200) problems.push(`trail: "Read this part of the story" put the anchor at ${r.top}px`);
+  } catch (e) {
+    problems.push(`trail: ${e.message.split("\n")[0]}`);
+  }
+}
 
 async function checkPanel(page, route, width, shot, problems) {
   // Instant: the site scrolls smoothly, and earlier checks may have left the page at the bottom.
@@ -519,6 +648,9 @@ async function checkRoute(browser, base, route) {
       }
     }
     if (route.films) await checkFilms(page, problems);
+    if (route.trail && (width === 390 || width === 1440)) await checkTrail(page, base, url, width, shot, problems);
+    if (route.trailStep !== undefined) await checkTrailStep(page, route.trailStep, shot, problems);
+    if (route.noTrail && (await page.locator("[data-trail-button]").count())) problems.push("a Research trail button on an exploration without a trail");
     if (route.colors) {
       try {
         const n = await page.locator("[data-build-color]").count();

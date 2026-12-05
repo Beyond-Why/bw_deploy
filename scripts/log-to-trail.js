@@ -35,7 +35,7 @@ const DEFAULT_LABEL = {
   insight: "so I think", experiment: "tested in", now: "so I think",
   openThread: "opened",
 };
-const NAMED = ["took", "led", "why", "from", "tried", "saw", "next", "link", "duration"];
+const NAMED = ["took", "led", "why", "from", "tried", "saw", "next", "link", "duration", "ask"];
 
 function frontmatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -144,11 +144,14 @@ function parseLog(raw, { dirName, explorationId = null, layout = {}, updated = n
     const fields = m[2].trim().split(/\s*\|\s*/).map((f) => f.trim());
     const pos = [];
     const named = {};
+    const asks = []; // ask: may repeat, one reader question each
     for (const f of fields) {
       const nm = f.match(/^(\w+):\s*(.*)$/);
-      if (nm && NAMED.includes(nm[1].toLowerCase())) named[nm[1].toLowerCase()] = nm[2].trim();
+      if (nm && nm[1].toLowerCase() === "ask") { if (nm[2].trim()) asks.push(nm[2].trim()); }
+      else if (nm && NAMED.includes(nm[1].toLowerCase())) named[nm[1].toLowerCase()] = nm[2].trim();
       else pos.push(f);
     }
+    if (asks.length && kind !== "openThread") warn(line, "ask: only belongs on open threads (O); ignored");
     while (pos.length && pos[pos.length - 1] === "") pos.pop();
 
     const step = { n, kind, line };
@@ -196,7 +199,10 @@ function parseLog(raw, { dirName, explorationId = null, layout = {}, updated = n
       step.text = pos.join(" | ");
       if (!step.text) err(line, `${kind} step is empty`);
       if (named.from) step.from = parseNums(named.from, line, err);
-      if (kind === "openThread") step.next = named.next || null;
+      if (kind === "openThread") {
+        step.next = named.next || null;
+        if (asks.length) step.ask = asks;
+      }
     }
 
     // links into this step: from the step above, unless link: says otherwise.

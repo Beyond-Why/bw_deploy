@@ -8,8 +8,7 @@ import { BuildDiscussion } from "@/components/build/BuildEngagement";
 import { ExplorationCard } from "@/components/explore/ExplorationCard";
 import { MotifArt } from "@/components/explore/MotifArt";
 import { StoryReader } from "@/components/explore/story/StoryReader";
-import { TrailList } from "@/components/explore/story/TrailList";
-import { storyMdxComponents } from "@/components/explore/story/storyComponents";
+import { stepsInStory, storyMdxComponents } from "@/components/explore/story/storyComponents";
 import tones from "@/components/explore/tones.module.css";
 import { ExplorePane } from "@/components/panel/ExplorePane";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -17,7 +16,7 @@ import { getCurrentUser } from "@/lib/auth/getUser";
 import { getUserBookmarks } from "@/lib/bookmarks";
 import { relativeAge } from "@/lib/dates";
 import { getEngagement } from "@/lib/engagement";
-import { getBuilds, getExploration, getExplorations, getTopics, hrefs, toExplorationCard, topicLabel } from "@/lib/loaders";
+import { getBuilds, getExploration, getExplorations, getTopics, hrefs, resourceId, toExplorationCard, topicLabel } from "@/lib/loaders";
 import { articleJsonLd, breadcrumbJsonLd, keywordList, pageMetadata } from "@/lib/seo";
 import { todayIso } from "@/lib/today";
 import styles from "./ExplorationPage.module.css";
@@ -50,16 +49,15 @@ async function savedExplorations(): Promise<{ signedIn: boolean; saved: Set<stri
   }
 }
 
-/** An exploration at /<slug>. ?view=trail is the step list until step 6's canvas. */
-export async function ExplorationPage({ slug, view: viewParam, resume }: { slug: string; view?: string; resume?: string }) {
+/** An exploration at /<slug>. Its research trail opens as a canvas over
+ *  the page (#trail, #trail-step-N); the old ?view=trail redirects there. */
+export async function ExplorationPage({ slug, resume }: { slug: string; resume?: string }) {
   const exploration = await getExploration(slug);
   if (!exploration) notFound();
   const { meta, trail, source } = exploration;
 
   const [topics, all, builds, reader] = await Promise.all([getTopics(), getExplorations(), getBuilds(), savedExplorations()]);
-  const titles = Object.fromEntries(all.map((e) => [e.meta.slug, e.meta.title]));
   const topic = topicLabel(topics, meta.topic);
-  const view = trail && viewParam === "trail" ? "trail" : "story";
   const path = `/${slug}`;
 
   const engagement = await getEngagement({
@@ -175,17 +173,30 @@ export async function ExplorationPage({ slug, view: viewParam, resume }: { slug:
         published={meta.published}
         minutes={meta.minutes}
         hero={hero}
-        trail={trail ? (view === "trail" ? { href: path, label: "Back to the story" } : { href: `${path}?view=trail`, label: "Research trail" }) : null}
+        trail={
+          trail
+            ? {
+                trail,
+                slug,
+                title: meta.title,
+                anchors: stepsInStory(source),
+                resourceHrefs: Object.fromEntries(trail.resources.map((r) => [r.key, `/resources/${resourceId(r.key)}`])),
+                // Where an open thread went: only explorations that exist here.
+                titles: Object.fromEntries(
+                  trail.steps.flatMap((s) => {
+                    const next = s.kind === "openThread" ? all.find((e) => e.meta.slug === s.next) : undefined;
+                    return next ? [[next.meta.slug, next.meta.title]] : [];
+                  }),
+                ),
+              }
+            : null
+        }
         sidebar={sidebar}
         exploreItems={feeds.length + Math.min(related.length, 5)}
         engagement={engagement}
-        end={view === "story" ? end : null}
+        end={end}
       >
-        {view === "trail" && trail ? (
-          <TrailList slug={slug} trail={trail} explorationTitles={titles} />
-        ) : (
-          <MDXRemote source={source} components={storyMdxComponents(slug, trail)} options={storyMdxOptions} />
-        )}
+        <MDXRemote source={source} components={storyMdxComponents(slug, trail)} options={storyMdxOptions} />
       </StoryReader>
     </>
   );

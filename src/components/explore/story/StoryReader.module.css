@@ -133,6 +133,7 @@
   color: var(--text-primary);
   font: 500 14px var(--font-ui), "Inter", system-ui, sans-serif;
   text-decoration: none;
+  cursor: pointer;
   white-space: nowrap;
 }
 

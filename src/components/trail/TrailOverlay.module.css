@@ -1,0 +1,127 @@
+/* The full-screen trail over everything (above the navbar and side panel). */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  height: 60px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-medium);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-weight: 400;
+}
+
+.kicker {
+  flex: none;
+  font: 600 11px/1.2 var(--font-ui), "Inter", system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sep {
+  color: var(--text-muted);
+}
+
+.name {
+  overflow: hidden;
+  font: 400 19px/1.3 var(--font-heading), "DM Serif Display", Georgia, serif;
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  background: none;
+  font: 500 13.5px var(--font-ui), "Inter", system-ui, sans-serif;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.back:hover {
+  border-color: var(--text-muted);
+}
+
+.close:focus-visible,
+.back:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 400 14px var(--font-ui), "Inter", system-ui, sans-serif;
+  color: var(--text-muted);
+}
+
+@media (max-width: 767px) {
+  .bar {
+    gap: 8px;
+    height: 56px;
+    padding: 0 12px;
+  }
+
+  .kicker,
+  .sep {
+    display: none;
+  }
+
+  .name {
+    font-size: 17px;
+  }
+
+  .back span {
+    display: none;
+  }
+
+  .back {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+}

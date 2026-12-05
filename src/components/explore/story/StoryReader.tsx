@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { CurrentUser } from "@/components/comments/CommentSection";
 import { Icon } from "@/components/icons/Icon";
@@ -10,6 +9,7 @@ import type { BookmarkMetadata } from "@/hooks/useBookmark";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
 import { openSidePanel, SidePanel } from "@/components/panel/SidePanel";
 import { DraftPill } from "@/components/ui/DraftPill";
+import { loadTrailCanvas, openTrail, TrailOverlay, type TrailOverlayProps } from "@/components/trail/TrailOverlay";
 import { formatLongDate } from "@/lib/dates";
 import styles from "./StoryReader.module.css";
 
@@ -44,8 +44,8 @@ interface StoryReaderProps {
   /** The full-width band at the top: the hero image, else the thumbnail,
    *  else the motif art. */
   hero: ReactNode;
-  /** The Research trail button's target (null: story only, no trail yet). */
-  trail: { href: string; label: string } | null;
+  /** The research trail canvas (null: story only, no trail yet). */
+  trail: TrailOverlayProps | null;
   /** The side panel's Explore tab. */
   sidebar: ReactNode;
   /** Items in the Explore tab (the side panel opens on Discussion under 2). */
@@ -93,21 +93,14 @@ export function StoryReader({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // /<slug>#trail (where the old ?view=trail URLs redirect) opens the trail
-  // view until step 6's canvas takes over.
   // The story streams in after the loading shell, so the browser's own jump
-  // to #trail-step-N or #episode-N happens before the anchor exists.
-  useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (id && id !== "trail") document.getElementById(id)?.scrollIntoView();
-  }, []);
-
+  // to #episode-N happens before the anchor exists. With a trail, #trail and
+  // #trail-step-N open the canvas instead (TrailOverlay).
   const hasTrail = trail !== null;
   useEffect(() => {
-    const url = new URL(window.location.href);
-    if (hasTrail && url.hash === "#trail" && url.searchParams.get("view") !== "trail") {
-      window.location.replace(`${url.pathname}?view=trail`);
-    }
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id || id === "trail" || (hasTrail && /^trail-step-\d+$/.test(id))) return;
+    document.getElementById(id)?.scrollIntoView();
   }, [hasTrail]);
 
   useReadingProgress({
@@ -171,10 +164,18 @@ export function StoryReader({
               commentLabel={String(engagement.commentCount)}
               trailing={
                 trail ? (
-                  <Link href={trail.href} className={styles.trailButton} data-trail-button>
+                  <button
+                    type="button"
+                    className={styles.trailButton}
+                    data-trail-button
+                    aria-haspopup="dialog"
+                    onClick={() => openTrail()}
+                    onPointerEnter={() => void loadTrailCanvas()}
+                    onFocus={() => void loadTrailCanvas()}
+                  >
                     <Icon name="act-trail" size={16} />
-                    {trail.label}
-                  </Link>
+                    Research trail
+                  </button>
                 ) : null
               }
             />
@@ -184,6 +185,7 @@ export function StoryReader({
         {end && <div className={styles.end}>{end}</div>}
       </article>
       <SidePanel engagement={engagement} explore={sidebar} exploreItems={exploreItems} />
+      {trail && <TrailOverlay {...trail} />}
     </>
   );
 }
