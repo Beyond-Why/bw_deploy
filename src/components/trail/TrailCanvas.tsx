@@ -13,6 +13,7 @@ import {
   type Node,
   type NodeProps,
 } from "@xyflow/react";
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import type { Step, Trail } from "@/lib/trail";
@@ -156,8 +157,7 @@ function Details({
       </div>
       {thumb && action && (
         <a className={styles.preview} href={action.href} target="_blank" rel="noopener noreferrer" aria-label={`${action.label}: ${r?.title}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumb} alt="" />
+          <Image src={thumb} alt="" fill sizes="290px" />
           <span className={styles.play} aria-hidden="true">
             <Icon name="src-video" size={34} />
           </span>
@@ -235,14 +235,17 @@ function Canvas({ trail, slug, anchors, resourceHrefs, titles, initialStep, onRe
   const { nodes, edges } = useMemo(() => buildGraph(trail, selected, select), [trail, selected, select]);
   const step = selected === null ? null : trail.steps.find((s) => s.n === selected) ?? null;
 
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
   useEffect(() => {
     registerEscape(() => {
-      if (selected === null) return false;
+      if (selectedRef.current === null) return false;
+      selectedRef.current = null;
       setSelected(null);
       return true;
     });
     return () => registerEscape(null);
-  }, [registerEscape, selected]);
+  }, [registerEscape]);
 
   // #trail-step-N: centre that node once the canvas has its size. On a
   // phone the whole trail fitted is too small to read: start on the
