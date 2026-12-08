@@ -208,15 +208,12 @@ export default async function Home() {
 
   const heroContent = hero
     ? {
-        type: "series" as const,
         title: hero.meta.title,
         description: hero.meta.description ?? hero.meta.teaser,
         thumbnail: hero.meta.hero ?? hero.meta.thumbnail ?? "",
         thumbnailAlt: (hero.meta.hero ? hero.meta.heroAlt : hero.meta.thumbnailAlt) ?? undefined,
         thumbnailTone: "dark" as const,
         href: hrefs.exploration(hero.meta.slug),
-        heroPriority: 0,
-        metadataLabel: "",
       }
     : null;
 

@@ -23,20 +23,6 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((isoDayToUtc(to) - isoDayToUtc(from)) / DAY_MS);
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-/** Past: "Today", "Yesterday", "3 days ago". Future: "Tomorrow", then the
- *  weekday up to 6 days ahead ("Sunday"). Anything further: "7 Dec". */
-export function relativeDay(iso: string, today: string): string {
-  const ago = daysBetween(iso, today);
-  if (ago === 0) return "Today";
-  if (ago === 1) return "Yesterday";
-  if (ago > 1 && ago < 7) return `${ago} days ago`;
-  if (ago === -1) return "Tomorrow";
-  if (ago < -1 && ago > -7) return WEEKDAYS[new Date(isoDayToUtc(iso)).getUTCDay()];
-  return formatDayMonth(iso);
-}
-
 /** "2026-09-14" → "14 Sep 2026". */
 export function formatLongDate(iso: string): string {
   return `${formatDayMonth(iso)} ${iso.slice(0, 4)}`;

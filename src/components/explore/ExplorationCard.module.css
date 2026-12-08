@@ -145,8 +145,12 @@
   visibility: hidden;
   transform: scale(0.97);
   transform-origin: top center;
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s, max-height 0s linear 0.2s;
   pointer-events: none;
+  /* Hidden, it stays within the card so it never lengthens the page
+     (a last row above the footer). */
+  max-height: calc(100% + 14px);
+  overflow: hidden;
 }
 
 @media (hover: hover) {
@@ -154,8 +158,9 @@
     opacity: 1;
     visibility: visible;
     transform: none;
-    transition-delay: 0.35s, 0.35s, 0s;
+    transition-delay: 0.35s, 0.35s, 0s, 0s;
     pointer-events: auto;
+    max-height: 2000px;
   }
 }
 
@@ -164,6 +169,7 @@
   visibility: visible;
   transform: none;
   pointer-events: auto;
+  max-height: 2000px;
 }
 
 @media (prefers-reduced-motion: reduce) {

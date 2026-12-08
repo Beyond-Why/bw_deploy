@@ -1,0 +1,349 @@
+.actionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  margin-top: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.actionGroupLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionGroupRight {
+  display: flex;
+  align-items: center;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  background: transparent;
+  border: 0.5px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 13px;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.actionBtn:hover {
+  border-color: var(--border-medium);
+  background: var(--bg-surface);
+}
+
+.actionIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.actionBtnCompact {
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font-size: 12px;
+}
+
+.actionBtnCompact:hover {
+  border-color: transparent;
+  background: transparent;
+}
+
+.actionIconCompact {
+  width: 14px;
+  height: 14px;
+}
+
+.actionInnerCompact {
+  gap: 4px;
+}
+
+.likeBtn {
+  color: var(--text-muted);
+}
+
+.actionBtnLiked {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.likeInner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.likeBtnLoading {
+  pointer-events: none;
+}
+
+.likeIconLoading {
+  opacity: 0.6;
+}
+
+.likeIconPulseLike {
+  animation: likeScaleIn 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.likeIconPulseUnlike {
+  animation: likeScaleOut 250ms ease-out;
+}
+
+.likeShake {
+  animation: likeShake 300ms ease-in-out;
+}
+
+.countSlot {
+  display: inline-grid;
+  overflow: hidden;
+  height: 1.3em;
+  line-height: 1.3em;
+  vertical-align: middle;
+}
+
+.countDigit {
+  grid-area: 1 / 1;
+}
+
+.countOutUp {
+  animation: countOutUp 200ms ease-out forwards;
+}
+
+.countInUp {
+  animation: countInUp 200ms ease-out forwards;
+}
+
+.countOutDown {
+  animation: countOutDown 200ms ease-out forwards;
+}
+
+.countInDown {
+  animation: countInDown 200ms ease-out forwards;
+}
+
+.bookmarkBtn {
+  color: var(--text-muted);
+}
+
+.bookmarkBtnActive {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.bookmarkInner {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bookmarkBtnLoading {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.bookmarkIconSave {
+  animation:
+  bookmarkSaveTransform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+  bookmarkSaveFill 280ms steps(1, end);
+}
+
+.bookmarkIconRemove {
+  animation:
+  bookmarkRemoveTransform 220ms ease-out,
+  bookmarkRemoveFill 220ms steps(1, end);
+}
+
+.actionBtn:hover .iconRotateOnHover {
+  transform: rotate(-6deg);
+  transition: transform 150ms ease;
+}
+
+.shareBtn {
+  transition: border-color 150ms ease, background-color 150ms ease,
+  color 150ms ease, width 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .likeIconPulseLike,
+  .likeIconPulseUnlike,
+  .likeShake,
+  .countOutUp,
+  .countInUp,
+  .countOutDown,
+  .countInDown,
+  .bookmarkIconSave,
+  .bookmarkIconRemove {
+    animation: none;
+  }
+
+  .countOutUp,
+  .countOutDown {
+    display: none;
+  }
+
+  .actionBtn:hover .iconRotateOnHover {
+    transform: none;
+  }
+}
+
+@keyframes likeScaleIn {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.35);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes likeScaleOut {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0.85);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes likeShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-3px);
+  }
+
+  40% {
+    transform: translateX(3px);
+  }
+
+  60% {
+    transform: translateX(-3px);
+  }
+
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes countOutUp {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes countInUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes countOutDown {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes countInDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes bookmarkSaveTransform {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+
+  50% {
+    transform: scale(1.25) translateY(-3px);
+  }
+
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bookmarkSaveFill {
+  0%,
+  49% {
+    fill: transparent;
+  }
+
+  50%,
+  100% {
+    fill: currentColor;
+  }
+}
+
+@keyframes bookmarkRemoveTransform {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0.8);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bookmarkRemoveFill {
+  0%,
+  49% {
+    fill: currentColor;
+  }
+
+  50%,
+  100% {
+    fill: transparent;
+  }
+}
+

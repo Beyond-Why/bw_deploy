@@ -13,6 +13,8 @@ export interface CompactItem {
   motif: MotifName;
   tone: Tone;
   draft?: boolean;
+  /** 0–1: a thin bar under the thumbnail (the profile's Reading tab). */
+  progress?: number;
 }
 
 function Meta({ lines }: { lines: string[] }) {
@@ -43,13 +45,32 @@ function Row({ item }: { item: CompactItem }) {
   return (
     <li>
       <Link href={item.href} className={styles.row} data-compact-card={item.key}>
-        <Thumbnail data={item} sizes="(max-width: 767px) 45vw, 240px" />
+        <span className={styles.thumb}>
+          <Thumbnail data={item} sizes="(max-width: 767px) 45vw, 240px" />
+          {item.progress !== undefined && (
+            <span className={styles.progress} role="progressbar" aria-label="Read so far" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(item.progress * 100)}>
+              <span style={{ width: `${Math.round(item.progress * 100)}%` }} />
+            </span>
+          )}
+        </span>
         <span className={styles.text}>
           <span className={styles.title}>{item.title}</span>
           <Meta lines={item.meta} />
         </span>
       </Link>
     </li>
+  );
+}
+
+/** Compact rows (thumbnail left, title and grey meta right), as in the
+ *  side panel; also the profile's Saved and Reading tabs. */
+export function CompactList({ items, label }: { items: CompactItem[]; label?: string }) {
+  return (
+    <ul className={`${styles.list} ${styles.rows}`} aria-label={label}>
+      {items.map((e) => (
+        <Row key={e.key} item={e} />
+      ))}
+    </ul>
   );
 }
 

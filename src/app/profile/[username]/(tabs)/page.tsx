@@ -1,59 +1,49 @@
 import type { Metadata } from "next";
-import { getProfileByUsername } from "@/lib/profile";
+import { Icon } from "@/components/icons/Icon";
+import { CompactList } from "@/components/panel/ExplorePane";
+import { EmptyState } from "@/components/profile/EmptyState";
 import { getCurrentUser } from "@/lib/auth/getUser";
-import { ContinueReadingSection, getContinueReadingItems } from "@/components/profile/ContinueReadingSection";
-import { getBookmarkItems, prepareBookmarksData } from "@/components/profile/BookmarksSection";
-import {
-  getRecentCommentItems,
-  RECENT_COMMENTS_PAGE_SIZE,
-} from "@/components/profile/RecentCommentsSection";
-import { ProfileActivityFeed } from "@/components/profile/ProfileActivityFeed";
+import { getProfileByUsername } from "@/lib/profile";
+import { getSavedItems } from "@/lib/profileLibrary";
+import styles from "./layout.module.css";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ username: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
   const profile = await getProfileByUsername(username);
-  if (!profile) return { title: "Profile not found" };
-  return { title: profile.displayName || profile.username };
+  return { title: profile ? `${profile.displayName || profile.username} · Saved` : "Profile not found" };
 }
 
-export default async function ProfileHomePage({
-  params,
-}: {
-  params: Promise<{ username: string }>;
-}) {
+/** Saved: the explorations and builds the reader bookmarked (private). */
+export default async function SavedPage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
-  // Already resolved (and notFound()-guarded) by the tabs layout for this
-  // same request — getProfileByUsername is React-cache-deduped, so this
-  // doesn't re-hit the DB.
   const profile = await getProfileByUsername(username);
   const user = await getCurrentUser();
-  const isOwner = !!profile && user?.id === profile.id;
-
-  // Continue Reading, Bookmarks, and Comments are all personal — there's
-  // no public-profile activity concept yet, so a visitor sees nothing.
-  if (!isOwner || !profile) return null;
-
-  const [continueReadingItems, bookmarkItems, commentsPage] = await Promise.all([
-    getContinueReadingItems(profile.id),
-    getBookmarkItems(profile.id),
-    getRecentCommentItems(profile.id, RECENT_COMMENTS_PAGE_SIZE),
-  ]);
-
-  const { insightSaves, episodeItems, collectionRows } = await prepareBookmarksData(bookmarkItems);
-
-  return (
-    <div>
-      {continueReadingItems.length > 0 && <ContinueReadingSection items={continueReadingItems} />}
-      <ProfileActivityFeed
-        insightSaves={insightSaves}
-        episodeItems={episodeItems}
-        collectionRows={collectionRows}
-        initialCommentsPage={commentsPage}
+  if (!profile || user?.id !== profile.id) {
+    return <p className={styles.private}>Saved explorations are private.</p>;
+  }
+  let items: Awaited<ReturnType<typeof getSavedItems>> = [];
+  try {
+    items = await getSavedItems(profile.id);
+  } catch (err) {
+    console.warn("Profile: saved items unavailable:", err instanceof Error ? err.message : err);
+  }
+  if (!items.length) {
+    return (
+      <EmptyState
+        icon={<Icon name="act-save" size={28} />}
+        message="Nothing saved yet."
+        subMessage="Save an exploration or a build and it waits here."
+        ctaLabel="Find something to read"
+        ctaHref="/"
       />
-    </div>
+    );
+  }
+  return (
+    <section aria-labelledby="saved-heading" className={styles.section}>
+      <h2 id="saved-heading" className={styles.heading}>
+        Saved
+      </h2>
+      <CompactList items={items} />
+    </section>
   );
 }

@@ -59,6 +59,14 @@ function readEntry(filePath) {
   return data && data.title && (data.draft !== true || SHOW_DRAFTS) ? data : null;
 }
 
+/** Top-level files in public/ (served as /<name>). */
+function publicFiles() {
+  const dir = path.join(process.cwd(), "public");
+  return fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name) : [];
+}
+
+const METADATA_FILE_RE = ["(?:robots|sitemap|manifest|favicon|icon\\d*|apple-icon\\d*|opengraph-image|twitter-image)\\.[a-z]+"];
+
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -106,8 +114,10 @@ function contentRoutes() {
   const redirectFrom = explorations.flatMap(({ data }) => (Array.isArray(data.redirectFrom) ? data.redirectFrom.map(String) : []));
   const known = [...explorations.map((e) => e.slug), ...builds];
   const taken = [...known, ...reservedSlugs(redirectFrom)];
-  // Single names with a dot are files in public/ (favicon.ico, robots.txt).
   notFound.push(`/:slug${anythingBut(taken).replace("[^/]+", "[^/.]+")}`);
+  // A name with a dot is a file: only public/'s own and the metadata
+  // routes (robots.txt, sitemap.xml, favicon.ico, apple-icon.png...).
+  notFound.push(`/:slug((?!(?:${[...publicFiles().map(escapeRegex), ...METADATA_FILE_RE].join("|")})$)[^/]*\\.[^/]*)`);
   notFound.push(`/:slug${anythingBut(taken)}/:rest+`);
   for (const slug of known) notFound.push(`/${slug}/:rest${anythingBut(RESERVED_SEGMENTS)}`);
   notFound.push(`/resources`);

@@ -13,12 +13,10 @@ import PullQuote from "./PullQuote";
 import Closer from "./Closer";
 import Space from "./Space";
 import YouTubeEmbed from "./YouTubeEmbed";
-import Entry from "./Entry";
 import Toggle from "./Toggle";
 import Photo from "./Photo";
 import Gallery from "./Gallery";
 import Compare from "./Compare";
-import Lesson from "./Lesson";
 
 /* ──────────────────────────────────────────────────────────────
    Custom MDX component map.
@@ -144,11 +142,9 @@ export const mdxComponents = {
   Space,
   YouTubeEmbed,
   // Builder Log
-  Entry,
   Toggle,
   Photo,
   Gallery,
   Compare,
-  Lesson,
   ...interactiveComponents,
 };

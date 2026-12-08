@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { readingProgress } from "@/lib/db/schema";
+import { expandIds, keysFor, matchKeys } from "@/lib/engagementAliases";
 
 const COMPLETION_THRESHOLD = 0.8;
 /** Below this, landing on a page doesn't count as "started reading". */
@@ -54,7 +55,8 @@ export async function saveReadingProgress({
     });
 }
 
-/** A single episode's saved progress, for scroll restoration. */
+/** One item's saved progress, for scroll restoration. With old keys
+ *  (engagementAliases), the furthest progress wins. */
 export async function getReadingProgress(
   userId: string,
   contentId: string,
@@ -63,34 +65,19 @@ export async function getReadingProgress(
   const [row] = await db
     .select()
     .from(readingProgress)
-    .where(
-      and(
-        eq(readingProgress.userId, userId),
-        eq(readingProgress.contentId, contentId),
-        eq(readingProgress.contentType, contentType)
-      )
-    )
+    .where(and(eq(readingProgress.userId, userId), matchKeys(readingProgress, await keysFor(contentId, contentType))))
+    .orderBy(desc(readingProgress.scrollPercent))
     .limit(1);
   return row ?? null;
 }
 
-/** Incomplete, actually-started episodes for the profile Home tab's Continue Reading row. */
-export async function getContinueReading(
-  userId: string,
-  limit = 3
-): Promise<ReadingProgressRow[]> {
+/** Everything a reader has progress on, most recent first (the profile's Reading tab). */
+export async function getUserReadingProgress(userId: string): Promise<ReadingProgressRow[]> {
   return db
     .select()
     .from(readingProgress)
-    .where(
-      and(
-        eq(readingProgress.userId, userId),
-        eq(readingProgress.completed, false),
-        gt(readingProgress.scrollPercent, CONTINUE_READING_MIN_PROGRESS)
-      )
-    )
-    .orderBy(desc(readingProgress.lastReadAt))
-    .limit(limit);
+    .where(and(eq(readingProgress.userId, userId), gt(readingProgress.scrollPercent, CONTINUE_READING_MIN_PROGRESS)))
+    .orderBy(desc(readingProgress.lastReadAt));
 }
 
 /** Readers with any reading progress, per content id (for Most Popular). */
@@ -99,18 +86,15 @@ export async function getReaderCountsByContentIds(
   contentType: string
 ): Promise<Map<string, number>> {
   if (contentIds.length === 0) return new Map();
+  const { keys, targetOf } = await expandIds(contentIds, contentType);
   const rows = await db
-    .select({
-      contentId: readingProgress.contentId,
-      value: sql<number>`count(distinct ${readingProgress.userId})`.mapWith(Number),
-    })
+    .selectDistinct({ userId: readingProgress.userId, contentId: readingProgress.contentId, contentType: readingProgress.contentType })
     .from(readingProgress)
-    .where(
-      and(
-        eq(readingProgress.contentType, contentType),
-        inArray(readingProgress.contentId, contentIds)
-      )
-    )
-    .groupBy(readingProgress.contentId);
-  return new Map(rows.map((r) => [r.contentId, r.value]));
+    .where(matchKeys(readingProgress, keys));
+  const readers = new Map<string, Set<string>>();
+  for (const r of rows) {
+    const t = targetOf(r.contentId, r.contentType);
+    if (t) readers.set(t, (readers.get(t) ?? new Set()).add(r.userId));
+  }
+  return new Map([...readers].map(([id, set]) => [id, set.size]));
 }

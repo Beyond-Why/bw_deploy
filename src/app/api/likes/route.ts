@@ -1,3 +1,4 @@
+import { isEngagementType } from "@/lib/contentTypes";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/getUser";
 import { getLikeState, toggleLike } from "@/lib/likes";
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
   const contentId = body?.contentId;
   const contentType = body?.contentType;
 
-  if (typeof contentId !== "string" || typeof contentType !== "string" || !contentId || !contentType) {
+  if (typeof contentId !== "string" || !contentId || !isEngagementType(contentType)) {
     return NextResponse.json(
       { error: "contentId and contentType are required" },
       { status: 400 }

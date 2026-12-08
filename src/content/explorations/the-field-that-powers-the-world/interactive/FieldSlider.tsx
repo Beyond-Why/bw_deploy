@@ -558,7 +558,7 @@ export default function FieldSlider({ embed = false }: FieldSliderProps = {}) {
   );
 
   return (
-    <div className={styles.wrapper} ref={wrapperRef}>
+    <div className={styles.wrapper} ref={wrapperRef} role="figure" aria-label="Two like charges and one opposite charge">
       <div
         ref={frameRef}
         className={`${styles.frame} ${isDragging ? styles.dragging : ""}`}
