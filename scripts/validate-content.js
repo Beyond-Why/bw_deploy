@@ -56,42 +56,6 @@ function listFiles(dir, re) {
     .sort();
 }
 
-/**
- * Legacy MDX entities (Deep Dives, Builder Logs, Insight Cards). Zero-byte
- * placeholder files are skipped: they aren't a content entity yet.
- */
-function collectLegacyFiles() {
-  const files = [];
-
-  for (const type of ["deep-dives", "builder-log"]) {
-    const typeDir = path.join(CONTENT_DIR, type);
-    for (const seriesSlug of listDirs(typeDir)) {
-      const seriesDir = path.join(typeDir, seriesSlug);
-      const indexPath = path.join(seriesDir, "index.mdx");
-      if (fs.existsSync(indexPath)) files.push(indexPath);
-      for (const entry of fs.readdirSync(seriesDir)) {
-        if (entry.startsWith("episode_") && entry.endsWith(".mdx")) {
-          files.push(path.join(seriesDir, entry));
-        }
-      }
-    }
-  }
-
-  const insightDir = path.join(CONTENT_DIR, "insight-cards");
-  for (const collectionSlug of listDirs(insightDir)) {
-    const collectionDir = path.join(insightDir, collectionSlug);
-    const indexPath = path.join(collectionDir, "index.mdx");
-    if (fs.existsSync(indexPath)) files.push(indexPath);
-    for (const entry of fs.readdirSync(collectionDir)) {
-      if (entry.startsWith("card_") && entry.endsWith(".mdx")) {
-        files.push(path.join(collectionDir, entry));
-      }
-    }
-  }
-
-  return files.filter((filePath) => fs.statSync(filePath).size > 0);
-}
-
 /** Width and height from a PNG, JPEG or WebP header (validation is
  *  synchronous, so no sharp here); null for anything else. */
 function imageSize(file) {
@@ -218,22 +182,6 @@ function validateContent({ contentDir = DEFAULT_CONTENT_DIR } = {}) {
     optString(data, "thumbnailAlt", filePath);
     optOneOf(data, "motif", MOTIFS, filePath);
     optOneOf(data, "tone", TONES, filePath);
-  }
-
-  /* ── 1. Legacy content: identity only, as before. ── */
-  for (const filePath of collectLegacyFiles()) {
-    const parsed = readFrontmatter(filePath);
-    if (!parsed) continue;
-    const { data } = parsed;
-    checkId(data, filePath);
-    // A Builder Log's file name is its day (episode_40.mdx = day 40), and
-    // the frontmatter episode number must say the same.
-    const dayMatch = /builder-log[\\/][^\\/]+[\\/]episode_(\d+)\.mdx$/.exec(filePath);
-    if (dayMatch && Number(data.episode) !== Number(dayMatch[1])) {
-      errors.push(
-        `Builder Log "episode" (${data.episode}) must match its file's day (${dayMatch[1]}): ${rel(filePath)}`
-      );
-    }
   }
 
   /* ── 2. Topics ── */

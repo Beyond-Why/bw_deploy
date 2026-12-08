@@ -15,15 +15,14 @@ export interface CurrentUser {
 }
 
 interface CommentSectionProps {
-  /** Single episode/hub thread. Omit + pass `seriesId` alone for hub aggregation. */
-  contentId?: string;
-  seriesId?: string;
+  /** The content's UUID. */
+  contentId: string;
+  /** Its slug (series_id is NOT NULL). */
+  seriesId: string;
   contentType: CommentContentType;
-  episodeNumber?: string;
-  episodeTitle?: string;
   user: CurrentUser | null;
   onRequestAuth: () => void;
-  /** Hub page only — shows a compact "EP N" tag on episode-origin comments. */
+  /** Shows "EP N" on old Deep Dive comments read through the aliases. */
   showEpisodeTags?: boolean;
   /** Caps the initial number of visible top-level threads, revealed via a
    *  "Show more" button — the hub page uses this to keep its aggregated
@@ -64,8 +63,6 @@ export function CommentSection({
   contentId,
   seriesId,
   contentType,
-  episodeNumber,
-  episodeTitle,
   user,
   onRequestAuth,
   showEpisodeTags = false,
@@ -78,11 +75,6 @@ export function CommentSection({
   const [expanded, setExpanded] = useState(false);
   const toast = useToastContext();
 
-  // New hub-level comments are filed one level up from any episode
-  // ('deep-dives/{seriesId}') — only relevant when there's no explicit
-  // contentId, i.e. this section is the hub's aggregated view.
-  const postContentId = contentId ?? (seriesId ? `deep-dives/${seriesId}` : undefined);
-
   const {
     comments,
     isLoading,
@@ -94,38 +86,24 @@ export function CommentSection({
     postReply,
     deleteComment,
     deleteThread,
-  } = useComments(contentId ? { contentId } : { seriesId });
+  } = useComments({ contentId });
 
   useEffect(() => {
     if (!isLoading && !error) onTotalChange?.(totalCount);
   }, [isLoading, error, totalCount, onTotalChange]);
 
   const handlePostTopLevel = (body: string) => {
-    if (!postContentId || !seriesId) return Promise.resolve();
-    return postComment({
-      contentId: postContentId,
-      contentType,
-      seriesId,
-      episodeNumber: contentType === "episode" ? episodeNumber ?? null : null,
-      episodeTitle: contentType === "episode" ? episodeTitle ?? null : null,
-      body,
-    });
+    return postComment({ contentId, contentType, seriesId, body });
   };
 
   // Replies inherit the PARENT comment's own content-targeting fields, not
   // this section's — in hub aggregation mode, top-level comments come from
   // different episodes (or the hub itself), so a reply must stay filed
   // under whichever one its parent actually belongs to.
-  const handleReply = (parent: CommentWithReplies, body: string) => {
-    return postReply(parent.id, {
-      contentId: parent.contentId,
-      contentType: parent.contentType as CommentContentType,
-      seriesId: parent.seriesId,
-      episodeNumber: parent.episodeNumber,
-      episodeTitle: parent.episodeTitle,
-      body,
-    });
-  };
+  // A reply is filed under this item's key even when its parent is an old
+  // Deep Dive comment (engagementAliases): new writes use only the new key.
+  const handleReply = (parent: CommentWithReplies, body: string) =>
+    postReply(parent.id, { contentId, contentType, seriesId, body });
 
   const handleDelete = async (id: string) => {
     try {

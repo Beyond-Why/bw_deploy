@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLike, formatLikeCount } from "@/hooks/useLike";
-import styles from "./EpisodeReader.module.css";
+import styles from "./ActionBar.module.css";
 
 export interface LikeState {
   count: number;

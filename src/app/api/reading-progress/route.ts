@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/getUser";
-import { getContinueReading, saveReadingProgress } from "@/lib/readingProgress";
+import { isEngagementType } from "@/lib/contentTypes";
+import { saveReadingProgress } from "@/lib/readingProgress";
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -15,9 +16,8 @@ export async function POST(request: Request) {
 
   if (
     typeof contentId !== "string" ||
-    typeof contentType !== "string" ||
     !contentId ||
-    !contentType ||
+    !isEngagementType(contentType) ||
     typeof scrollPercent !== "number" ||
     Number.isNaN(scrollPercent)
   ) {
@@ -37,24 +37,4 @@ export async function POST(request: Request) {
   });
 
   return NextResponse.json({ success: true });
-}
-
-/** Current user's incomplete, in-progress episodes — sorted most-recent first. */
-export async function GET() {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const rows = await getContinueReading(user.id);
-  return NextResponse.json(
-    rows.map((row) => ({
-      contentId: row.contentId,
-      contentType: row.contentType,
-      seriesId: row.seriesId,
-      scrollPercent: row.scrollPercent,
-      completed: row.completed,
-      lastReadAt: row.lastReadAt,
-    }))
-  );
 }

@@ -1,18 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { NormalizedFeaturedContent } from "@/lib/content";
 import styles from "./HeroSection.module.css";
 
+export interface HeroContent {
+  title: string;
+  description: string;
+  thumbnail: string;
+  thumbnailAlt?: string;
+  thumbnailTone?: "dark" | "light";
+  href: string;
+}
+
 interface HeroSectionProps {
-  content: NormalizedFeaturedContent;
-  /** Overrides the series/episode wording ("Read the story" for an exploration). */
+  content: HeroContent;
   ctaLabel?: string;
 }
 
 export function HeroSection({ content, ctaLabel: ctaOverride }: HeroSectionProps) {
   if (!content) return null;
 
-  const ctaLabel = ctaOverride ?? (content.type === "series" ? "Read Series" : "Read the Latest");
+  const ctaLabel = ctaOverride ?? "Read the story";
 
   // Default to dark if thumbnailTone is not set — safest fallback
   const toneClass =

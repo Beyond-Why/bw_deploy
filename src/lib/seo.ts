@@ -26,95 +26,8 @@ export function absoluteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-/* ── DESCRIPTIONS ── */
-
-const DESCRIPTION_MAX = 155;
-/** When falling back to the body, keep adding paragraphs until there's at least this much text. */
-const BODY_MIN = 100;
-
 function nonEmpty(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
-}
-
-/** Episode components that only wrap prose — their text is the author's own words. */
-const PROSE_COMPONENTS = ["Lede", "Beat", "PullQuote", "Closer", "Step"];
-
-/** A JSX attribute list; tolerates `>` inside quoted values and `{…}` expressions (e.g. `=>`). */
-const JSX_ATTRS = String.raw`(?:[^>"'{]|"[^"]*"|'[^']*'|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*`;
-const PROSE_COMPONENT_RE = new RegExp(
-  String.raw`<(${PROSE_COMPONENTS.join("|")})\b${JSX_ATTRS}>([\s\S]*?)<\/\1>`,
-  "g"
-);
-const SELF_CLOSING_COMPONENT_RE = new RegExp(String.raw`<[A-Z][\w.]*\b${JSX_ATTRS}\/>`, "g");
-const PAIRED_COMPONENT_RE = new RegExp(String.raw`<([A-Z][\w.]*)\b${JSX_ATTRS}>[\s\S]*?<\/\1>`, "g");
-
-/** Plain-text paragraphs of an MDX body, with markdown, JSX/HTML and LaTeX removed. */
-function proseParagraphs(body: string): string[] {
-  const stripped = body
-    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "\n\n")
-    .replace(/```[\s\S]*?```/g, "\n\n")
-    .replace(/\$\$[\s\S]*?\$\$/g, "\n\n")
-    .replace(/<figure[\s\S]*?<\/figure>/gi, "\n\n")
-    // Prose wrappers become their own paragraph; every other JSX component
-    // (visuals, toggles, spacers) is dropped along with its children.
-    .replace(PROSE_COMPONENT_RE, "\n\n$2\n\n")
-    .replace(SELF_CLOSING_COMPONENT_RE, "\n\n")
-    .replace(PAIRED_COMPONENT_RE, "\n\n")
-    .replace(/^\s*(import|export)\s.*$/gm, "");
-
-  const paragraphs: string[] = [];
-  for (const block of stripped.split(/\n\s*\n/)) {
-    const trimmed = block.trim();
-    // Headings, lists, tables, rules and leftover markup aren't prose.
-    if (!trimmed || /^(#|[-*+] |\d+\. |\||---|\[.*\]\s*$|<)/.test(trimmed)) continue;
-    const text = trimmed
-      .replace(/^>\s?/gm, "")
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-      .replace(/\$[^$\n]+\$/g, "")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/`([^`]*)`/g, "$1")
-      .replace(/(\*\*|__|\*|_|~~)(?=\S)([\s\S]*?\S)\1/g, "$2")
-      .replace(/&nbsp;/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;|&apos;/g, "'")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (text) paragraphs.push(text);
-  }
-  return paragraphs;
-}
-
-/** Cut on the last word boundary that fits, so no word is ever split. */
-function truncate(text: string, max = DESCRIPTION_MAX): string {
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max); // leaves room for the ellipsis
-  const lastSpace = cut.lastIndexOf(" ", max - 1);
-  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut.slice(0, max - 1)).replace(/[\s,;:.\-—–…]+$/, "")}…`;
-}
-
-/**
- * First non-empty of seoDescription, description, excerpt, then the
- * opening prose of the body — trimmed to ~155 characters on a word boundary.
- */
-export function metaDescription(
-  frontmatter: { seoDescription?: unknown; description?: unknown; excerpt?: unknown } | undefined,
-  body?: string
-): string | undefined {
-  const fromFrontmatter =
-    nonEmpty(frontmatter?.seoDescription) ??
-    nonEmpty(frontmatter?.description) ??
-    nonEmpty(frontmatter?.excerpt);
-  if (fromFrontmatter) return truncate(fromFrontmatter.replace(/\s+/g, " "));
-
-  if (!body) return undefined;
-  let text = "";
-  for (const paragraph of proseParagraphs(body)) {
-    text = text ? `${text} ${paragraph}` : paragraph;
-    if (text.length >= BODY_MIN) break;
-  }
-  return text ? truncate(text) : undefined;
 }
 
 /** Frontmatter seoTitle when set, else the given page title. */
@@ -154,29 +67,8 @@ export function isPlaceholder(frontmatter: PublishableFrontmatter | undefined): 
   return !nonEmpty(frontmatter?.title);
 }
 
-/**
- * Not yet released: flagged comingSoon (what the shelves and hub use to
- * swap in a placeholder), or a publishedAt that's still in the future.
- * Any of the given frontmatters (e.g. series + episode) can make it unreleased.
- */
-export function isUnreleased(
-  ...frontmatters: (PublishableFrontmatter | undefined)[]
-): boolean {
-  const now = Date.now();
-  return frontmatters.some((fm) => {
-    if (!fm) return false;
-    if (fm.comingSoon === true || isPlaceholder(fm)) return true;
-    const publishedAt = toDate(fm.publishedAt);
-    return !!publishedAt && publishedAt.getTime() > now;
-  });
-}
-
 export function publishedDate(fm: PublishableFrontmatter): Date | undefined {
   return toDate(fm.publishedAt) ?? toDate(fm.date);
-}
-
-export function modifiedDate(fm: PublishableFrontmatter): Date | undefined {
-  return toDate(fm.updated) ?? publishedDate(fm);
 }
 
 /* ── METADATA ── */
@@ -339,33 +231,6 @@ export function creativeWorkJsonLd({ name, description, path, images, dateCreate
     publisher: organization,
     inLanguage: "en",
     isBasedOn: about?.length ? about.map((a) => ({ "@type": "Article", name: a.name, url: absoluteUrl(a.path) })) : undefined,
-  };
-}
-
-interface SeriesJsonLdInput {
-  name: string;
-  description?: string;
-  path: string;
-  image?: string;
-  parts: { headline: string; path: string; position: number }[];
-}
-
-export function seriesJsonLd({ name, description, path, image, parts }: SeriesJsonLdInput): JsonLdObject {
-  return {
-    "@context": "https://schema.org",
-    "@type": "CreativeWorkSeries",
-    name,
-    description,
-    url: absoluteUrl(path),
-    image: image ? absoluteUrl(image) : undefined,
-    inLanguage: "en",
-    publisher: organizationJsonLd(),
-    hasPart: parts.map((part) => ({
-      "@type": "Article",
-      headline: part.headline,
-      url: absoluteUrl(part.path),
-      position: part.position,
-    })),
   };
 }
 

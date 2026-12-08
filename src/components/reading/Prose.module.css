@@ -1,0 +1,115 @@
+.prose {
+  padding: 0 var(--space-md);
+}
+
+.prose {
+  --prose-body: 18px;
+  --prose-lh: 1.75;
+  counter-reset: prose-h2;
+}
+
+.prose > p {
+  font-family: var(--font-body), serif;
+  font-weight: 400;
+  font-size: var(--prose-body);
+  line-height: var(--prose-lh);
+  color: var(--text-primary);
+  margin: 0 0 0.85em;
+}
+
+.prose > h2 {
+  margin: 2.75em 0 0.5em;
+  counter-increment: prose-h2;
+}
+
+.prose > h2:first-child {
+  margin-top: 1.25em;
+}
+
+.prose > h2::before {
+  content: counter(prose-h2, decimal-leading-zero);
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-ui), sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .prose {
+    --prose-body: 17px;
+  }
+}
+
+.prose > :is(ul, ol) {
+  font-family: var(--font-body), serif;
+  font-size: var(--prose-body);
+  line-height: var(--prose-lh);
+  color: var(--text-primary);
+  margin: 1.5em 0;
+}
+
+.prose > :is(ul, ol) > li {
+  line-height: inherit;
+  margin: 0;
+}
+
+.prose > :is(ul, ol) > li + li {
+  margin-top: 0.85em;
+}
+
+.prose > :global(.katex-display) {
+  font-size: var(--prose-body);
+  margin: 2em 0;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prose > :global(.katex-display) > :global(.katex) {
+  font-size: 1.15em;
+}
+
+.prose figure {
+  max-width: 100%;
+  width: 100%;
+}
+
+.prose > :is(figure, img, div:has(canvas, video, iframe)) {
+  margin: calc(2 * var(--prose-body)) 0;
+}
+
+.prose figure img {
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.prose figcaption,
+.prose [role="caption"] {
+  font-family: var(--font-body), serif;
+  font-size: 13px;
+  font-style: normal;
+  color: var(--text-muted);
+  margin: 10px 0 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.prose figcaption > p {
+  margin: 0;
+  line-height: inherit;
+}
+
+@media (max-width: 767px) {
+  .prose {
+    padding-left: var(--space-sm) !important;
+    padding-right: var(--space-sm) !important;
+  }
+}
+

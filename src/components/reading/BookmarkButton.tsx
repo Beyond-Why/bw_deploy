@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useBookmark, type BookmarkMetadata } from "@/hooks/useBookmark";
-import styles from "./EpisodeReader.module.css";
+import styles from "./ActionBar.module.css";
 
 export interface BookmarkState {
   count: number;

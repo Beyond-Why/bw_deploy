@@ -77,6 +77,11 @@ const ROUTES = [
   { path: "/no-such-thing", mode: "prod", status: 404, screenshot: false },
   { path: `${FIELD}/no-such-thing`, mode: "prod", status: 404, screenshot: false },
   { path: "/robots.txt", mode: "prod", screenshot: false },
+  // v2-launch: the designed 404, icons, and unknown file-like names.
+  { path: "/a-page-that-moved", mode: "prod", status: 404 },
+  { path: "/favicon.ico", mode: "prod", screenshot: false, contentType: "image/x-icon" },
+  { path: "/apple-icon.png", mode: "prod", screenshot: false, contentType: "image/png" },
+  { path: "/nothing-here.png", mode: "prod", status: 404, screenshot: false },
   // The Field's share image is its thumbnail (a 1280×720 JPEG).
   { path: `${FIELD}/opengraph-image/card`, mode: "prod", screenshot: false, contentType: "image/jpeg" },
   // Drafts (the samples) only exist in dev and on previews.
@@ -519,6 +524,7 @@ async function checkRoute(browser, base, route) {
       if (msg.type() !== "error") return;
       const where = msg.location()?.url ?? "";
       if (DB_DOWN.test(msg.text()) || DB_DOWN.test(where) || /\/api\//.test(where)) return void ignored++;
+      if (route.status === 404 && where === url && /status of 404/.test(msg.text())) return; // the expected 404 itself
       problems.push(`console: ${msg.text().slice(0, 200)}`);
     });
     page.on("pageerror", (e) => problems.push(`page error: ${e.message.slice(0, 200)}`));

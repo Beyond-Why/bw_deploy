@@ -28,7 +28,7 @@ export interface CommentWithReplies extends CommentData {
 
 export type CommentSort = "newest" | "top";
 
-export type CommentContentType = "episode" | "series" | "exploration" | "build";
+export type CommentContentType = "exploration" | "build";
 
 export interface PostCommentParams {
   contentId: string;
@@ -40,17 +40,14 @@ export interface PostCommentParams {
 }
 
 interface UseCommentsOptions {
-  /** Single episode/hub thread. Takes precedence over `seriesId` when both are set. */
-  contentId?: string;
-  /** Hub aggregation — every comment across every episode in the series. */
-  seriesId?: string;
+  contentId: string;
 }
 
 /** Thrown by post/delete when the API returns 401 — callers should catch
  *  this and open the auth modal themselves (see LikeButton/BookmarkButton). */
 const AUTH_ERROR_MESSAGE = "__AUTH__";
 
-export function useComments({ contentId, seriesId }: UseCommentsOptions) {
+export function useComments({ contentId }: UseCommentsOptions) {
   const [comments, setComments] = useState<CommentWithReplies[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,8 +58,7 @@ export function useComments({ contentId, seriesId }: UseCommentsOptions) {
     setError(null);
     try {
       const query = new URLSearchParams();
-      if (contentId) query.set("contentId", contentId);
-      else if (seriesId) query.set("seriesId", seriesId);
+      query.set("contentId", contentId);
       query.set("sort", sort);
 
       const res = await fetch(`/api/comments?${query.toString()}`);
@@ -74,7 +70,7 @@ export function useComments({ contentId, seriesId }: UseCommentsOptions) {
     } finally {
       setIsLoading(false);
     }
-  }, [contentId, seriesId, sort]);
+  }, [contentId, sort]);
 
   useEffect(() => {
     fetchComments();

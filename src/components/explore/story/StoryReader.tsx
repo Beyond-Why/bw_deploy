@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { CurrentUser } from "@/components/comments/CommentSection";
 import { Icon } from "@/components/icons/Icon";
-import { ActionBar } from "@/components/reading/EpisodeReader";
-import readerStyles from "@/components/reading/EpisodeReader.module.css";
+import { ActionBar } from "@/components/reading/ActionBar";
+import readerStyles from "@/components/reading/Prose.module.css";
 import type { BookmarkMetadata } from "@/hooks/useBookmark";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
 import { openSidePanel, SidePanel } from "@/components/panel/SidePanel";

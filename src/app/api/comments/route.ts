@@ -1,26 +1,25 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/getUser";
 import { getProfileById } from "@/lib/profile";
+import { isEngagementType } from "@/lib/contentTypes";
 import {
   createComment,
   getCommentsForContent,
-  getCommentsForSeries,
   type CommentSort,
 } from "@/lib/comments";
 
-/** episode/series: Deep Dives. exploration/build: v2, keyed by the content's
- *  UUID, with series_id (NOT NULL, no migration in December) set to its slug. */
-const COMMENT_CONTENT_TYPES = ["episode", "series", "exploration", "build"];
+/** Comments are keyed by the content's UUID, with series_id (NOT NULL, no
+ *  migration in December) set to its slug. Old Deep Dive comments are read
+ *  through the aliases (src/lib/engagementAliases.ts) and never written. */
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const contentId = searchParams.get("contentId");
-  const seriesId = searchParams.get("seriesId");
   const sort: CommentSort = searchParams.get("sort") === "top" ? "top" : "newest";
 
-  if (!contentId && !seriesId) {
+  if (!contentId) {
     return NextResponse.json(
-      { error: "contentId or seriesId is required" },
+      { error: "contentId is required" },
       { status: 400 }
     );
   }
@@ -29,11 +28,7 @@ export async function GET(request: Request) {
   // resolve who's asking (if anyone) so buildThreads can flag their likes.
   const viewer = await getCurrentUser();
 
-  // contentId takes precedence — a single episode/hub thread — while
-  // seriesId alone means the hub's aggregated view across every episode.
-  const commentList = contentId
-    ? await getCommentsForContent(contentId, sort, viewer?.id ?? null)
-    : await getCommentsForSeries(seriesId as string, sort, viewer?.id ?? null);
+  const commentList = await getCommentsForContent(contentId, sort, viewer?.id ?? null);
 
   return NextResponse.json({ comments: commentList });
 }
@@ -56,7 +51,7 @@ export async function POST(request: Request) {
   if (
     typeof contentId !== "string" ||
     !contentId ||
-    !COMMENT_CONTENT_TYPES.includes(contentType) ||
+    !isEngagementType(contentType) ||
     typeof seriesId !== "string" ||
     !seriesId ||
     typeof text !== "string"
