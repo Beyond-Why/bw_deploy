@@ -53,6 +53,11 @@ code depends on them.
 - Interactive text underlines on hover.
 - Status pills are hairline (1px border, no fill).
 - Fonts: DM Serif Display (titles), Lora (reading), Inter (UI).
+  Loaded by next/font (Google, self-hosted at build). Every `var(--font-*)`
+  falls back to the family names, because one Vercel build (8 Dec) put an
+  Inter class on <html> that its CSS didn't define and all UI text fell to
+  Lora. Verify's `fonts` check catches that on home, an exploration and a
+  build.
 - **The design spec is `docs/design/v2/README.md`**, with static mock-ups in
   `docs/design/v2/reference/`. Build from those. Components, token mapping,
   icons, the timeline and the home feed rules are all there.

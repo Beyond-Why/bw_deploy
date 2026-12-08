@@ -12,7 +12,7 @@
 
 .text {
   margin: 0;
-  font-family: var(--font-lora-italic), serif;
+  font-family: var(--font-lora-italic, "Lora", "Lora Fallback"), serif;
   font-style: italic;
   font-weight: 400;
   line-height: var(--prose-lh, var(--line-height-body));

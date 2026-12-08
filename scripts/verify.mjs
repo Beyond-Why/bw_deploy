@@ -43,6 +43,10 @@
 //              this part of the story" closes it and lands on the anchor.
 // noTrail:     an exploration with no trail.json: no Research trail button.
 // contentType: with screenshot: false, the expected Content-Type.
+// fonts:       the UI font must be applied and loaded: the nav's Log in
+//              button, card meta lines and kickers on the page (at least one
+//              of the two) must have Inter first in their computed
+//              font-family, and document.fonts must report Inter loaded.
 // draft:       true if the page must show a DRAFT pill (proves the check below
 //              can see one). In prod mode a DRAFT pill is always a failure.
 
@@ -56,7 +60,7 @@ const ROUTES = [
   { path: "/explore", mode: "prod", redirect: "/" },
   { path: "/builds", mode: "prod", redirect: "/#builds" },
   // v2-explore: explorations and builds live at /<slug>.
-  { path: FIELD, mode: "prod", panel: "exploration", article: true, noTrail: true },
+  { path: FIELD, mode: "prod", panel: "exploration", article: true, noTrail: true, fonts: true },
   { path: `${FIELD}?view=trail`, mode: "prod", redirect: `${FIELD}#trail` },
   { path: `${FIELD}#episode-3`, mode: "prod", expands: "episode-3" },
   { path: "/explore/the-field-that-powers-the-world", mode: "prod", redirect: FIELD },
@@ -94,11 +98,11 @@ const ROUTES = [
   { path: "/dev/kit", mode: "dev", films: true, colors: true },
   { path: "/dev/content", mode: "dev" },
   // Preview deployments show drafts (with DRAFT pills); production never does.
-  { path: "/", mode: "preview", hover: "#feed article:has([data-pop])", banner: "#builds", question: true, draft: true },
+  { path: "/", mode: "preview", hover: "#feed article:has([data-pop])", banner: "#builds", question: true, draft: true, fonts: true },
   { path: "/sample-trail", mode: "preview", panel: "exploration", article: true, trail: true, widths: [390, 1024, 1280, 1440, 1920] },
   { path: "/sample-trail#trail-step-5", mode: "preview", trailStep: 5 },
   { path: "/sample-trail?view=trail", mode: "preview", redirect: "/sample-trail#trail" },
-  { path: "/esp32-drone", mode: "preview", lightbox: true, panel: "build" },
+  { path: "/esp32-drone", mode: "preview", lightbox: true, panel: "build", fonts: true },
   { path: "/esp32-drone#log-01", mode: "preview", expands: "log-01" },
   { path: "/esp32-drone#discussion", mode: "preview", opens: "discussion" },
   { path: "/sample-trail#explore", mode: "preview", opens: "explore" },
@@ -173,6 +177,29 @@ async function startServer(mode) {
 
 const fileName = (path, width, mode) =>
   `${(path === "/" ? "home" : path.slice(1)).replace(/[^a-z0-9-]+/gi, "_").replace(/_+$/, "")}${mode === "prod" ? "" : `-${mode}`}-${width}.png`;
+
+/** Run in the page: UI text set in Inter, and Inter actually loaded. A build
+ *  whose <html> font class the CSS doesn't define silently falls back to
+ *  the body's serif. */
+async function fontCheck() {
+  await document.fonts.ready;
+  const out = [];
+  const first = (el) => getComputedStyle(el).fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "");
+  const login = [...document.querySelectorAll("header button, header a, nav button, nav a")].find((e) => /^\s*log in\s*$/i.test(e.textContent));
+  if (!login) out.push("fonts: no Log in button in the nav");
+  else if (first(login) !== "Inter") out.push(`fonts: Log in is set in ${first(login)}, not Inter`);
+  const others = [
+    ["card meta line", document.querySelector('[class*="ExplorationCard_meta__"]')],
+    ["kicker", document.querySelector('[class*="_kicker__"]')],
+  ].filter(([, el]) => el);
+  if (!others.length) out.push("fonts: no card meta line or kicker on the page");
+  for (const [name, el] of others) if (first(el) !== "Inter") out.push(`fonts: the ${name} is set in ${first(el)}, not Inter`);
+  if (!getComputedStyle(document.documentElement).getPropertyValue("--font-inter").trim())
+    out.push("fonts: --font-inter is not set on <html> (its next/font class isn't in the CSS)");
+  if (![...document.fonts].some((f) => f.family.replace(/["']/g, "") === "Inter" && f.status === "loaded"))
+    out.push("fonts: document.fonts has no loaded Inter face");
+  return out;
+}
 
 /** Run in the page: overflow, alt text, accessible names, h1 count. */
 function audit() {
@@ -561,6 +588,7 @@ async function checkRoute(browser, base, route) {
     if (route.mode === "prod" && a.drafts) problems.push(`${a.drafts} DRAFT pill(s) in production`);
     if (route.draft && !a.drafts) problems.push("expected a DRAFT pill, found none");
     if (a.footerGap) problems.push(`footer floats ${a.footerGap}px above the bottom of a short page`);
+    if (route.fonts) problems.push(...(await page.evaluate(fontCheck)));
     await page.screenshot({ path: `${OUT}/${fileName(route.path, width, route.mode)}`, fullPage: true });
     if (route.hover && width === 1440) {
       // The hovered card: pointer over the first card, past the 350ms delay.
