@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import type { ExplorationCardData, TasteTurn } from "@/lib/explore";
 import { MotifArt } from "./MotifArt";
@@ -18,14 +18,16 @@ const GRID_SIZES = "(min-width: 1400px) 300px, (min-width: 900px) 33vw, (min-wid
 export function Thumbnail({
   data,
   sizes = GRID_SIZES,
+  className,
   children,
 }: {
   data: Pick<ExplorationCardData, "thumbnail" | "tone" | "motif" | "draft">;
   sizes?: string;
+  className?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <div className={`${styles.thumb} ${tones[data.tone]}`}>
+    <div className={`${styles.thumb} ${tones[data.tone]}${className ? ` ${className}` : ""}`}>
       {data.thumbnail ? (
         <Image src={data.thumbnail} alt="" fill sizes={sizes} className={styles.image} />
       ) : (
@@ -98,6 +100,17 @@ export function ExplorationCard({
   }
 
   const { taste } = data;
+  // Photo cards: the hover card sits on its own thumbnail, blurred. A small
+  // copy is enough under a 38px blur; CSS loads it only on hover.
+  const blur =
+    data.thumbnail && !data.tint
+      ? getImageProps({ src: data.thumbnail, alt: "", width: 128, height: 72, quality: 50 }).props.src
+      : null;
+  const popStyle = blur
+    ? ({ "--blur": `url("${blur}")` } as React.CSSProperties)
+    : data.tint
+      ? ({ "--tone": data.tint } as React.CSSProperties)
+      : undefined;
   return (
     <article className={styles.card}>
       <div className={styles.base}>
@@ -119,11 +132,12 @@ export function ExplorationCard({
       </div>
 
       <div
-        className={`${styles.pop} ${tones[data.tone]}`}
-        style={data.tint ? ({ "--tone": data.tint } as React.CSSProperties) : undefined}
+        className={`${styles.pop} ${tones[data.tone]}${blur ? ` ${styles.photo}` : ""}`}
+        style={popStyle}
         data-pop
       >
-        <Thumbnail data={data} sizes={sizes}>
+        {blur && <span className={styles.blur} aria-hidden="true" />}
+        <Thumbnail data={data} sizes={sizes} className={blur ? styles.popThumb : undefined}>
           <SaveButton
             id={data.id}
             slug={data.slug}

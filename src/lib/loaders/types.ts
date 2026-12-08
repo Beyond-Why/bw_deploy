@@ -40,8 +40,8 @@ export interface ExplorationMeta extends CardArt {
   keywords: string[];
   /** From the story's word count. */
   minutes: number;
-  /** The hover card's colour for a thumbnail card: frontmatter `tint`, else
-   *  the thumbnail's dominant colour, darkened. null on motif-art cards. */
+  /** Frontmatter `tint`: a photo card's hover card uses this colour instead
+   *  of its blurred thumbnail. null when not set. */
   tint: string | null;
   /** The exploration page's hero image; the thumbnail when not set. */
   hero: string | null;

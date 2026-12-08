@@ -1,7 +1,6 @@
 import path from "path";
 import { cache } from "react";
 import type { Trail } from "@/lib/trail";
-import { thumbnailTint } from "./tint";
 import { CONTENT_DIR, cardArt, mediaPath, isHiddenDraft, listDir, opt, readMatter, readText, readingMinutes, req, strings } from "./read";
 import type { Exploration, ExplorationEntry } from "./types";
 
@@ -36,7 +35,7 @@ async function load(slug: string): Promise<Exploration | null> {
       keywords: strings(data.keywords),
       minutes: readingMinutes(content),
       ...art,
-      tint: opt(data, "tint") ?? (art.thumbnail ? await thumbnailTint(art.thumbnail) : null),
+      tint: opt(data, "tint") ?? null,
       hero: mediaPath(opt(data, "hero"), slug, MEDIA_DIR),
       heroAlt: opt(data, "heroAlt"),
       heroFocus: opt(data, "heroFocus"),

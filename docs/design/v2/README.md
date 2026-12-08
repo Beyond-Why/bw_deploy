@@ -91,12 +91,21 @@ One line under a card title: `[source] 9  [dead end] 1  [experiment] 1  [open] 3
 - Grid: 3 per row from 900px, 2 from 560px, 1 on phones. Most Popular's
   four use a 4-up grid (4 across from 1200px, 2 × 2 below).
 - Hovered (pointer devices only, after 350ms; also on keyboard focus): the
-  card lifts into a taller card whose background takes the thumbnail's
-  tone (for an image thumbnail: its dominant colour darkened, or the
-  frontmatter `tint`) and fades to dark (no grey border: a soft shadow and a 1px very
-  faint outline; reference/polish-options.html, option A): the same thumbnail with
-  a square save button on its top-right corner, the title, the meta line,
-  the teaser (about 4 clear lines, then a fade), then the trail taste.
+  card lifts into a taller card (no grey border: a soft shadow and a 1px
+  very faint outline) holding the thumbnail with a square save button on
+  its top-right corner, the title, the meta line, the teaser (about 4
+  clear lines, then a fade), then the trail taste.
+  - Photo cards (built in v2-hover, 8 Dec): the background is the card's
+    own thumbnail, blurred (cover, `blur(38px) saturate(1.3)
+    brightness(.55)`, overscanned 48px so no soft edge shows). The sharp
+    thumbnail runs full width across the top, 16:9, no padding or radius,
+    its bottom 40% fading into the blur. A dark gradient (from 28% down,
+    reaching 0.86 by 45%) keeps every line of text at 4.5:1 or more, even
+    on the iron filings. Text sits straight on it. The blurred copy (a
+    small image) is only downloaded and drawn while the card is open.
+  - Motif-art cards, and photo cards with a frontmatter `tint`: the
+    background takes the tone (or the tint) and fades to dark
+    (reference/polish-options.html, option A).
 - The whole card, resting and hovered, is one link to the story. The save
   button is the only other control.
 - Trail taste: a heading (the topic's `trailHeading` in topics.json, or the

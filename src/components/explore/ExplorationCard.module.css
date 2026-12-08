@@ -175,6 +175,66 @@
   font-size: 23px;
 }
 
+/* Photo cards: the card stands on its own thumbnail, blurred, with the
+   sharp image across the top fading into it and a dark wash under the
+   text (4.5:1 for every line, even on the iron filings). The blurred copy
+   is only drawn, and only downloaded, while the card is open. */
+.photo {
+  padding-top: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 13, 13, 0) 28%,
+    rgba(13, 13, 13, 0.86) 45%,
+    rgba(13, 13, 13, 0.9) 72%,
+    rgba(13, 13, 13, 0.93) 100%
+  );
+  pointer-events: none;
+}
+
+.photo > :not(.blur, .popHit) {
+  position: relative;
+  z-index: 1;
+}
+
+.blur {
+  position: absolute;
+  inset: -48px;
+  background: center / cover no-repeat;
+  /* Stays until the close fade has finished. */
+  transition: background-image 0s linear 0.2s, filter 0s linear 0.2s;
+  transition-behavior: allow-discrete;
+}
+
+@media (hover: hover) {
+  .card:hover .blur {
+    background-image: var(--blur);
+    filter: blur(38px) saturate(1.3) brightness(0.55);
+    transition-delay: 0s;
+  }
+}
+
+.card:focus-within .blur {
+  background-image: var(--blur);
+  filter: blur(38px) saturate(1.3) brightness(0.55);
+  transition-delay: 0s;
+}
+
+.popThumb {
+  margin: 0 -14px;
+  border-radius: 0;
+  background: transparent;
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+}
+
 .popHit {
   z-index: 2;
   border-radius: 18px;

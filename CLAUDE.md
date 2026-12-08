@@ -144,9 +144,11 @@ content may not link to a draft.
   - card art: `thumbnail` if set (cards, the hover card, the panel rows,
     quick-question cards, New this week), else `motif` + `tone`, else both
     picked from an FNV-1a hash of the slug (deterministic, never random).
-  - hover-card colour: `tint`, else the thumbnail's dominant colour
-    (sharp, when the loaders run), darkened to hsl(h, max 45%, 12%).
-    Motif-art cards keep their tone.
+  - hover card (8 Dec): a photo card stands on its own thumbnail, blurred,
+    with the sharp image across the top and a dark wash under the text
+    (4.5:1 on any image); the blurred copy loads only on hover. A
+    frontmatter `tint` replaces the blur with that colour. Motif-art cards
+    keep their tone. (The dominant-colour tint is gone.)
   - the exploration page's hero and the homepage hero: `hero`, else the
     thumbnail (else the motif art on its tone on the exploration page).
     On the exploration page it is a full-width band (220px on phones to
