@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Serif_Display, Lora, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ProfileProvider } from "@/contexts/ProfileContext";
@@ -11,44 +11,53 @@ import { SITE_DESCRIPTION, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 /* ── FONTS ── */
-const dmSerifDisplay = DM_Serif_Display({
-  weight: "400",
-  subsets: ["latin"],
+// Self-hosted (src/fonts, SIL Open Font License): the build never fetches
+// from Google, so a new upstream version can't change the class names
+// between the server and client builds. Latin subsets, as before.
+const dmSerifDisplay = localFont({
+  src: [
+    { path: "../fonts/dm-serif-display-latin.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/dm-serif-display-italic-latin.woff2", weight: "400", style: "italic" },
+  ],
   variable: "--font-dm-serif",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const lora = Lora({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const lora = localFont({
+  src: [
+    { path: "../fonts/lora-latin.woff2", weight: "400 700", style: "normal" },
+    { path: "../fonts/lora-italic-latin.woff2", weight: "400", style: "italic" },
+  ],
   variable: "--font-lora",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-/* True italic cuts for the episode emphasis components (PullQuote,
-   Closer), so they never fall back to synthesized italics. Separate
-   instances keep the download to the one weight each actually needs.
-   They register under the same family names, so any other italic in
-   those families (e.g. Lora <em>) also picks up the real cut. */
-const dmSerifDisplayItalic = DM_Serif_Display({
+/* The italic cuts for PullQuote, Lesson and Closer. The main families above
+   carry them too, so any other italic (e.g. Lora <em>) gets the real cut. */
+const dmSerifDisplayItalic = localFont({
+  src: "../fonts/dm-serif-display-italic-latin.woff2",
   weight: "400",
   style: "italic",
-  subsets: ["latin"],
   variable: "--font-dm-serif-italic",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const loraItalic = Lora({
+const loraItalic = localFont({
+  src: "../fonts/lora-italic-latin.woff2",
   weight: "400",
   style: "italic",
-  subsets: ["latin"],
   variable: "--font-lora-italic",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const inter = localFont({
+  src: "../fonts/inter-latin.woff2",
+  weight: "400 600",
+  style: "normal",
   variable: "--font-inter",
   display: "swap",
 });

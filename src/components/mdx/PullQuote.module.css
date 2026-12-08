@@ -1,7 +1,7 @@
 .pullQuote {
   max-width: 440px;
   margin: 36px auto;
-  font-family: var(--font-dm-serif-italic, "DM Serif Display", "DM Serif Display Fallback"), serif;
+  font-family: var(--font-dm-serif-italic, dmSerifDisplay, "dmSerifDisplay Fallback"), serif;
   font-style: italic;
   font-weight: 400;
   font-size: 26px;

@@ -184,19 +184,20 @@ const fileName = (path, width, mode) =>
 async function fontCheck() {
   await document.fonts.ready;
   const out = [];
-  const first = (el) => getComputedStyle(el).fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "");
+  // Family names match case-insensitively (next/font/local names them after the const: "inter").
+  const first = (el) => getComputedStyle(el).fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "").toLowerCase();
   const login = [...document.querySelectorAll("header button, header a, nav button, nav a")].find((e) => /^\s*log in\s*$/i.test(e.textContent));
   if (!login) out.push("fonts: no Log in button in the nav");
-  else if (first(login) !== "Inter") out.push(`fonts: Log in is set in ${first(login)}, not Inter`);
+  else if (first(login) !== "inter") out.push(`fonts: Log in is set in ${first(login)}, not Inter`);
   const others = [
     ["card meta line", document.querySelector('[class*="ExplorationCard_meta__"]')],
     ["kicker", document.querySelector('[class*="_kicker__"]')],
   ].filter(([, el]) => el);
   if (!others.length) out.push("fonts: no card meta line or kicker on the page");
-  for (const [name, el] of others) if (first(el) !== "Inter") out.push(`fonts: the ${name} is set in ${first(el)}, not Inter`);
+  for (const [name, el] of others) if (first(el) !== "inter") out.push(`fonts: the ${name} is set in ${first(el)}, not Inter`);
   if (!getComputedStyle(document.documentElement).getPropertyValue("--font-inter").trim())
     out.push("fonts: --font-inter is not set on <html> (its next/font class isn't in the CSS)");
-  if (![...document.fonts].some((f) => f.family.replace(/["']/g, "") === "Inter" && f.status === "loaded"))
+  if (![...document.fonts].some((f) => f.family.replace(/["']/g, "").toLowerCase() === "inter" && f.status === "loaded"))
     out.push("fonts: document.fonts has no loaded Inter face");
   return out;
 }

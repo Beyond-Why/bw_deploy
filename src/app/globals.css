@@ -60,10 +60,11 @@
   --shadow-md: 0 4px 12px rgba(42, 42, 42, 0.06);
   --shadow-lg: 0 8px 24px rgba(42, 42, 42, 0.08);
 
-  /* Typography — Families (set by next/font in layout.tsx). The fallbacks
-     name the same families: if a build ever gives <html> a font class the
-     CSS doesn't define, the text still gets the right font. */
-  --font-heading: var(--font-dm-serif, "DM Serif Display", "DM Serif Display Fallback");
+  /* Typography — Families (self-hosted by next/font/local in layout.tsx,
+     which names each family after its const). The fallbacks name the same
+     families: if a build ever gives <html> a font class the CSS doesn't
+     define, the text still gets the right font. */
+  --font-heading: var(--font-dm-serif, dmSerifDisplay, "dmSerifDisplay Fallback");
   --font-body: var(--font-lora, "Lora", "Lora Fallback");
   --font-ui: var(--font-inter, "Inter", "Inter Fallback");
 

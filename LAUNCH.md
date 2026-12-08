@@ -49,6 +49,13 @@ enough items (Quick questions: 2, Most popular: 4, Clips: 10).
       `v1-live` and the v2 history both stay intact.
 - [ ] Vercel builds `main` and promotes it to production. Watch the build
       log on the Deployments page until it says Ready.
+- [ ] Then deploy production once more with the build cache off:
+      Deployments → the new production deployment → ⋯ → Redeploy, untick
+      "Use existing Build Cache" (Vercel asks for your authenticator code).
+      A cache left from the old site once mixed two font builds (8 Dec);
+      after this rebuild, view source: the `__variable_…` classes on
+      `<html>` must be the ones the CSS defines (`npm run verify`'s fonts
+      check tests the same thing).
 
 ## 3. Right after, on beyondwhy.org
 
